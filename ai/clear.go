@@ -14,7 +14,7 @@ import (
 const (
 	KeepChars   = 160_000
 	KeepResults = 5
-	ClearedText = "[Removed to save space. Call phone_observe to see the screen again.]"
+	ClearedText = "[Removed to save space. Call the tool again if you need it.]"
 )
 
 // imageChars is what a screenshot counts as against KeepChars: about the
@@ -84,7 +84,7 @@ type WireUser struct {
 
 // The words that stand for pictures a model does not read.
 const (
-	NoImageText  = "[The screenshot could not be sent: this model takes no images.]"
+	NoImageText  = "[The picture could not be sent: this model takes no images.]"
 	NoImagesText = "[The pictures could not be sent: this model takes no images.]"
 )
 

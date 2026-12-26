@@ -14,7 +14,7 @@ import (
 // checkOf is Check, with the client that reaches the server, if any.
 // What ai.Check asks.
 const (
-	checkSystem = "You are being checked before you operate a phone through tools. Call the ready tool once, with the word ready."
+	checkSystem = "You are being checked before you work with tools. Call the ready tool once, with the word ready."
 	checkText   = "Call the ready tool now."
 )
 

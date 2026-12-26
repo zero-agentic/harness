@@ -367,7 +367,7 @@ func TestResponsesConversation(t *testing.T) {
 		t.Errorf("output: %v", out)
 	}
 	shot := in[4].(map[string]any)["content"].([]any)
-	if in[4].(map[string]any)["role"] != "user" || shot[0].(map[string]any)["text"] != shotLabel ||
+	if in[4].(map[string]any)["role"] != "user" || shot[0].(map[string]any)["text"] != picturesLabel ||
 		shot[1].(map[string]any)["image_url"] != "data:image/jpeg;base64,CQ==" {
 		t.Errorf("screenshot: %v", in[4])
 	}

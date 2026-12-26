@@ -468,7 +468,7 @@ func responsesInput(r request, effort string) (out []any, pictures bool) {
 			}
 			var parts []rPart
 			if len(w.Run) > 0 {
-				parts = append(parts, rPart{Type: "input_text", Text: shotLabel})
+				parts = append(parts, rPart{Type: "input_text", Text: picturesLabel})
 				parts = append(parts, rImageParts(w.Run)...)
 			}
 			parts = append(parts, rImageParts(w.Shared)...)

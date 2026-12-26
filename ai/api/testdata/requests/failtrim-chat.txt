@@ -80,7 +80,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     }
@@ -155,7 +155,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     },
@@ -179,7 +179,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}},
         {"type": "image_url", "image_url": {"url": "data:image/png;base64,iVBORwQF"}}
       ]
@@ -255,7 +255,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     },
@@ -279,7 +279,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}},
         {"type": "image_url", "image_url": {"url": "data:image/png;base64,iVBORwQF"}}
       ]
@@ -356,7 +356,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     },
@@ -380,7 +380,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}},
         {"type": "image_url", "image_url": {"url": "data:image/png;base64,iVBORwQF"}}
       ]
@@ -401,7 +401,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     }
@@ -476,7 +476,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     },
@@ -500,7 +500,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}},
         {"type": "image_url", "image_url": {"url": "data:image/png;base64,iVBORwQF"}}
       ]
@@ -521,7 +521,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     },
@@ -540,7 +540,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     }
@@ -609,10 +609,10 @@ Content-Type: application/json
     },
     {
       "role": "tool",
-      "content": "[Removed to save space. Call phone_observe to see the screen again.]",
+      "content": "[Removed to save space. Call the tool again if you need it.]",
       "tool_call_id": "call_1"
     },
-    {"role": "user", "content": "[Removed to save space. Call phone_observe to see the screen again.]"},
+    {"role": "user", "content": "[Removed to save space. Call the tool again if you need it.]"},
     {
       "role": "assistant",
       "content": null,
@@ -633,7 +633,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}},
         {"type": "image_url", "image_url": {"url": "data:image/png;base64,iVBORwQF"}}
       ]
@@ -654,7 +654,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     },
@@ -673,7 +673,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     },
@@ -692,7 +692,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     }
@@ -761,10 +761,10 @@ Content-Type: application/json
     },
     {
       "role": "tool",
-      "content": "[Removed to save space. Call phone_observe to see the screen again.]",
+      "content": "[Removed to save space. Call the tool again if you need it.]",
       "tool_call_id": "call_1"
     },
-    {"role": "user", "content": "[Removed to save space. Call phone_observe to see the screen again.]"},
+    {"role": "user", "content": "[Removed to save space. Call the tool again if you need it.]"},
     {
       "role": "assistant",
       "content": null,
@@ -774,7 +774,7 @@ Content-Type: application/json
     },
     {
       "role": "tool",
-      "content": "[Removed to save space. Call phone_observe to see the screen again.]",
+      "content": "[Removed to save space. Call the tool again if you need it.]",
       "tool_call_id": "call_2"
     },
     {
@@ -785,7 +785,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}},
         {"type": "image_url", "image_url": {"url": "data:image/png;base64,iVBORwQF"}}
       ]
@@ -806,7 +806,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     },
@@ -825,7 +825,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     },
@@ -844,7 +844,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     },
@@ -863,7 +863,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     }
@@ -999,7 +999,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
@@ -1080,7 +1080,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
@@ -1162,7 +1162,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
@@ -1183,7 +1183,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     }
@@ -1263,7 +1263,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
@@ -1284,7 +1284,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     },
@@ -1303,7 +1303,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     }
@@ -1372,7 +1372,7 @@ Content-Type: application/json
     },
     {
       "role": "tool",
-      "content": "[Removed to save space. Call phone_observe to see the screen again.]",
+      "content": "[Removed to save space. Call the tool again if you need it.]",
       "tool_call_id": "call_1"
     },
     {
@@ -1383,7 +1383,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
@@ -1404,7 +1404,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     },
@@ -1423,7 +1423,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     },
@@ -1442,7 +1442,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     }
@@ -1511,15 +1511,15 @@ Content-Type: application/json
     },
     {
       "role": "tool",
-      "content": "[Removed to save space. Call phone_observe to see the screen again.]",
+      "content": "[Removed to save space. Call the tool again if you need it.]",
       "tool_call_id": "call_1"
     },
     {
       "role": "tool",
-      "content": "[Removed to save space. Call phone_observe to see the screen again.]",
+      "content": "[Removed to save space. Call the tool again if you need it.]",
       "tool_call_id": "call_1b"
     },
-    {"role": "user", "content": "[Removed to save space. Call phone_observe to see the screen again.]"},
+    {"role": "user", "content": "[Removed to save space. Call the tool again if you need it.]"},
     {"role": "tool", "content": "error: not_run\nThe task ended first.", "tool_call_id": "call_1c"},
     {
       "role": "assistant",
@@ -1536,7 +1536,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     },
@@ -1555,7 +1555,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     },
@@ -1574,7 +1574,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     },
@@ -1593,7 +1593,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     }
@@ -1662,18 +1662,18 @@ Content-Type: application/json
     },
     {
       "role": "tool",
-      "content": "[Removed to save space. Call phone_observe to see the screen again.]",
+      "content": "[Removed to save space. Call the tool again if you need it.]",
       "tool_call_id": "call_1"
     },
     {
       "role": "tool",
-      "content": "[Removed to save space. Call phone_observe to see the screen again.]",
+      "content": "[Removed to save space. Call the tool again if you need it.]",
       "tool_call_id": "call_1b"
     },
-    {"role": "user", "content": "[Removed to save space. Call phone_observe to see the screen again.]"},
+    {"role": "user", "content": "[Removed to save space. Call the tool again if you need it.]"},
     {
       "role": "tool",
-      "content": "[Removed to save space. Call phone_observe to see the screen again.]",
+      "content": "[Removed to save space. Call the tool again if you need it.]",
       "tool_call_id": "call_1c"
     },
     {
@@ -1691,7 +1691,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     },
@@ -1710,7 +1710,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     },
@@ -1729,7 +1729,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     },
@@ -1748,7 +1748,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     },
@@ -1767,7 +1767,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     }

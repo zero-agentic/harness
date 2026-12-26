@@ -76,7 +76,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     }
@@ -147,7 +147,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     },
@@ -162,7 +162,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}},
         {"type": "text", "text": "Keep it short."}
       ]
@@ -229,7 +229,7 @@ Content-Type: application/json
       ]
     },
     {"role": "tool", "content": "settled", "tool_call_id": "call_1"},
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -306,7 +306,7 @@ Content-Type: application/json
       ]
     },
     {"role": "tool", "content": "settled", "tool_call_id": "call_1"},
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -392,7 +392,7 @@ Content-Type: application/json
       ]
     },
     {"role": "tool", "content": "settled", "tool_call_id": "call_1"},
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,

@@ -93,7 +93,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "input_text", "text": "The screenshot from the call above."},
+        {"type": "input_text", "text": "The pictures from the call above."},
         {"type": "input_image", "image_url": "data:image/jpeg;base64,/9j/4AECAw=="}
       ]
     }
@@ -173,7 +173,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "input_text", "text": "The screenshot from the call above."},
+        {"type": "input_text", "text": "The pictures from the call above."},
         {"type": "input_image", "image_url": "data:image/jpeg;base64,/9j/4AECAw=="}
       ]
     },
@@ -192,7 +192,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "input_text", "text": "The screenshot from the call above."},
+        {"type": "input_text", "text": "The pictures from the call above."},
         {"type": "input_image", "image_url": "data:image/jpeg;base64,/9j/4AECAw=="},
         {"type": "input_text", "text": "Keep it short."}
       ]
@@ -262,7 +262,7 @@ Content-Type: application/json
       "call_id": "call_1",
       "output": "screen 1\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 2ba50129d9af>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_2",
@@ -346,7 +346,7 @@ Content-Type: application/json
       "call_id": "call_1",
       "output": "screen 1\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 2ba50129d9af>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_2",
@@ -375,7 +375,7 @@ Content-Type: application/json
       "call_id": "call_3",
       "output": "screen 3\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 ce166a9ca892>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"}
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"}
   ],
   "instructions": "You operate a phone.\nBe brief & careful: <task> is the person's.",
   "model": "gpt-6.1-terra",
@@ -443,7 +443,7 @@ Content-Type: application/json
       "call_id": "call_1",
       "output": "screen 1\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 2ba50129d9af>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_2",
@@ -472,7 +472,7 @@ Content-Type: application/json
       "call_id": "call_3",
       "output": "screen 3\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 ce166a9ca892>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_4",
@@ -485,7 +485,7 @@ Content-Type: application/json
       "call_id": "call_4",
       "output": "screen 4\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c36a20dced67>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"}
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"}
   ],
   "instructions": "You operate a phone.\nBe brief & careful: <task> is the person's.",
   "model": "gpt-6.1-terra",
@@ -553,7 +553,7 @@ Content-Type: application/json
       "call_id": "call_1",
       "output": "screen 1\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 2ba50129d9af>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_2",
@@ -582,7 +582,7 @@ Content-Type: application/json
       "call_id": "call_3",
       "output": "screen 3\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 ce166a9ca892>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_4",
@@ -595,7 +595,7 @@ Content-Type: application/json
       "call_id": "call_4",
       "output": "screen 4\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c36a20dced67>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_5",
@@ -608,7 +608,7 @@ Content-Type: application/json
       "call_id": "call_5",
       "output": "screen 5\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 4edf8d4351bf>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"}
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"}
   ],
   "instructions": "You operate a phone.\nBe brief & careful: <task> is the person's.",
   "model": "gpt-6.1-terra",
@@ -674,9 +674,9 @@ Content-Type: application/json
     {
       "type": "function_call_output",
       "call_id": "call_1",
-      "output": "[Removed to save space. Call phone_observe to see the screen again.]"
+      "output": "[Removed to save space. Call the tool again if you need it.]"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_2",
@@ -705,7 +705,7 @@ Content-Type: application/json
       "call_id": "call_3",
       "output": "screen 3\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 ce166a9ca892>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_4",
@@ -718,7 +718,7 @@ Content-Type: application/json
       "call_id": "call_4",
       "output": "screen 4\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c36a20dced67>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_5",
@@ -731,7 +731,7 @@ Content-Type: application/json
       "call_id": "call_5",
       "output": "screen 5\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 4edf8d4351bf>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_6",
@@ -744,7 +744,7 @@ Content-Type: application/json
       "call_id": "call_6",
       "output": "screen 6\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c97baaf24c92>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"}
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"}
   ],
   "instructions": "You operate a phone.\nBe brief & careful: <task> is the person's.",
   "model": "gpt-6.1-terra",
@@ -810,9 +810,9 @@ Content-Type: application/json
     {
       "type": "function_call_output",
       "call_id": "call_1",
-      "output": "[Removed to save space. Call phone_observe to see the screen again.]"
+      "output": "[Removed to save space. Call the tool again if you need it.]"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_2",
@@ -823,7 +823,7 @@ Content-Type: application/json
     {
       "type": "function_call_output",
       "call_id": "call_2",
-      "output": "[Removed to save space. Call phone_observe to see the screen again.]"
+      "output": "[Removed to save space. Call the tool again if you need it.]"
     },
     {
       "role": "user",
@@ -841,7 +841,7 @@ Content-Type: application/json
       "call_id": "call_3",
       "output": "screen 3\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 ce166a9ca892>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_4",
@@ -854,7 +854,7 @@ Content-Type: application/json
       "call_id": "call_4",
       "output": "screen 4\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c36a20dced67>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_5",
@@ -867,7 +867,7 @@ Content-Type: application/json
       "call_id": "call_5",
       "output": "screen 5\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 4edf8d4351bf>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_6",
@@ -880,7 +880,7 @@ Content-Type: application/json
       "call_id": "call_6",
       "output": "screen 6\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c97baaf24c92>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_7",
@@ -893,7 +893,7 @@ Content-Type: application/json
       "call_id": "call_7",
       "output": "screen 7\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 902db4b565c3>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"}
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"}
   ],
   "instructions": "You operate a phone.\nBe brief & careful: <task> is the person's.",
   "model": "gpt-6.1-terra",
@@ -959,9 +959,9 @@ Content-Type: application/json
     {
       "type": "function_call_output",
       "call_id": "call_1",
-      "output": "[Removed to save space. Call phone_observe to see the screen again.]"
+      "output": "[Removed to save space. Call the tool again if you need it.]"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_2",
@@ -972,7 +972,7 @@ Content-Type: application/json
     {
       "type": "function_call_output",
       "call_id": "call_2",
-      "output": "[Removed to save space. Call phone_observe to see the screen again.]"
+      "output": "[Removed to save space. Call the tool again if you need it.]"
     },
     {
       "role": "user",
@@ -988,9 +988,9 @@ Content-Type: application/json
     {
       "type": "function_call_output",
       "call_id": "call_3",
-      "output": "[Removed to save space. Call phone_observe to see the screen again.]"
+      "output": "[Removed to save space. Call the tool again if you need it.]"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_4",
@@ -1003,7 +1003,7 @@ Content-Type: application/json
       "call_id": "call_4",
       "output": "screen 4\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c36a20dced67>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_5",
@@ -1016,7 +1016,7 @@ Content-Type: application/json
       "call_id": "call_5",
       "output": "screen 5\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 4edf8d4351bf>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_6",
@@ -1029,7 +1029,7 @@ Content-Type: application/json
       "call_id": "call_6",
       "output": "screen 6\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c97baaf24c92>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_7",
@@ -1042,7 +1042,7 @@ Content-Type: application/json
       "call_id": "call_7",
       "output": "screen 7\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 902db4b565c3>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_8",
@@ -1055,7 +1055,7 @@ Content-Type: application/json
       "call_id": "call_8",
       "output": "screen 8\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 696a914df1c3>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"}
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"}
   ],
   "instructions": "You operate a phone.\nBe brief & careful: <task> is the person's.",
   "model": "gpt-6.1-terra",
@@ -1182,7 +1182,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "input_text", "text": "The screenshot from the call above."},
+        {"type": "input_text", "text": "The pictures from the call above."},
         {"type": "input_image", "image_url": "data:image/jpeg;base64,/9j/4AECAw=="},
         {"type": "input_image", "image_url": "data:image/png;base64,iVBORwQF"}
       ]
@@ -1253,7 +1253,7 @@ Content-Type: application/json
       "output": "screen 1\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 2ba50129d9af>"
     },
     {"type": "function_call_output", "call_id": "call_1b", "output": "settled"},
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"}
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"}
   ],
   "instructions": "You operate a phone.\nBe brief & careful: <task> is the person's.",
   "model": "gpt-6.1-terra",
@@ -1325,7 +1325,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "input_text", "text": "The screenshot from the call above."},
+        {"type": "input_text", "text": "The pictures from the call above."},
         {"type": "input_image", "image_url": "data:image/jpeg;base64,/9j/4AECAw=="},
         {"type": "input_image", "image_url": "data:image/png;base64,iVBORwQF"}
       ]
@@ -1397,7 +1397,7 @@ Content-Type: application/json
       "output": "screen 1\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 2ba50129d9af>"
     },
     {"type": "function_call_output", "call_id": "call_1b", "output": "settled"},
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {"role": "user", "content": "\u003ctask\u003eContinue.\u003c/task\u003e"}
   ],
   "instructions": "You operate a phone.\nBe brief & careful: <task> is the person's.",
@@ -1467,7 +1467,7 @@ Content-Type: application/json
       "output": "screen 1\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 2ba50129d9af>"
     },
     {"type": "function_call_output", "call_id": "call_1b", "output": "settled"},
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {"role": "user", "content": "\u003ctask\u003eContinue.\u003c/task\u003e"},
     {
       "type": "function_call",
@@ -1481,7 +1481,7 @@ Content-Type: application/json
       "call_id": "call_2",
       "output": "screen 2\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 8ae76d9594d0>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"}
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"}
   ],
   "instructions": "You operate a phone.\nBe brief & careful: <task> is the person's.",
   "model": "gpt-6.1-terra",
@@ -1550,7 +1550,7 @@ Content-Type: application/json
       "output": "screen 1\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 2ba50129d9af>"
     },
     {"type": "function_call_output", "call_id": "call_1b", "output": "settled"},
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {"role": "user", "content": "\u003ctask\u003eContinue.\u003c/task\u003e"},
     {
       "type": "function_call",
@@ -1564,7 +1564,7 @@ Content-Type: application/json
       "call_id": "call_2",
       "output": "screen 2\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 8ae76d9594d0>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_3",
@@ -1577,7 +1577,7 @@ Content-Type: application/json
       "call_id": "call_3",
       "output": "screen 3\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 ce166a9ca892>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"}
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"}
   ],
   "instructions": "You operate a phone.\nBe brief & careful: <task> is the person's.",
   "model": "gpt-6.1-terra",
@@ -1646,7 +1646,7 @@ Content-Type: application/json
       "output": "screen 1\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 2ba50129d9af>"
     },
     {"type": "function_call_output", "call_id": "call_1b", "output": "settled"},
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {"role": "user", "content": "\u003ctask\u003eContinue.\u003c/task\u003e"},
     {
       "type": "function_call",
@@ -1660,7 +1660,7 @@ Content-Type: application/json
       "call_id": "call_2",
       "output": "screen 2\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 8ae76d9594d0>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_3",
@@ -1673,7 +1673,7 @@ Content-Type: application/json
       "call_id": "call_3",
       "output": "screen 3\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 ce166a9ca892>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_4",
@@ -1686,7 +1686,7 @@ Content-Type: application/json
       "call_id": "call_4",
       "output": "screen 4\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c36a20dced67>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"}
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"}
   ],
   "instructions": "You operate a phone.\nBe brief & careful: <task> is the person's.",
   "model": "gpt-6.1-terra",
@@ -1752,10 +1752,10 @@ Content-Type: application/json
     {
       "type": "function_call_output",
       "call_id": "call_1",
-      "output": "[Removed to save space. Call phone_observe to see the screen again.]"
+      "output": "[Removed to save space. Call the tool again if you need it.]"
     },
     {"type": "function_call_output", "call_id": "call_1b", "output": "settled"},
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {"role": "user", "content": "\u003ctask\u003eContinue.\u003c/task\u003e"},
     {
       "type": "function_call",
@@ -1769,7 +1769,7 @@ Content-Type: application/json
       "call_id": "call_2",
       "output": "screen 2\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 8ae76d9594d0>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_3",
@@ -1782,7 +1782,7 @@ Content-Type: application/json
       "call_id": "call_3",
       "output": "screen 3\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 ce166a9ca892>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_4",
@@ -1795,7 +1795,7 @@ Content-Type: application/json
       "call_id": "call_4",
       "output": "screen 4\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c36a20dced67>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_5",
@@ -1808,7 +1808,7 @@ Content-Type: application/json
       "call_id": "call_5",
       "output": "screen 5\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 4edf8d4351bf>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"}
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"}
   ],
   "instructions": "You operate a phone.\nBe brief & careful: <task> is the person's.",
   "model": "gpt-6.1-terra",
@@ -1874,14 +1874,14 @@ Content-Type: application/json
     {
       "type": "function_call_output",
       "call_id": "call_1",
-      "output": "[Removed to save space. Call phone_observe to see the screen again.]"
+      "output": "[Removed to save space. Call the tool again if you need it.]"
     },
     {
       "type": "function_call_output",
       "call_id": "call_1b",
-      "output": "[Removed to save space. Call phone_observe to see the screen again.]"
+      "output": "[Removed to save space. Call the tool again if you need it.]"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {"role": "user", "content": "\u003ctask\u003eContinue.\u003c/task\u003e"},
     {
       "type": "function_call",
@@ -1895,7 +1895,7 @@ Content-Type: application/json
       "call_id": "call_2",
       "output": "screen 2\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 8ae76d9594d0>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_3",
@@ -1908,7 +1908,7 @@ Content-Type: application/json
       "call_id": "call_3",
       "output": "screen 3\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 ce166a9ca892>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_4",
@@ -1921,7 +1921,7 @@ Content-Type: application/json
       "call_id": "call_4",
       "output": "screen 4\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c36a20dced67>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_5",
@@ -1934,7 +1934,7 @@ Content-Type: application/json
       "call_id": "call_5",
       "output": "screen 5\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 4edf8d4351bf>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_6",
@@ -1947,7 +1947,7 @@ Content-Type: application/json
       "call_id": "call_6",
       "output": "screen 6\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c97baaf24c92>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"}
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"}
   ],
   "instructions": "You operate a phone.\nBe brief & careful: <task> is the person's.",
   "model": "gpt-6.1-terra",
@@ -2013,14 +2013,14 @@ Content-Type: application/json
     {
       "type": "function_call_output",
       "call_id": "call_1",
-      "output": "[Removed to save space. Call phone_observe to see the screen again.]"
+      "output": "[Removed to save space. Call the tool again if you need it.]"
     },
     {
       "type": "function_call_output",
       "call_id": "call_1b",
-      "output": "[Removed to save space. Call phone_observe to see the screen again.]"
+      "output": "[Removed to save space. Call the tool again if you need it.]"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {"role": "user", "content": "\u003ctask\u003eContinue.\u003c/task\u003e"},
     {
       "type": "function_call",
@@ -2032,9 +2032,9 @@ Content-Type: application/json
     {
       "type": "function_call_output",
       "call_id": "call_2",
-      "output": "[Removed to save space. Call phone_observe to see the screen again.]"
+      "output": "[Removed to save space. Call the tool again if you need it.]"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_3",
@@ -2047,7 +2047,7 @@ Content-Type: application/json
       "call_id": "call_3",
       "output": "screen 3\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 ce166a9ca892>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_4",
@@ -2060,7 +2060,7 @@ Content-Type: application/json
       "call_id": "call_4",
       "output": "screen 4\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c36a20dced67>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_5",
@@ -2073,7 +2073,7 @@ Content-Type: application/json
       "call_id": "call_5",
       "output": "screen 5\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 4edf8d4351bf>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_6",
@@ -2086,7 +2086,7 @@ Content-Type: application/json
       "call_id": "call_6",
       "output": "screen 6\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c97baaf24c92>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "type": "function_call",
       "call_id": "call_7",
@@ -2099,7 +2099,7 @@ Content-Type: application/json
       "call_id": "call_7",
       "output": "screen 7\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 902db4b565c3>"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"}
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"}
   ],
   "instructions": "You operate a phone.\nBe brief & careful: <task> is the person's.",
   "model": "gpt-6.1-terra",

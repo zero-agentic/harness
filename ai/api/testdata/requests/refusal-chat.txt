@@ -76,7 +76,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     }
@@ -147,7 +147,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     },
@@ -219,7 +219,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     },

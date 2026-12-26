@@ -677,7 +677,7 @@ X-Api-Key: <KEY 1>
         {
           "type": "tool_result",
           "tool_use_id": "call_1",
-          "content": [{"type": "text", "text": "[Removed to save space. Call phone_observe to see the screen again.]"}]
+          "content": [{"type": "text", "text": "[Removed to save space. Call the tool again if you need it.]"}]
         }
       ]
     },
@@ -838,7 +838,7 @@ X-Api-Key: <KEY 1>
         {
           "type": "tool_result",
           "tool_use_id": "call_1",
-          "content": [{"type": "text", "text": "[Removed to save space. Call phone_observe to see the screen again.]"}]
+          "content": [{"type": "text", "text": "[Removed to save space. Call the tool again if you need it.]"}]
         }
       ]
     },
@@ -852,7 +852,7 @@ X-Api-Key: <KEY 1>
         {
           "type": "tool_result",
           "tool_use_id": "call_2",
-          "content": [{"type": "text", "text": "[Removed to save space. Call phone_observe to see the screen again.]"}]
+          "content": [{"type": "text", "text": "[Removed to save space. Call the tool again if you need it.]"}]
         },
         {
           "type": "tool_result",
@@ -1490,7 +1490,7 @@ X-Api-Key: <KEY 1>
         {
           "type": "tool_result",
           "tool_use_id": "call_1",
-          "content": [{"type": "text", "text": "[Removed to save space. Call phone_observe to see the screen again.]"}]
+          "content": [{"type": "text", "text": "[Removed to save space. Call the tool again if you need it.]"}]
         },
         {
           "type": "tool_result",
@@ -1636,12 +1636,12 @@ X-Api-Key: <KEY 1>
         {
           "type": "tool_result",
           "tool_use_id": "call_1",
-          "content": [{"type": "text", "text": "[Removed to save space. Call phone_observe to see the screen again.]"}]
+          "content": [{"type": "text", "text": "[Removed to save space. Call the tool again if you need it.]"}]
         },
         {
           "type": "tool_result",
           "tool_use_id": "call_1b",
-          "content": [{"type": "text", "text": "[Removed to save space. Call phone_observe to see the screen again.]"}]
+          "content": [{"type": "text", "text": "[Removed to save space. Call the tool again if you need it.]"}]
         },
         {
           "type": "tool_result",
@@ -1796,17 +1796,17 @@ X-Api-Key: <KEY 1>
         {
           "type": "tool_result",
           "tool_use_id": "call_1",
-          "content": [{"type": "text", "text": "[Removed to save space. Call phone_observe to see the screen again.]"}]
+          "content": [{"type": "text", "text": "[Removed to save space. Call the tool again if you need it.]"}]
         },
         {
           "type": "tool_result",
           "tool_use_id": "call_1b",
-          "content": [{"type": "text", "text": "[Removed to save space. Call phone_observe to see the screen again.]"}]
+          "content": [{"type": "text", "text": "[Removed to save space. Call the tool again if you need it.]"}]
         },
         {
           "type": "tool_result",
           "tool_use_id": "call_1c",
-          "content": [{"type": "text", "text": "[Removed to save space. Call phone_observe to see the screen again.]"}],
+          "content": [{"type": "text", "text": "[Removed to save space. Call the tool again if you need it.]"}],
           "is_error": true
         }
       ]

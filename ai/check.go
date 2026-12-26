@@ -67,7 +67,7 @@ var checkTool = Tool{
 }
 
 const (
-	checkSystem = "You are being checked before you operate a phone through tools. Call the ready tool once, with the word ready."
+	checkSystem = "You are being checked before you work with tools. Call the ready tool once, with the word ready."
 	checkText   = "Call the ready tool now."
 )
 

@@ -19,8 +19,8 @@ import (
 // of the person's after the tool results (a tool message holds only
 // text). A service that takes no images gets the screens' text alone.
 
-// shotLabel starts the message that carries a turn's screenshots.
-const shotLabel = "The screenshot from the call above."
+// picturesLabel starts the message that carries a turn's screenshots.
+const picturesLabel = "The pictures from the call above."
 
 type oaTool struct {
 	Type     string `json:"type"`
@@ -391,7 +391,7 @@ func chatMessages(r request) (out []any, pictures bool) {
 			}
 			var parts []oaPart
 			if len(w.Run) > 0 {
-				parts = append(parts, oaPart{Type: "text", Text: shotLabel})
+				parts = append(parts, oaPart{Type: "text", Text: picturesLabel})
 				parts = append(parts, imageParts(w.Run)...)
 			}
 			parts = append(parts, imageParts(w.Shared)...)

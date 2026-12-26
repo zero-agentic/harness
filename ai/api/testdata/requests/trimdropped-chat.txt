@@ -92,7 +92,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     }
@@ -173,7 +173,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}}
       ]
     },
@@ -192,7 +192,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}},
         {"type": "text", "text": "Keep it short."}
       ]
@@ -266,7 +266,7 @@ Content-Type: application/json
       "content": "screen 1\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 2ba50129d9af>",
       "tool_call_id": "call_1"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -354,7 +354,7 @@ Content-Type: application/json
       "content": "screen 1\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 2ba50129d9af>",
       "tool_call_id": "call_1"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -383,7 +383,7 @@ Content-Type: application/json
       "content": "screen 3\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 ce166a9ca892>",
       "tool_call_id": "call_3"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"}
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"}
   ],
   "model": "kimi-k2",
   "stream": true,
@@ -455,7 +455,7 @@ Content-Type: application/json
       "content": "screen 1\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 2ba50129d9af>",
       "tool_call_id": "call_1"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -484,7 +484,7 @@ Content-Type: application/json
       "content": "screen 3\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 ce166a9ca892>",
       "tool_call_id": "call_3"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -497,7 +497,7 @@ Content-Type: application/json
       "content": "screen 4\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c36a20dced67>",
       "tool_call_id": "call_4"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"}
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"}
   ],
   "model": "kimi-k2",
   "stream": true,
@@ -569,7 +569,7 @@ Content-Type: application/json
       "content": "screen 1\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 2ba50129d9af>",
       "tool_call_id": "call_1"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -598,7 +598,7 @@ Content-Type: application/json
       "content": "screen 3\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 ce166a9ca892>",
       "tool_call_id": "call_3"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -611,7 +611,7 @@ Content-Type: application/json
       "content": "screen 4\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c36a20dced67>",
       "tool_call_id": "call_4"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -624,7 +624,7 @@ Content-Type: application/json
       "content": "screen 5\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 4edf8d4351bf>",
       "tool_call_id": "call_5"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"}
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"}
   ],
   "model": "kimi-k2",
   "stream": true,
@@ -693,10 +693,10 @@ Content-Type: application/json
     },
     {
       "role": "tool",
-      "content": "[Removed to save space. Call phone_observe to see the screen again.]",
+      "content": "[Removed to save space. Call the tool again if you need it.]",
       "tool_call_id": "call_1"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -725,7 +725,7 @@ Content-Type: application/json
       "content": "screen 3\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 ce166a9ca892>",
       "tool_call_id": "call_3"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -738,7 +738,7 @@ Content-Type: application/json
       "content": "screen 4\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c36a20dced67>",
       "tool_call_id": "call_4"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -751,7 +751,7 @@ Content-Type: application/json
       "content": "screen 5\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 4edf8d4351bf>",
       "tool_call_id": "call_5"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -764,7 +764,7 @@ Content-Type: application/json
       "content": "screen 6\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c97baaf24c92>",
       "tool_call_id": "call_6"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"}
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"}
   ],
   "model": "kimi-k2",
   "stream": true,
@@ -833,10 +833,10 @@ Content-Type: application/json
     },
     {
       "role": "tool",
-      "content": "[Removed to save space. Call phone_observe to see the screen again.]",
+      "content": "[Removed to save space. Call the tool again if you need it.]",
       "tool_call_id": "call_1"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -846,7 +846,7 @@ Content-Type: application/json
     },
     {
       "role": "tool",
-      "content": "[Removed to save space. Call phone_observe to see the screen again.]",
+      "content": "[Removed to save space. Call the tool again if you need it.]",
       "tool_call_id": "call_2"
     },
     {
@@ -865,7 +865,7 @@ Content-Type: application/json
       "content": "screen 3\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 ce166a9ca892>",
       "tool_call_id": "call_3"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -878,7 +878,7 @@ Content-Type: application/json
       "content": "screen 4\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c36a20dced67>",
       "tool_call_id": "call_4"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -891,7 +891,7 @@ Content-Type: application/json
       "content": "screen 5\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 4edf8d4351bf>",
       "tool_call_id": "call_5"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -904,7 +904,7 @@ Content-Type: application/json
       "content": "screen 6\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c97baaf24c92>",
       "tool_call_id": "call_6"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -917,7 +917,7 @@ Content-Type: application/json
       "content": "screen 7\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 902db4b565c3>",
       "tool_call_id": "call_7"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"}
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"}
   ],
   "model": "kimi-k2",
   "stream": true,
@@ -986,10 +986,10 @@ Content-Type: application/json
     },
     {
       "role": "tool",
-      "content": "[Removed to save space. Call phone_observe to see the screen again.]",
+      "content": "[Removed to save space. Call the tool again if you need it.]",
       "tool_call_id": "call_1"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -999,7 +999,7 @@ Content-Type: application/json
     },
     {
       "role": "tool",
-      "content": "[Removed to save space. Call phone_observe to see the screen again.]",
+      "content": "[Removed to save space. Call the tool again if you need it.]",
       "tool_call_id": "call_2"
     },
     {
@@ -1015,10 +1015,10 @@ Content-Type: application/json
     },
     {
       "role": "tool",
-      "content": "[Removed to save space. Call phone_observe to see the screen again.]",
+      "content": "[Removed to save space. Call the tool again if you need it.]",
       "tool_call_id": "call_3"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -1031,7 +1031,7 @@ Content-Type: application/json
       "content": "screen 4\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c36a20dced67>",
       "tool_call_id": "call_4"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -1044,7 +1044,7 @@ Content-Type: application/json
       "content": "screen 5\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 4edf8d4351bf>",
       "tool_call_id": "call_5"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -1057,7 +1057,7 @@ Content-Type: application/json
       "content": "screen 6\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c97baaf24c92>",
       "tool_call_id": "call_6"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -1070,7 +1070,7 @@ Content-Type: application/json
       "content": "screen 7\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 902db4b565c3>",
       "tool_call_id": "call_7"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -1083,7 +1083,7 @@ Content-Type: application/json
       "content": "screen 8\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 696a914df1c3>",
       "tool_call_id": "call_8"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"}
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"}
   ],
   "model": "kimi-k2",
   "stream": true,
@@ -1212,7 +1212,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}},
         {"type": "image_url", "image_url": {"url": "data:image/png;base64,iVBORwQF"}}
       ]
@@ -1284,7 +1284,7 @@ Content-Type: application/json
       "tool_call_id": "call_1"
     },
     {"role": "tool", "content": "settled", "tool_call_id": "call_1b"},
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"}
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"}
   ],
   "model": "kimi-k2",
   "stream": true,
@@ -1357,7 +1357,7 @@ Content-Type: application/json
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "The screenshot from the call above."},
+        {"type": "text", "text": "The pictures from the call above."},
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9j/4AECAw=="}},
         {"type": "image_url", "image_url": {"url": "data:image/png;base64,iVBORwQF"}}
       ]
@@ -1430,7 +1430,7 @@ Content-Type: application/json
       "tool_call_id": "call_1"
     },
     {"role": "tool", "content": "settled", "tool_call_id": "call_1b"},
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {"role": "user", "content": "<task>Continue.</task>"}
   ],
   "model": "kimi-k2",
@@ -1501,7 +1501,7 @@ Content-Type: application/json
       "tool_call_id": "call_1"
     },
     {"role": "tool", "content": "settled", "tool_call_id": "call_1b"},
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {"role": "user", "content": "<task>Continue.</task>"},
     {
       "role": "assistant",
@@ -1515,7 +1515,7 @@ Content-Type: application/json
       "content": "screen 2\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 8ae76d9594d0>",
       "tool_call_id": "call_2"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"}
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"}
   ],
   "model": "kimi-k2",
   "stream": true,
@@ -1585,7 +1585,7 @@ Content-Type: application/json
       "tool_call_id": "call_1"
     },
     {"role": "tool", "content": "settled", "tool_call_id": "call_1b"},
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {"role": "user", "content": "<task>Continue.</task>"},
     {
       "role": "assistant",
@@ -1599,7 +1599,7 @@ Content-Type: application/json
       "content": "screen 2\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 8ae76d9594d0>",
       "tool_call_id": "call_2"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -1612,7 +1612,7 @@ Content-Type: application/json
       "content": "screen 3\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 ce166a9ca892>",
       "tool_call_id": "call_3"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"}
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"}
   ],
   "model": "kimi-k2",
   "stream": true,
@@ -1682,7 +1682,7 @@ Content-Type: application/json
       "tool_call_id": "call_1"
     },
     {"role": "tool", "content": "settled", "tool_call_id": "call_1b"},
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {"role": "user", "content": "<task>Continue.</task>"},
     {
       "role": "assistant",
@@ -1696,7 +1696,7 @@ Content-Type: application/json
       "content": "screen 2\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 8ae76d9594d0>",
       "tool_call_id": "call_2"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -1709,7 +1709,7 @@ Content-Type: application/json
       "content": "screen 3\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 ce166a9ca892>",
       "tool_call_id": "call_3"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -1722,7 +1722,7 @@ Content-Type: application/json
       "content": "screen 4\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c36a20dced67>",
       "tool_call_id": "call_4"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"}
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"}
   ],
   "model": "kimi-k2",
   "stream": true,
@@ -1788,11 +1788,11 @@ Content-Type: application/json
     },
     {
       "role": "tool",
-      "content": "[Removed to save space. Call phone_observe to see the screen again.]",
+      "content": "[Removed to save space. Call the tool again if you need it.]",
       "tool_call_id": "call_1"
     },
     {"role": "tool", "content": "settled", "tool_call_id": "call_1b"},
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {"role": "user", "content": "<task>Continue.</task>"},
     {
       "role": "assistant",
@@ -1806,7 +1806,7 @@ Content-Type: application/json
       "content": "screen 2\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 8ae76d9594d0>",
       "tool_call_id": "call_2"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -1819,7 +1819,7 @@ Content-Type: application/json
       "content": "screen 3\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 ce166a9ca892>",
       "tool_call_id": "call_3"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -1832,7 +1832,7 @@ Content-Type: application/json
       "content": "screen 4\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c36a20dced67>",
       "tool_call_id": "call_4"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -1845,7 +1845,7 @@ Content-Type: application/json
       "content": "screen 5\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 4edf8d4351bf>",
       "tool_call_id": "call_5"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"}
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"}
   ],
   "model": "kimi-k2",
   "stream": true,
@@ -1911,15 +1911,15 @@ Content-Type: application/json
     },
     {
       "role": "tool",
-      "content": "[Removed to save space. Call phone_observe to see the screen again.]",
+      "content": "[Removed to save space. Call the tool again if you need it.]",
       "tool_call_id": "call_1"
     },
     {
       "role": "tool",
-      "content": "[Removed to save space. Call phone_observe to see the screen again.]",
+      "content": "[Removed to save space. Call the tool again if you need it.]",
       "tool_call_id": "call_1b"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {"role": "user", "content": "<task>Continue.</task>"},
     {
       "role": "assistant",
@@ -1933,7 +1933,7 @@ Content-Type: application/json
       "content": "screen 2\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 8ae76d9594d0>",
       "tool_call_id": "call_2"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -1946,7 +1946,7 @@ Content-Type: application/json
       "content": "screen 3\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 ce166a9ca892>",
       "tool_call_id": "call_3"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -1959,7 +1959,7 @@ Content-Type: application/json
       "content": "screen 4\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c36a20dced67>",
       "tool_call_id": "call_4"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -1972,7 +1972,7 @@ Content-Type: application/json
       "content": "screen 5\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 4edf8d4351bf>",
       "tool_call_id": "call_5"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -1985,7 +1985,7 @@ Content-Type: application/json
       "content": "screen 6\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c97baaf24c92>",
       "tool_call_id": "call_6"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"}
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"}
   ],
   "model": "kimi-k2",
   "stream": true,
@@ -2051,15 +2051,15 @@ Content-Type: application/json
     },
     {
       "role": "tool",
-      "content": "[Removed to save space. Call phone_observe to see the screen again.]",
+      "content": "[Removed to save space. Call the tool again if you need it.]",
       "tool_call_id": "call_1"
     },
     {
       "role": "tool",
-      "content": "[Removed to save space. Call phone_observe to see the screen again.]",
+      "content": "[Removed to save space. Call the tool again if you need it.]",
       "tool_call_id": "call_1b"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {"role": "user", "content": "<task>Continue.</task>"},
     {
       "role": "assistant",
@@ -2070,10 +2070,10 @@ Content-Type: application/json
     },
     {
       "role": "tool",
-      "content": "[Removed to save space. Call phone_observe to see the screen again.]",
+      "content": "[Removed to save space. Call the tool again if you need it.]",
       "tool_call_id": "call_2"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -2086,7 +2086,7 @@ Content-Type: application/json
       "content": "screen 3\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 ce166a9ca892>",
       "tool_call_id": "call_3"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -2099,7 +2099,7 @@ Content-Type: application/json
       "content": "screen 4\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c36a20dced67>",
       "tool_call_id": "call_4"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -2112,7 +2112,7 @@ Content-Type: application/json
       "content": "screen 5\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 4edf8d4351bf>",
       "tool_call_id": "call_5"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -2125,7 +2125,7 @@ Content-Type: application/json
       "content": "screen 6\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c97baaf24c92>",
       "tool_call_id": "call_6"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"},
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"},
     {
       "role": "assistant",
       "content": null,
@@ -2138,7 +2138,7 @@ Content-Type: application/json
       "content": "screen 7\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 902db4b565c3>",
       "tool_call_id": "call_7"
     },
-    {"role": "user", "content": "[The screenshot could not be sent: this model takes no images.]"}
+    {"role": "user", "content": "[The picture could not be sent: this model takes no images.]"}
   ],
   "model": "kimi-k2",
   "stream": true,
