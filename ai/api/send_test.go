@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zero-agentic/automan/harness/ai"
+	"github.com/zero-agentic/harness/ai"
 )
 
 // The messages of a send are the person's text, if any, after the results

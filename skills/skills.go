@@ -23,7 +23,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/zero-agentic/automan/harness/frontmatter"
+	"github.com/zero-agentic/harness/frontmatter"
 )
 
 // Limits of the skills.

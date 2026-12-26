@@ -1,6 +1,6 @@
 package providers
 
-import "github.com/zero-agentic/automan/harness/ai"
+import "github.com/zero-agentic/harness/ai"
 
 // Kimi's models at its two addresses. The K3 family thinks and cannot
 // stop, takes reasoning_effort and needs its reasoning sent back. Cache

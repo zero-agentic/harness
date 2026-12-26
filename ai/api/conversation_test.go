@@ -5,7 +5,7 @@ import (
 	"iter"
 	"net/http"
 
-	"github.com/zero-agentic/automan/harness/ai"
+	"github.com/zero-agentic/harness/ai"
 )
 
 // testModels are the providers the tests name, each on the APIs of its

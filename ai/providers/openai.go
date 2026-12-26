@@ -3,7 +3,7 @@ package providers
 import (
 	"strings"
 
-	"github.com/zero-agentic/automan/harness/ai"
+	"github.com/zero-agentic/harness/ai"
 )
 
 // OpenAI is the id of OpenAI's own service.

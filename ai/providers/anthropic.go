@@ -1,6 +1,6 @@
 package providers
 
-import "github.com/zero-agentic/automan/harness/ai"
+import "github.com/zero-agentic/harness/ai"
 
 // Anthropic is the id of Anthropic's own service.
 const Anthropic = "anthropic"

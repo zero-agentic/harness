@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/zero-agentic/automan/harness/ai"
+	"github.com/zero-agentic/harness/ai"
 )
 
 // UsageRow is what one model of one provider used on one day, as the

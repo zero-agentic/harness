@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zero-agentic/automan/harness/schema"
+	"github.com/zero-agentic/harness/schema"
 )
 
 // The official JSON-Schema-Test-Suite, drafts 2020-12 and 7: every test,

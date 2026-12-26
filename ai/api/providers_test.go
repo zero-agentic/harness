@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zero-agentic/automan/harness/ai"
-	"github.com/zero-agentic/automan/harness/ai/api/apitest"
+	"github.com/zero-agentic/harness/ai"
+	"github.com/zero-agentic/harness/ai/api/apitest"
 )
 
 func TestFallbacksOnlyWhereSupported(t *testing.T) {
@@ -275,7 +275,7 @@ func TestOpenAIAttach(t *testing.T) {
 	}
 }
 
-// Notes about an app are Automan's own text, like guides: clearing old
+// Notes about an app are the app's own text, like guides: clearing old
 // results to save space leaves them.
 func TestClearOldKeepsNotes(t *testing.T) {
 	big := strings.Repeat("x", 40_000)

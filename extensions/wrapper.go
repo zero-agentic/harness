@@ -6,7 +6,7 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/zero-agentic/automan/harness/agent"
+	"github.com/zero-agentic/harness/agent"
 )
 
 // EventBus carries the extensions' own events, by channel. Handlers run in

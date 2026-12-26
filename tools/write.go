@@ -11,9 +11,9 @@ import (
 	"path/filepath"
 	"syscall"
 
-	"github.com/zero-agentic/automan/harness/agent"
-	"github.com/zero-agentic/automan/harness/extensions"
-	"github.com/zero-agentic/automan/harness/schema"
+	"github.com/zero-agentic/harness/agent"
+	"github.com/zero-agentic/harness/extensions"
+	"github.com/zero-agentic/harness/schema"
 )
 
 var writeSchema = schema.Obj(schema.Properties{

@@ -4,9 +4,9 @@ import (
 	"context"
 	"time"
 
-	"github.com/zero-agentic/automan/harness/agent"
-	"github.com/zero-agentic/automan/harness/ai"
-	"github.com/zero-agentic/automan/harness/session"
+	"github.com/zero-agentic/harness/agent"
+	"github.com/zero-agentic/harness/ai"
+	"github.com/zero-agentic/harness/session"
 )
 
 // Restore reads a conversation back from its file, ended, as the outline

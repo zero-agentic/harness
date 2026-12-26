@@ -6,10 +6,10 @@ import (
 	"slices"
 	"time"
 
-	"github.com/zero-agentic/automan/harness/agent"
-	"github.com/zero-agentic/automan/harness/ai"
-	"github.com/zero-agentic/automan/harness/extensions"
-	"github.com/zero-agentic/automan/harness/session"
+	"github.com/zero-agentic/harness/agent"
+	"github.com/zero-agentic/harness/ai"
+	"github.com/zero-agentic/harness/extensions"
+	"github.com/zero-agentic/harness/session"
 )
 
 // Extension is an extension of a stretch; Path is the name its agent's

@@ -1,6 +1,6 @@
 package providers
 
-import "github.com/zero-agentic/automan/harness/ai"
+import "github.com/zero-agentic/harness/ai"
 
 // GLM's models at its two addresses: at Z.ai's prices internationally,
 // unpriced at BigModel. They think, cannot stop, and take

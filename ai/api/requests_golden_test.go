@@ -16,9 +16,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/zero-agentic/automan/harness/ai"
-	"github.com/zero-agentic/automan/harness/ai/api/apitest"
-	"github.com/zero-agentic/automan/harness/golden"
+	"github.com/zero-agentic/harness/ai"
+	"github.com/zero-agentic/harness/ai/api/apitest"
+	"github.com/zero-agentic/harness/golden"
 )
 
 // TestRecordedRequests drives conversations (testConv, which sends as the
@@ -28,7 +28,7 @@ import (
 // without a reason. After a change meant to alter
 // what is sent, run
 //
-//	go test ./harness/ai/api -run TestRecordedRequests -update
+//	go test ./ai/api -run TestRecordedRequests -update
 //
 // and read the diff of the files.
 //
@@ -73,7 +73,7 @@ type answer struct {
 	refuse bool
 	// stop is Messages' stop reason, when it is not the one the calls say.
 	stop string
-	// other is an output item of a tool Automan does not offer, all
+	// other is an output item of a tool the app does not offer, all
 	// Responses has to say.
 	other bool
 }
@@ -459,7 +459,7 @@ func scenarioSteps(e *env) {
 
 // A conversation that grows past KeepChars: old results and screens are
 // cleared (Anthropic's own API does it itself, with the edit its request
-// carries; the others by Automan's code, at each request from the sixth
+// carries; the others by the harness's code, at each request from the sixth
 // result on), and only the last KeepResults stay.
 func scenarioTrim(e *env) {
 	m := e.newModel()
@@ -936,7 +936,7 @@ func scenarioRedacted(e *env) {
 
 // The Responses API's output items: a reasoning item with a summary and
 // one without encrypted content, which is left out, messages with a phase
-// and two parts, a call, and an item of a tool Automan does not offer.
+// and two parts, a call, and an item of a tool the app does not offer.
 func scenarioRespItems(e *env) {
 	m := e.newModel()
 	body := func(items ...string) reply {
@@ -1091,7 +1091,7 @@ func TestRecordedRequests(t *testing.T) {
 			if *golden.Update {
 				os.Remove(f)
 			} else {
-				t.Errorf("%s belongs to no scenario; go test ./harness/ai/api -run TestRecordedRequests -update removes it", f)
+				t.Errorf("%s belongs to no scenario; go test ./ai/api -run TestRecordedRequests -update removes it", f)
 			}
 		}
 	}

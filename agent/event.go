@@ -1,6 +1,6 @@
 package agent
 
-import "github.com/zero-agentic/automan/harness/ai"
+import "github.com/zero-agentic/harness/ai"
 
 // Event is what Subscribe delivers: one of the types below, by value.
 // Events fire in the order described here, on the goroutine of Run.

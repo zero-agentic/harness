@@ -1,17 +1,17 @@
 // Package extensions is the extension runner of an agent session: an
 // extension registers handlers for the session's events and tools, and
 // the runner calls them in the order the extensions were loaded. The host
-// (harness/runtime) fires the events and binds the actions.
+// (runtime) fires the events and binds the actions.
 package extensions
 
 import (
 	"context"
 	"time"
 
-	"github.com/zero-agentic/automan/harness/agent"
-	"github.com/zero-agentic/automan/harness/ai"
-	"github.com/zero-agentic/automan/harness/models"
-	"github.com/zero-agentic/automan/harness/session"
+	"github.com/zero-agentic/harness/agent"
+	"github.com/zero-agentic/harness/ai"
+	"github.com/zero-agentic/harness/models"
+	"github.com/zero-agentic/harness/session"
 )
 
 // Extension registers handlers and tools.

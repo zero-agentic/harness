@@ -9,12 +9,12 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/zero-agentic/automan/harness/ai"
+	"github.com/zero-agentic/harness/ai"
 )
 
 // A conversation over an OpenAI-compatible Chat Completions API
 // (openai_responses.go has the Responses API, route.go which one a conversation
-// uses). Many services speak it; Automan uses only what they share: tools
+// uses). Many services speak it; the harness uses only what they share: tools
 // as functions, tool_choice auto, and screenshots as images in a message
 // of the person's after the tool results (a tool message holds only
 // text). A service that takes no images gets the screens' text alone.
@@ -123,7 +123,7 @@ func sendChat(ctx context.Context, r request, o *out) error {
 	return read(o, rc, readChat)
 }
 
-// chatChunk is the part of a chunk of Chat Completions' stream Automan
+// chatChunk is the part of a chunk of Chat Completions' stream the harness
 // reads.
 type chatChunk struct {
 	Choices []struct {

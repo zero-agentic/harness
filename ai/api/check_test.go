@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zero-agentic/automan/harness/ai"
-	"github.com/zero-agentic/automan/harness/ai/api/apitest"
+	"github.com/zero-agentic/harness/ai"
+	"github.com/zero-agentic/harness/ai/api/apitest"
 )
 
 // checkOf is Check, with the client that reaches the server, if any.

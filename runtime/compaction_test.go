@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/zero-agentic/automan/harness/agent"
-	"github.com/zero-agentic/automan/harness/ai"
-	"github.com/zero-agentic/automan/harness/session"
+	"github.com/zero-agentic/harness/agent"
+	"github.com/zero-agentic/harness/ai"
+	"github.com/zero-agentic/harness/session"
 )
 
 // screenHooks are a fake app whose screen tool returns 30,000 characters,

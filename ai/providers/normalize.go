@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/zero-agentic/automan/harness/ai"
+	"github.com/zero-agentic/harness/ai"
 )
 
 // Normalize is m with its defaults and what the catalog knows of it: the

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/zero-agentic/automan/harness/schema"
+	"github.com/zero-agentic/harness/schema"
 )
 
 // validators are the compiled validators of tool schemas, one per schema,

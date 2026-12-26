@@ -1,6 +1,6 @@
 package providers
 
-import "github.com/zero-agentic/automan/harness/ai"
+import "github.com/zero-agentic/harness/ai"
 
 var openrouter = Service{
 	ID: "openrouter", Name: "OpenRouter", API: ai.APIOpenAICompletions, BaseURL: "https://openrouter.ai/api/v1",

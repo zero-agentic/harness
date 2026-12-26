@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zero-agentic/automan/harness/schema"
+	"github.com/zero-agentic/harness/schema"
 )
 
 // Compile and Validator: checks, errors, values, options and schemas from

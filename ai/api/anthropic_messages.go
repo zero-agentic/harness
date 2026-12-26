@@ -9,13 +9,13 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/zero-agentic/automan/harness/ai"
+	"github.com/zero-agentic/harness/ai"
 )
 
-// anthropicVersion is the version of the Messages API Automan speaks.
+// anthropicVersion is the version of the Messages API the harness speaks.
 const anthropicVersion = "2026-10-21"
 
-// The Messages API, in plain HTTP: Automan needs one endpoint, and
+// The Messages API, in plain HTTP: the harness needs one endpoint, and
 // Anthropic's Go SDK would add about 19 MB to it.
 //
 // A model that thinks adaptively is asked for the conversation's effort
@@ -34,7 +34,7 @@ const anthropicVersion = "2026-10-21"
 //
 // At an address of the person's, a service that speaks the Messages API
 // may know none of the betas, so it gets the plain API with the cache
-// markers alone; Automan clears old screens itself (ClearOld), unless
+// markers alone; the harness clears old screens itself (ClearOld), unless
 // the model is a Claude model, whose thinking belongs to the history as it
 // was: since Opus 5.6 the API refuses an edited one.
 
@@ -42,7 +42,7 @@ const anthropicVersion = "2026-10-21"
 var fallbackModels = []string{"claude-opus-5-6", "claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-6", "claude-sonnet-5-5",
 	"claude-fable-5-2", "claude-fable-5-1"}
 
-// The request and the blocks Automan sends.
+// The request and the blocks the harness sends.
 type (
 	anRequest struct {
 		Model             string      `json:"model"`
@@ -179,7 +179,7 @@ func sendMessages(ctx context.Context, r request, o *out) error {
 	return read(o, rc, readMessages)
 }
 
-// anEvent is the part of an event of the Messages API's stream Automan
+// anEvent is the part of an event of the Messages API's stream the harness
 // reads.
 type anEvent struct {
 	Type    string `json:"type"`

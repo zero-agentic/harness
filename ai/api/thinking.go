@@ -1,6 +1,6 @@
 package api
 
-import "github.com/zero-agentic/automan/harness/ai"
+import "github.com/zero-agentic/harness/ai"
 
 // thinkingLevel is the level a request of r sets: the conversation's,
 // clamped to what the model offers; false when the model does not think

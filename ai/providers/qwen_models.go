@@ -1,6 +1,6 @@
 package providers
 
-import "github.com/zero-agentic/automan/harness/ai"
+import "github.com/zero-agentic/harness/ai"
 
 // Qwen's models. A cache hit costs a tenth of the input. They think, and
 // switch it with enable_thinking.

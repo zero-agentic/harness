@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zero-agentic/automan/harness/golden"
+	"github.com/zero-agentic/harness/golden"
 )
 
 // TestToolTexts pins what the model reads of each tool, and its

@@ -1,6 +1,6 @@
 package providers
 
-import "github.com/zero-agentic/automan/harness/ai"
+import "github.com/zero-agentic/harness/ai"
 
 var volcengine = Service{
 	ID: "volcengine-ark", Name: "Volcengine Ark", API: ai.APIOpenAICompletions, BaseURL: "https://ark.cn-beijing.volces.com/api/v3",

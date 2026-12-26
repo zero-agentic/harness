@@ -1,14 +1,14 @@
-// Package providers is the catalog of the model services Automan knows:
+// Package providers is the catalog of the model services the harness knows:
 // each service, the models it offers and what they cost.
 package providers
 
 import (
-	"github.com/zero-agentic/automan/harness/ai"
-	"github.com/zero-agentic/automan/harness/ai/api"
+	"github.com/zero-agentic/harness/ai"
+	"github.com/zero-agentic/harness/ai/api"
 )
 
 // Service is a model service Settings offers: the API it speaks, its
-// address, the models it suggests and the models Automan knows of it.
+// address, the models it suggests and the models the harness knows of it.
 // Every address and API here was checked against the service's own
 // documentation (docs/notes/model-services.md).
 type Service struct {
@@ -34,7 +34,7 @@ type Service struct {
 	// Local is a server that usually runs on the person's computer.
 	Local bool
 	// PricedModels are the starts of the names of the models whose prices
-	// Automan knows on this service.
+	// the harness knows on this service.
 	PricedModels []string
 
 	suggest []string

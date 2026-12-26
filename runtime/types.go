@@ -5,7 +5,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/zero-agentic/automan/harness/ai"
+	"github.com/zero-agentic/harness/ai"
 )
 
 // Config is how a conversation runs: its model, its thinking level and

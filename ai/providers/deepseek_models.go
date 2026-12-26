@@ -1,6 +1,6 @@
 package providers
 
-import "github.com/zero-agentic/automan/harness/ai"
+import "github.com/zero-agentic/harness/ai"
 
 // deepseekModels are DeepSeek's models, which think by default and need
 // their reasoning sent back. Off-peak they cost half.

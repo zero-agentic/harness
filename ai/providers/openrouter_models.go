@@ -1,6 +1,6 @@
 package providers
 
-import "github.com/zero-agentic/automan/harness/ai"
+import "github.com/zero-agentic/harness/ai"
 
 // openrouterModels are the models OpenRouter suggests, unpriced: what
 // they cost depends on the provider it routes to.

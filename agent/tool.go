@@ -3,7 +3,7 @@ package agent
 import (
 	"context"
 
-	"github.com/zero-agentic/automan/harness/ai"
+	"github.com/zero-agentic/harness/ai"
 )
 
 // ExecutionMode says how the calls of one answer run.

@@ -3,8 +3,8 @@
 // arrive while it works, and the order in which these reach the model. It knows nothing of phones, MCP, gateways or files: what makes an
 // agent a phone operator (the system prompt, the tools, the guides) is the
 // caller's (internal/operator), and what is kept of a conversation is the
-// caller's too (harness/session, fed by Subscribe). It imports the
-// standard library and harness/ai only.
+// caller's too (session, fed by Subscribe). It imports the
+// standard library and ai only.
 //
 // An Agent keeps two views of one conversation. The log (Messages) is
 // what happened, as the person reads it: every message has an id, a kind
@@ -23,7 +23,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/zero-agentic/automan/harness/ai"
+	"github.com/zero-agentic/harness/ai"
 )
 
 // ErrRunning: Run was called while another Run of the agent is going.

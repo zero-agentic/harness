@@ -6,11 +6,11 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/zero-agentic/automan/harness/ai"
-	"github.com/zero-agentic/automan/harness/ai/providers"
+	"github.com/zero-agentic/harness/ai"
+	"github.com/zero-agentic/harness/ai/providers"
 )
 
-// TestDefaults lists the services Automan knows, without the phones'
+// TestDefaults lists the services the harness knows, without the phones'
 // custom entries, each with its suggested models and the first on.
 func TestDefaults(t *testing.T) {
 	l := Defaults()
@@ -119,7 +119,7 @@ func TestStoreModels(t *testing.T) {
 
 // TestDescribe gives a model the person typed in what they said it can do,
 // over what the catalog knows of its name, and keeps it in the file. What
-// they left unsaid stays what Automan knows.
+// they left unsaid stays what the harness knows.
 func TestDescribe(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "providers.json")
 	s, _ := Open(path, nil)

@@ -6,12 +6,12 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/zero-agentic/automan/harness/extensions"
+	"github.com/zero-agentic/harness/extensions"
 )
 
 // Preamble is the built prompt's first section when neither CustomPrompt
 // nor the options' own Preamble replaces it.
-const Preamble = "You are a coding assistant running inside Automan, an agent harness. Help people inspect files and get their work done."
+const Preamble = "You are a coding assistant running inside an agent harness. Help people inspect files and get their work done."
 
 var sectionName = regexp.MustCompile(`^[a-z][a-z0-9_-]*$`)
 

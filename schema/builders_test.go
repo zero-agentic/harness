@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/zero-agentic/automan/harness/schema"
+	"github.com/zero-agentic/harness/schema"
 )
 
 // The builders: the JSON Schema they produce, and how they compile.

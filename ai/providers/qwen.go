@@ -1,6 +1,6 @@
 package providers
 
-import "github.com/zero-agentic/automan/harness/ai"
+import "github.com/zero-agentic/harness/ai"
 
 // Model Studio's two addresses, whose prices differ. Of its models
 // only Qwen 3.7 Plus and Qwen 4 Max read images.

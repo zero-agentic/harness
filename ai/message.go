@@ -8,13 +8,13 @@ package ai
 // or ToolResultMessage.
 //
 // Every send adds, after the results of the model's calls (a
-// ToolResultMessage each), a UserMessage: the text Automan or the person
+// ToolResultMessage each), a UserMessage: the text the app or the person
 // wrote, empty when there is none. It ends the send: a result's pictures
 // go with the UserMessage that follows its run of results, on the APIs that
 // take pictures in a message of the person's.
 type Message interface{ isMessage() }
 
-// UserMessage is the person's, or Automan's own text for the model: its
+// UserMessage is the person's, or the app's own text for the model: its
 // pictures, then its text.
 type UserMessage struct {
 	Content []Content

@@ -8,8 +8,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/zero-agentic/automan/harness/agent"
-	"github.com/zero-agentic/automan/harness/ai"
+	"github.com/zero-agentic/harness/agent"
+	"github.com/zero-agentic/harness/ai"
 )
 
 // The types of a line. The first line of a file is a TypeHeader; every other

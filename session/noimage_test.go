@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zero-agentic/automan/harness/agent"
-	"github.com/zero-agentic/automan/harness/ai"
+	"github.com/zero-agentic/harness/agent"
+	"github.com/zero-agentic/harness/ai"
 )
 
 // No picture's bytes are ever in a line, whatever the message: not as they

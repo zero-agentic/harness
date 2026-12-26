@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/zero-agentic/automan/harness/ai"
-	"github.com/zero-agentic/automan/harness/ai/providers"
+	"github.com/zero-agentic/harness/ai"
+	"github.com/zero-agentic/harness/ai/providers"
 )
 
 // The conversation begins at the header's level and goes on at the last

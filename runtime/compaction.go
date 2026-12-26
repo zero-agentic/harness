@@ -5,10 +5,10 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/zero-agentic/automan/harness/agent"
-	"github.com/zero-agentic/automan/harness/ai"
-	"github.com/zero-agentic/automan/harness/compaction"
-	"github.com/zero-agentic/automan/harness/session"
+	"github.com/zero-agentic/harness/agent"
+	"github.com/zero-agentic/harness/ai"
+	"github.com/zero-agentic/harness/compaction"
+	"github.com/zero-agentic/harness/session"
 )
 
 // errTooLong ends a stretch whose conversation a summary could not bring

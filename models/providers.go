@@ -1,7 +1,7 @@
 // Package models keeps the model providers of Settings › Providers: the
-// services Automan knows (ai/providers.Services) and the ones the person
+// services the harness knows (ai/providers.Services) and the ones the person
 // added, each with its address, whether it is on, and its models. Ask
-// Automan and the person's agent definitions pick a model of an enabled
+// The app and the person's agent definitions pick a model of an enabled
 // provider by its Ref. The API keys are not here: they are in auth.json,
 // under each provider's ID (ai/providers.KeyName).
 package models
@@ -19,8 +19,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/zero-agentic/automan/harness/ai"
-	"github.com/zero-agentic/automan/harness/ai/providers"
+	"github.com/zero-agentic/harness/ai"
+	"github.com/zero-agentic/harness/ai/providers"
 )
 
 // APIs are the APIs a provider the person added may speak, in the order
@@ -32,11 +32,11 @@ const customPrefix = "custom-"
 
 // Provider is a model provider.
 type Provider struct {
-	// ID is the service's (ai/providers.Services) for one Automan knows, and
+	// ID is the service's (ai/providers.Services) for one the harness knows, and
 	// custom-<hex> for one the person added. The API key is saved under
 	// it.
 	ID string `json:"id"`
-	// Name and API are a provider the person added's; one Automan knows
+	// Name and API are a provider the person added's; one the harness knows
 	// has its service's.
 	Name string `json:"name,omitempty"`
 	API  ai.API `json:"api,omitempty"`
@@ -54,10 +54,10 @@ type Model struct {
 	On   bool   `json:"on,omitempty"`
 	// Hand is a model the person typed in, which they may remove.
 	Hand bool `json:"hand,omitempty"`
-	// Price is what the person said it costs; nil is Automan's prices.
+	// Price is what the person said it costs; nil is the harness's prices.
 	Price *ai.ModelCost `json:"price,omitempty"`
 	// Capabilities are what the person said the model can do; nil is
-	// what Automan knows of it.
+	// what the harness knows of it.
 	Capabilities *Capabilities `json:"capabilities,omitempty"`
 }
 
@@ -68,7 +68,7 @@ type Capabilities struct {
 	// the API's default levels, a level with no value is not offered).
 	Reasoning bool                `json:"reasoning,omitempty"`
 	Levels    ai.ThinkingLevelMap `json:"levels,omitempty"`
-	// Images says whether the model reads pictures; nil is what Automan
+	// Images says whether the model reads pictures; nil is what the harness
 	// knows of it.
 	Images *bool `json:"images,omitempty"`
 	// ContextWindow and MaxTokens are the tokens the model reads and
@@ -88,7 +88,7 @@ func (m Model) Label() string {
 // Custom reports whether the person added the provider.
 func (p Provider) Custom() bool { return strings.HasPrefix(p.ID, customPrefix) }
 
-// Service is the service of a provider Automan knows.
+// Service is the service of a provider the harness knows.
 func (p Provider) Service() (providers.Service, bool) {
 	if p.Custom() {
 		return providers.Service{}, false
@@ -116,7 +116,7 @@ func (p Provider) URL() string {
 }
 
 // APIOf is the API the provider speaks: its own for one the person added,
-// its service's for one Automan knows.
+// its service's for one the harness knows.
 func (p Provider) APIOf() ai.API {
 	if s, ok := p.Service(); ok {
 		return s.API
@@ -174,7 +174,7 @@ func ParseRef(s string) Ref {
 	return Ref{Provider: p, Model: m}
 }
 
-// List is every provider, in Settings' order: the ones Automan knows, then
+// List is every provider, in Settings' order: the ones the harness knows, then
 // the ones the person added.
 type List []Provider
 
@@ -223,7 +223,7 @@ func (l List) Describe(m ai.Model) ai.Model {
 		}
 	}
 	if m.Reasoning && m.API == ai.APIAnthropicMessages && m.MessagesCompat == nil {
-		// The Messages API's thinking that Automan speaks.
+		// The Messages API's thinking that the harness speaks.
 		m.MessagesCompat = &ai.AnthropicMessagesCompat{ForceAdaptiveThinking: true}
 	}
 	return m
@@ -275,7 +275,7 @@ func (l List) Clone() List {
 	return out
 }
 
-// merge is the providers Automan knows, with what saved keeps of them,
+// merge is the providers the harness knows, with what saved keeps of them,
 // then the ones the person added, in saved's order. A known provider gets
 // the models its service suggests and saved lacks, off; one saved does not
 // have at all starts with them, the first on.

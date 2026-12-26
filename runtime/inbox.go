@@ -4,9 +4,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/zero-agentic/automan/harness/agent"
-	"github.com/zero-agentic/automan/harness/ai"
-	"github.com/zero-agentic/automan/harness/session"
+	"github.com/zero-agentic/harness/agent"
+	"github.com/zero-agentic/harness/ai"
+	"github.com/zero-agentic/harness/session"
 )
 
 // Steer queues a message for the running conversation, from the person or

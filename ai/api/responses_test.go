@@ -12,8 +12,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/zero-agentic/automan/harness/ai"
-	"github.com/zero-agentic/automan/harness/ai/api/apitest"
+	"github.com/zero-agentic/harness/ai"
+	"github.com/zero-agentic/harness/ai/api/apitest"
 )
 
 // issueMessage is what OpenAI's API answers on Chat Completions to a
@@ -290,7 +290,7 @@ func TestOpenAIOwnAPIUsesResponses(t *testing.T) {
 	if _, err := newTestConv(cfg, "k", hc, "s", nil, learned).send(context.Background(), nil, "hi"); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.HasPrefix(session, "automan-") {
+	if !strings.HasPrefix(session, "session-") {
 		t.Errorf("session %q", session)
 	}
 }

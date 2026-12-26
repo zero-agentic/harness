@@ -3,7 +3,7 @@ package providers
 import (
 	"time"
 
-	"github.com/zero-agentic/automan/harness/ai"
+	"github.com/zero-agentic/harness/ai"
 )
 
 // googleModels are Gemini's models, which think and cannot stop. Carbon

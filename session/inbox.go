@@ -4,8 +4,8 @@ import (
 	"errors"
 	"io/fs"
 
-	"github.com/zero-agentic/automan/harness/agent"
-	"github.com/zero-agentic/automan/harness/ai"
+	"github.com/zero-agentic/harness/agent"
+	"github.com/zero-agentic/harness/ai"
 )
 
 // queue follows the messages sent to a conversation that the model has not

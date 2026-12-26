@@ -8,7 +8,7 @@ import (
 	"sync"
 )
 
-// Learned is what Automan learned of the services' models as it used
+// Learned is what the harness learned of the services' models as it used
 // them: the OpenAI-compatible ones that call tools only through the
 // Responses API, as Chat Completions said, so that their next tasks and
 // checks start there; and the ones of unknown capabilities that refused

@@ -4,7 +4,7 @@ import (
 	"context"
 	"iter"
 
-	"github.com/zero-agentic/automan/harness/ai"
+	"github.com/zero-agentic/harness/ai"
 )
 
 // Config is what an Agent needs. Everything the loop does that depends on

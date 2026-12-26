@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/zero-agentic/automan/harness/ai"
+	"github.com/zero-agentic/harness/ai"
 )
 
 // Info is what a transcript says about itself without its conversation.
@@ -20,7 +20,7 @@ type Info struct {
 	Header Header
 	// Ended is true when the last entry is a TypeEnd: the stretch ended and
 	// the conversation was not continued since. A transcript that is not
-	// Ended was cut off (Automan closed or crashed) or is still running.
+	// Ended was cut off (the app closed or crashed) or is still running.
 	// End, Summary and Met are the last entry's.
 	Ended   bool
 	End     string

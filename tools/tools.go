@@ -8,7 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 
-	"github.com/zero-agentic/automan/harness/extensions"
+	"github.com/zero-agentic/harness/extensions"
 )
 
 // errAborted is the error of a call whose context is done.

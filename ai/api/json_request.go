@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/zero-agentic/automan/harness/ai"
+	"github.com/zero-agentic/harness/ai"
 )
 
 // idleTimeout is how long a request waits for the next byte of its answer.

@@ -6,7 +6,7 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/zero-agentic/automan/harness/ai"
+	"github.com/zero-agentic/harness/ai"
 )
 
 // CompactReason says why a conversation is compacted.

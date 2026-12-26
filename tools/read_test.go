@@ -19,8 +19,8 @@ import (
 	"testing"
 	"unicode/utf16"
 
-	"github.com/zero-agentic/automan/harness/agent"
-	"github.com/zero-agentic/automan/harness/ai"
+	"github.com/zero-agentic/harness/agent"
+	"github.com/zero-agentic/harness/ai"
 )
 
 const png1x1 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAX+XDSwAAAABJRU5ErkJggg=="

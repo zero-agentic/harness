@@ -47,7 +47,7 @@ const (
 	// service said.
 	CheckToolsAPI    = "tools_api"
 	CheckUnreachable = "unreachable" // no answer from the address
-	CheckBadAnswer   = "bad_answer"  // an answer Automan could not read
+	CheckBadAnswer   = "bad_answer"  // an answer the harness could not read
 )
 
 // checkWait bounds a check, its retries after a rate limit included.

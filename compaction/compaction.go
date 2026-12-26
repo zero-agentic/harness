@@ -13,8 +13,8 @@ import (
 	"iter"
 	"slices"
 
-	"github.com/zero-agentic/automan/harness/agent"
-	"github.com/zero-agentic/automan/harness/ai"
+	"github.com/zero-agentic/harness/agent"
+	"github.com/zero-agentic/harness/ai"
 )
 
 // Settings say when to compact and how much to keep.

@@ -1,6 +1,6 @@
 package providers
 
-import "github.com/zero-agentic/automan/harness/ai"
+import "github.com/zero-agentic/harness/ai"
 
 // anthropicModels are the Claude models at Anthropic's prices, which every
 // provider of the Messages API without a catalog of its own takes. Cache

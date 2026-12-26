@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/zero-agentic/automan/harness/ai"
+	"github.com/zero-agentic/harness/ai"
 )
 
 // Kind says what a message is in the conversation.
@@ -63,7 +63,7 @@ type Message struct {
 	ai.Message
 }
 
-// Text is the message's text: the person's or Automan's, the model's
+// Text is the message's text: the person's or the app's, the model's
 // (its text blocks), or the result's.
 func (m Message) Text() string {
 	switch m := m.Message.(type) {

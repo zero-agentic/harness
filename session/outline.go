@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/zero-agentic/automan/harness/agent"
-	"github.com/zero-agentic/automan/harness/ai"
+	"github.com/zero-agentic/harness/agent"
+	"github.com/zero-agentic/harness/ai"
 )
 
 // Outline is a conversation as the person follows it: its stretches, the

@@ -16,9 +16,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/zero-agentic/automan/harness/ai"
-	"github.com/zero-agentic/automan/harness/ai/api/apitest"
-	"github.com/zero-agentic/automan/harness/golden"
+	"github.com/zero-agentic/harness/ai"
+	"github.com/zero-agentic/harness/ai/api/apitest"
+	"github.com/zero-agentic/harness/golden"
 )
 
 // anthropicServer answers every request with status and body.

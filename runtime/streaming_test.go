@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/zero-agentic/automan/harness/ai"
+	"github.com/zero-agentic/harness/ai"
 )
 
 // The answer streams in without changing the status; Streamed is told at

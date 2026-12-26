@@ -1,6 +1,6 @@
 package providers
 
-import "github.com/zero-agentic/automan/harness/ai"
+import "github.com/zero-agentic/harness/ai"
 
 // The ids of the entries for an address the person types. Their keys are
 // saved under their API's name (KeyName).

@@ -55,7 +55,7 @@ type Options struct {
 	SessionID string
 	// HTTPClient sends the request; nil is http.DefaultClient.
 	HTTPClient *http.Client
-	// Learned is what Automan learned of the services; nil learns
+	// Learned is what the harness learned of the services; nil learns
 	// nothing.
 	Learned *Learned
 	// Thinking is the conversation's thinking level, which each request
@@ -77,5 +77,5 @@ func (o Options) Client() *http.Client {
 func NewSession() string {
 	var b [16]byte
 	rand.Read(b[:])
-	return "automan-" + hex.EncodeToString(b[:])
+	return "session-" + hex.EncodeToString(b[:])
 }

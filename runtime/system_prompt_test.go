@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zero-agentic/automan/harness/extensions"
+	"github.com/zero-agentic/harness/extensions"
 )
 
 var testSkill = extensions.PromptSkill{Name: "test-skill", Description: "A test skill.", FilePath: "/skills/test-skill/SKILL.md"}

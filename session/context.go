@@ -10,8 +10,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/zero-agentic/automan/harness/agent"
-	"github.com/zero-agentic/automan/harness/ai"
+	"github.com/zero-agentic/harness/agent"
+	"github.com/zero-agentic/harness/ai"
 )
 
 // Loaded is a transcript read back, with what agent.Config.Snapshot needs

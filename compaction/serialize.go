@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/zero-agentic/automan/harness/ai"
+	"github.com/zero-agentic/harness/ai"
 )
 
 // resultMaxChars is how much of a result's text the summary reads.

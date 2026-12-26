@@ -12,7 +12,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/zero-agentic/automan/harness/frontmatter"
+	"github.com/zero-agentic/harness/frontmatter"
 )
 
 // skillText is a SKILL.md; extra is more front matter lines.

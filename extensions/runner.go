@@ -6,10 +6,10 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/zero-agentic/automan/harness/agent"
-	"github.com/zero-agentic/automan/harness/ai"
-	"github.com/zero-agentic/automan/harness/models"
-	"github.com/zero-agentic/automan/harness/session"
+	"github.com/zero-agentic/harness/agent"
+	"github.com/zero-agentic/harness/ai"
+	"github.com/zero-agentic/harness/models"
+	"github.com/zero-agentic/harness/session"
 )
 
 // The names of the events, as handlers are kept by them.

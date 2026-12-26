@@ -9,7 +9,7 @@ import (
 	"iter"
 	"net/http"
 
-	"github.com/zero-agentic/automan/harness/ai"
+	"github.com/zero-agentic/harness/ai"
 )
 
 // AnthropicMessages streams over Anthropic's Messages API.

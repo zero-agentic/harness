@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zero-agentic/automan/harness/ai"
+	"github.com/zero-agentic/harness/ai"
 )
 
 // refConv is conversation.send of internal/operator (conversation.go) as it
@@ -50,7 +50,7 @@ func (c *refConv) send(key string, results []ai.Message, text string) (*answered
 type round struct {
 	calls   []ai.ToolCall
 	results []ai.ToolResultMessage
-	// guides, per call, as Automan's own text after a result.
+	// guides, per call, as the app's own text after a result.
 	guides []string
 	// said is what the person writes while the turn is answered, with
 	// pictures.

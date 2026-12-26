@@ -1,6 +1,6 @@
 package providers
 
-import "github.com/zero-agentic/automan/harness/ai"
+import "github.com/zero-agentic/harness/ai"
 
 // openaiModels are OpenAI's models, which think. Their window is the 272K
 // tokens a prompt may have before it costs more. They take no minimal

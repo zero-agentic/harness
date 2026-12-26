@@ -9,11 +9,11 @@ import (
 	"io"
 	"strings"
 
-	"github.com/zero-agentic/automan/harness/ai"
+	"github.com/zero-agentic/harness/ai"
 )
 
 // The Responses API (<base>/responses), which OpenAI's newer models need
-// to call tools (GPT-6 Astra, 6.1 Sol and 6.1 Terra). Automan keeps the
+// to call tools (GPT-6 Astra, 6.1 Sol and 6.1 Terra). The harness keeps the
 // history itself and sends it whole each time, with store false, as it
 // does on Chat Completions: so old screens can leave it (ClearOld) and
 // nothing stays on the service. Screenshots go in a message of the person's
@@ -34,7 +34,7 @@ type rTool struct {
 	Name        string         `json:"name"`
 	Description string         `json:"description,omitempty"`
 	Parameters  map[string]any `json:"parameters"`
-	// Strict is false: Automan's tools have optional arguments, which
+	// Strict is false: the app's tools have optional arguments, which
 	// strict validation refuses, and the API tries it when it is left
 	// out.
 	Strict bool `json:"strict"`
@@ -51,7 +51,7 @@ type rItem struct {
 }
 
 // MarshalJSON escapes <, > and & in the item, as it always did: the
-// requests Automan sends to Responses must not change.
+// requests the harness sends to Responses must not change.
 func (it rItem) MarshalJSON() ([]byte, error) {
 	type plain rItem
 	return json.Marshal(plain(it))
@@ -90,7 +90,7 @@ func sendResponses(ctx context.Context, r request, o *out) error {
 	return read(o, rc, readResponses)
 }
 
-// rEvent is the part of an event of the Responses API's stream Automan
+// rEvent is the part of an event of the Responses API's stream the harness
 // reads.
 type rEvent struct {
 	Type        string          `json:"type"`
@@ -103,7 +103,7 @@ type rEvent struct {
 	Message     string          `json:"message"`
 }
 
-// rOutput is what Automan reads of an item of the model's output.
+// rOutput is what the harness reads of an item of the model's output.
 type rOutput struct {
 	Type    string `json:"type"`
 	Content []struct {

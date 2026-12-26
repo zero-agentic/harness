@@ -46,7 +46,7 @@ var thirdParty = map[string][]string{
 }
 
 func TestImports(t *testing.T) {
-	const own = "github.com/zero-agentic/automan/harness/"
+	const own = "github.com/zero-agentic/harness/"
 	seen := map[string]bool{}
 	err := filepath.WalkDir(".", func(path string, d fs.DirEntry, err error) error {
 		if err != nil || !d.IsDir() {

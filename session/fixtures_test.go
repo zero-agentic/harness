@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zero-agentic/automan/harness/ai/providers"
-	"github.com/zero-agentic/automan/harness/golden"
+	"github.com/zero-agentic/harness/ai/providers"
+	"github.com/zero-agentic/harness/golden"
 )
 
 // Files the operator wrote read back the same: what Load rebuilds, the

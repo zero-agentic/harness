@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/zero-agentic/automan/harness/ai"
+	"github.com/zero-agentic/harness/ai"
 )
 
 // errStopped: the reader of the events stopped reading.
@@ -266,7 +266,7 @@ func isHex(s string) bool {
 
 // streamError is an error the API sent within its stream: msg, and its
 // types, codes or HTTP statuses as the API names them. An error of no type
-// Automan knows is the service's, unless msg says the conversation outgrew
+// the harness knows is the service's, unless msg says the conversation outgrew
 // the model.
 func streamError(msg string, types ...string) error {
 	status := 0

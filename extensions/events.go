@@ -1,8 +1,8 @@
 package extensions
 
 import (
-	"github.com/zero-agentic/automan/harness/agent"
-	"github.com/zero-agentic/automan/harness/ai"
+	"github.com/zero-agentic/harness/agent"
+	"github.com/zero-agentic/harness/ai"
 )
 
 // The events, with their results. A handler gets the event and the

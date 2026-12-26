@@ -1,6 +1,6 @@
 package providers
 
-import "github.com/zero-agentic/automan/harness/ai"
+import "github.com/zero-agentic/harness/ai"
 
 // SiliconFlow's two addresses. Which of its models call tools and read
 // images is not written down: the person names one.

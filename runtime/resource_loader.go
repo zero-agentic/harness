@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/zero-agentic/automan/harness/extensions"
+	"github.com/zero-agentic/harness/extensions"
 )
 
 // contextFileNames are the names of a folder's instructions file, in the

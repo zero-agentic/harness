@@ -13,10 +13,10 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/zero-agentic/automan/harness/ai/api/apitest"
+	"github.com/zero-agentic/harness/ai/api/apitest"
 
-	"github.com/zero-agentic/automan/harness/ai"
-	"github.com/zero-agentic/automan/harness/ai/providers"
+	"github.com/zero-agentic/harness/ai"
+	"github.com/zero-agentic/harness/ai/providers"
 )
 
 // An orchestrator's conversation is long: it hands tasks out and waits for
@@ -124,7 +124,7 @@ func TestLongOrchestratorConversationStaysBounded(t *testing.T) {
 	} {
 		t.Run(fmt.Sprintf("%s %d KB", c.provider, c.report>>10), func(t *testing.T) {
 			srv, run := serveLongRun(t, c.provider, turns)
-			// A model of the person's own service: Automan clears its old
+			// A model of the person's own service: the harness clears its old
 			// reports (Anthropic's own API does it itself).
 			model := ai.Model{Provider: providers.CustomAnthropic, API: ai.APIAnthropicMessages, ID: "orchestra-1", BaseURL: srv.URL}
 			if c.provider == providers.OpenAI {
