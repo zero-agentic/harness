@@ -2,10 +2,17 @@ package api
 
 import (
 	"context"
+	"encoding/json"
+	"io"
 	"iter"
 	"net/http"
+	"net/http/httptest"
+	"strings"
+	"sync"
+	"testing"
 
 	"github.com/zero-agentic/harness/ai"
+	"github.com/zero-agentic/harness/ai/api/apitest"
 )
 
 // testModels are the providers the tests name, each on the APIs of its
@@ -84,17 +91,6 @@ func (c *testConv) send(ctx context.Context, results []ai.Message, text string) 
 	return msg, err
 }
 
-// isCleared reports whether m is a message ClearOld cleared.
-func isCleared(m ai.Message) bool {
-	switch m := m.(type) {
-	case ai.UserMessage:
-		return m.Cleared
-	case ai.ToolResultMessage:
-		return m.Cleared
-	}
-	return false
-}
-
 // attach keeps pictures for the person's next message with words.
 func (c *testConv) attach(images ...ai.ImageContent) { c.pending = append(c.pending, images...) }
 
@@ -102,3 +98,81 @@ func (c *testConv) attach(images ...ai.ImageContent) { c.pending = append(c.pend
 func toolMsg(id, text string, images ...ai.ImageContent) ai.ToolResultMessage {
 	return ai.ToolResult(id, "", text, false, images...)
 }
+
+type roundTrip func(*http.Request) (*http.Response, error)
+
+func (f roundTrip) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+// issueMessage is what OpenAI's API answers on Chat Completions to a
+// request with tools for gpt-6.1-terra (issue #121).
+const issueMessage = "Function tools with reasoning effort are not supported for gpt-6.1-terra in /v1/chat/completions. To use function tools, use /v1/responses or set reasoning_effort to 'none'."
+
+// fakeOpenAI is an OpenAI-compatible API with Chat Completions and the
+// Responses API, each answering with the function given, which sees the
+// request's body.
+type fakeOpenAI struct {
+	srv  *httptest.Server
+	mu   sync.Mutex
+	reqs []fakeReq
+}
+
+type fakeReq struct {
+	path   string
+	header http.Header
+	body   map[string]any
+	raw    string
+}
+
+func newFakeOpenAI(t *testing.T, chat, resp func(body map[string]any) (int, string)) *fakeOpenAI {
+	t.Helper()
+	f := &fakeOpenAI{}
+	f.srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		data, _ := io.ReadAll(r.Body)
+		var body map[string]any
+		json.Unmarshal(data, &body)
+		f.mu.Lock()
+		f.reqs = append(f.reqs, fakeReq{path: r.URL.Path, header: r.Header.Clone(), body: body, raw: string(data)})
+		f.mu.Unlock()
+		answer := chat
+		if strings.HasSuffix(r.URL.Path, "/responses") {
+			answer = resp
+		}
+		if answer == nil {
+			w.WriteHeader(404)
+			w.Write([]byte(`{"error":{"message":"Invalid URL (POST ` + r.URL.Path + `)"}}`))
+			return
+		}
+		status, out := answer(body)
+		apitest.Write(w, r, status, out)
+	}))
+	t.Cleanup(f.srv.Close)
+	return f
+}
+
+func (f *fakeOpenAI) paths() []string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	var out []string
+	for _, r := range f.reqs {
+		out = append(out, r.path)
+	}
+	return out
+}
+
+func (f *fakeOpenAI) last() fakeReq {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.reqs[len(f.reqs)-1]
+}
+
+func refuseTools(map[string]any) (int, string) {
+	b, _ := json.Marshal(map[string]any{"error": map[string]any{"message": issueMessage, "type": "invalid_request_error"}})
+	return 400, string(b)
+}
+
+const respToolCall = `{"id":"resp_1","status":"completed","output":[` +
+	`{"type":"reasoning","id":"rs_1","summary":[],"encrypted_content":"enc-1"},` +
+	`{"type":"function_call","id":"fc_1","call_id":"call_1","name":"ready","arguments":"{\"word\":\"ready\"}","status":"completed"}],` +
+	`"usage":{"input_tokens":1000,"input_tokens_details":{"cached_tokens":400},"output_tokens":50,"output_tokens_details":{"reasoning_tokens":30},"total_tokens":1050}}`
+
+func respondCall(map[string]any) (int, string) { return 200, respToolCall }

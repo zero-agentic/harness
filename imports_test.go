@@ -34,7 +34,7 @@ var layers = map[string][]string{
 // testLayers are what a package's tests import besides its layers and golden.
 var testLayers = map[string][]string{
 	"ai/api":  {"ai/api/apitest"},
-	"agent":   {"ai/providers", "ai/api/apitest"},
+	"agent":   {"ai/providers"},
 	"session": {"ai/providers", "ai/api/apitest"},
 }
 

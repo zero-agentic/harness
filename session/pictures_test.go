@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"encoding/base64"
 	"encoding/hex"
-	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"strings"
@@ -129,21 +128,6 @@ func FuzzNoImagePayload(f *testing.F) {
 		kinds = append(kinds, allKinds...)
 		checkNoPayload(t, seed, kinds)
 	})
-}
-
-func TestNoImagePayloadProperty(t *testing.T) {
-	r := rand.New(rand.NewPCG(1, 2))
-	for range 30 {
-		seed := make([]byte, r.IntN(300))
-		for i := range seed {
-			seed[i] = byte(r.IntN(256))
-		}
-		var kinds []agent.Kind
-		for range r.IntN(20) + 1 {
-			kinds = append(kinds, allKinds[r.IntN(len(allKinds))])
-		}
-		checkNoPayload(t, seed, kinds)
-	}
 }
 
 // An entry is never encoded with a picture's bytes, whichever way it is

@@ -2,38 +2,17 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
-	"slices"
-	"strconv"
 	"strings"
 	"testing"
 
 	"github.com/zero-agentic/harness/ai"
 	"github.com/zero-agentic/harness/ai/api/apitest"
 )
-
-func TestFallbacksOnlyWhereSupported(t *testing.T) {
-	for model, want := range map[string]bool{"claude-opus-5-5": true, "claude-opus-5": true, "claude-fable-5-2": true,
-		"claude-sonnet-5-5": true, "claude-fable-5-1": true, "claude-sonnet-5": false, "claude-haiku-5-5": false, "claude-opus-5-5-20261101": true,
-		"claude-opus-5-6": true, "claude-sonnet-5-6": true} {
-		var betas string
-		hc := &http.Client{Transport: roundTrip(func(r *http.Request) (*http.Response, error) {
-			betas = r.Header.Get("Anthropic-Beta")
-			return apitest.Response(r, 200, `{"content":[{"type":"text","text":"ok"}],"stop_reason":"end_turn"}`), nil
-		})}
-		c := newTestConv(ai.Model{Provider: "anthropic", API: ai.APIAnthropicMessages, ID: model, Cost: claudeCost}, "k", hc, "s", nil, nil)
-		if _, err := c.send(context.Background(), nil, "hi"); err != nil {
-			t.Fatal(err)
-		}
-		got := strings.Contains(betas, "server-side-fallback")
-		if got != want {
-			t.Errorf("%s: fallbacks %v, want %v", model, got, want)
-		}
-	}
-}
 
 func TestOpenCodeSession(t *testing.T) {
 	// OpenCode Go refuses a request without x-opencode-session, which must
@@ -93,10 +72,6 @@ func TestOpenAIExtraContent(t *testing.T) {
 		t.Fatalf("extra_content where no service sent one: %s", posts[0])
 	}
 }
-
-type roundTrip func(*http.Request) (*http.Response, error)
-
-func (f roundTrip) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
 
 func TestOpenAIImages(t *testing.T) {
 	// A model of unknown inputs that takes no images: the request goes
@@ -190,60 +165,6 @@ func TestOpenAIRetries(t *testing.T) {
 	}
 }
 
-func TestClearOld(t *testing.T) {
-	big := strings.Repeat("x", 40_000)
-	tools := func(n int) []ai.Message {
-		var msgs []ai.Message
-		for i := range n {
-			msgs = append(msgs, ai.AssistantMessage{API: ai.APIOpenAICompletions}, toolMsg(strconv.Itoa(i), big), ai.UserMessage{})
-		}
-		return msgs
-	}
-	clearedOf := func(msgs []ai.Message) (out []int) {
-		for i, m := range msgs {
-			if isCleared(m) {
-				out = append(out, i)
-			}
-		}
-		return out
-	}
-
-	custom := ai.Model{API: ai.APIAnthropicMessages, ID: "glm-5", BaseURL: "http://example.invalid"}
-	msgs := tools(6)
-	ai.ClearOld(custom, msgs, nil)
-	if got := clearedOf(msgs); !slices.Equal(got, []int{1}) {
-		t.Fatalf("cleared %v", got)
-	}
-	for _, id := range []string{"claude-opus-5-5", "anthropic/claude-opus-5.6", "global.anthropic.claude-opus-5-6"} {
-		msgs = tools(6)
-		ai.ClearOld(ai.Model{API: ai.APIAnthropicMessages, ID: id, BaseURL: "http://example.invalid"}, msgs, nil)
-		if got := clearedOf(msgs); len(got) != 0 {
-			t.Fatalf("%s: a Claude model's history edited: %v", id, got)
-		}
-	}
-	// A deployment with a name of its own, whose answers name the model.
-	deployed := ai.Model{Provider: "custom-1", API: ai.APIAnthropicMessages, ID: "prod", BaseURL: "http://example.invalid"}
-	msgs = append(tools(6), ai.AssistantMessage{Provider: "custom-1", Model: "prod", ResponseModel: "claude-opus-5-6"})
-	ai.ClearOld(deployed, msgs, nil)
-	if got := clearedOf(msgs); len(got) != 0 {
-		t.Fatalf("a Claude deployment's history edited: %v", got)
-	}
-
-	// Chat Completions: all but the last five results, none before the
-	// size passes KeepChars.
-	chat := ai.Model{API: ai.APIOpenAICompletions, ID: "m"}
-	msgs = tools(6)
-	ai.ClearOld(chat, msgs, nil)
-	if got := clearedOf(msgs); !slices.Equal(got, []int{1}) {
-		t.Fatalf("cleared %v", got)
-	}
-	msgs = tools(4)
-	ai.ClearOld(chat, msgs, nil)
-	if got := clearedOf(msgs); len(got) != 0 {
-		t.Fatalf("cleared %v of 4 results", got)
-	}
-}
-
 // OpenAI-compatible APIs get the picture as an image_url part with the
 // text; a model that takes none gets the text and a note.
 func TestOpenAIAttach(t *testing.T) {
@@ -275,33 +196,6 @@ func TestOpenAIAttach(t *testing.T) {
 	}
 }
 
-// Notes about an app are the app's own text, like guides: clearing old
-// results to save space leaves them.
-func TestClearOldKeepsNotes(t *testing.T) {
-	big := strings.Repeat("x", 40_000)
-	notes := "<notes>Calculator: Clear with AC before a new sum</notes>"
-	msgs := []ai.Message{ai.AssistantMessage{API: ai.APIOpenAICompletions}, toolMsg("0", big), ai.UserText(notes)}
-	for i := 1; i < 8; i++ {
-		msgs = append(msgs, ai.AssistantMessage{API: ai.APIOpenAICompletions}, toolMsg(strconv.Itoa(i), big), ai.UserMessage{})
-	}
-	for _, m := range []ai.Model{
-		{API: ai.APIAnthropicMessages, ID: "glm-5", BaseURL: "http://example.invalid"},
-		{API: ai.APIOpenAICompletions, ID: "m"},
-	} {
-		msgs := slices.Clone(msgs)
-		ai.ClearOld(m, msgs, nil)
-		if !isCleared(msgs[1]) || isCleared(msgs[2]) || msgs[2].(ai.UserMessage).Text() != notes {
-			t.Fatalf("%s: result 0 cleared %v, notes %+v", m.API, isCleared(msgs[1]), msgs[2])
-		}
-	}
-	// What the model reads: the result is cleared, the notes are there.
-	ai.ClearOld(ai.Model{API: ai.APIOpenAICompletions, ID: "m"}, msgs, nil)
-	sent, _ := chatMessages(request{Context: ai.Context{Messages: msgs}})
-	if sent[2].(oaMessage).Content != ai.ClearedText || sent[3].(oaMessage).Content != notes {
-		t.Fatalf("result 0: %.20q; notes: %.40q", sent[2].(oaMessage).Content, sent[3].(oaMessage).Content)
-	}
-}
-
 // Every turn sent back to a reasoning model of DeepSeek's, or of a service
 // whose Compat asks for it, has reasoning_content, empty when it had none.
 func TestReasoningContentSentBack(t *testing.T) {
@@ -322,5 +216,31 @@ func TestReasoningContentSentBack(t *testing.T) {
 		if got := strings.Contains(string(b), `"reasoning_content":""`); got != c.want {
 			t.Errorf("%+v: %s", c.m, b)
 		}
+	}
+}
+
+// Pictures for a model that reads none are a note that they could not be
+// sent, wherever they are in the conversation.
+func TestPicturesForAModelThatReadsNone(t *testing.T) {
+	msgs := []ai.Message{
+		ai.UserText("The task", png),
+		ai.AssistantMessage{API: ai.APIOpenAICompletions},
+		toolMsg("1", "settled", jpg), ai.UserMessage{},
+		ai.AssistantMessage{API: ai.APIOpenAICompletions},
+		toolMsg("2", "settled"), ai.UserText("Go on.", png),
+	}
+	m := ai.Model{API: ai.APIOpenAICompletions, ID: "text-only", Input: []string{ai.InputText}}
+	sent, pictures := chatMessages(request{Model: m, Context: ai.Context{Messages: msgs}, noImages: !ai.ReadsImages(m, nil)})
+	if pictures {
+		t.Error("pictures for a model that reads none")
+	}
+	b, _ := json.Marshal(sent)
+	for _, want := range []string{`"The task\n` + ai.NoImagesText + `"`, `"` + ai.NoImageText + `"`, `"Go on.\n` + ai.NoImagesText + `"`} {
+		if !strings.Contains(string(b), want) {
+			t.Errorf("no %s in %s", want, b)
+		}
+	}
+	if strings.Contains(string(b), "image_url") {
+		t.Errorf("a picture: %s", b)
 	}
 }

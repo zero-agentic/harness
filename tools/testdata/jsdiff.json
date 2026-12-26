@@ -1,0 +1,191 @@
+[
+ {
+  "Name": "both empty",
+  "Old": "",
+  "New": "",
+  "Context": 4,
+  "Patch": "--- f.txt\n+++ f.txt\n"
+ },
+ {
+  "Name": "empty old",
+  "Old": "",
+  "New": "a\nb\n",
+  "Context": 4,
+  "Patch": "--- f.txt\n+++ f.txt\n@@ -0,0 +1,2 @@\n+a\n+b\n"
+ },
+ {
+  "Name": "empty new",
+  "Old": "a\nb\n",
+  "New": "",
+  "Context": 4,
+  "Patch": "--- f.txt\n+++ f.txt\n@@ -1,2 +0,0 @@\n-a\n-b\n"
+ },
+ {
+  "Name": "no change",
+  "Old": "a\nb\nc\n",
+  "New": "a\nb\nc\n",
+  "Context": 4,
+  "Patch": "--- f.txt\n+++ f.txt\n"
+ },
+ {
+  "Name": "no change without final newline",
+  "Old": "a\nb",
+  "New": "a\nb",
+  "Context": 4,
+  "Patch": "--- f.txt\n+++ f.txt\n"
+ },
+ {
+  "Name": "old lacks final newline",
+  "Old": "a\nb",
+  "New": "a\nb\n",
+  "Context": 4,
+  "Patch": "--- f.txt\n+++ f.txt\n@@ -1,2 +1,2 @@\n a\n-b\n\\ No newline at end of file\n+b\n"
+ },
+ {
+  "Name": "new lacks final newline",
+  "Old": "a\nb\n",
+  "New": "a\nb",
+  "Context": 4,
+  "Patch": "--- f.txt\n+++ f.txt\n@@ -1,2 +1,2 @@\n a\n-b\n+b\n\\ No newline at end of file\n"
+ },
+ {
+  "Name": "both lack final newline, last line changed",
+  "Old": "a\nb",
+  "New": "a\nc",
+  "Context": 4,
+  "Patch": "--- f.txt\n+++ f.txt\n@@ -1,2 +1,2 @@\n a\n-b\n\\ No newline at end of file\n+c\n\\ No newline at end of file\n"
+ },
+ {
+  "Name": "empty old, new lacks final newline",
+  "Old": "",
+  "New": "x",
+  "Context": 4,
+  "Patch": "--- f.txt\n+++ f.txt\n@@ -0,0 +1,1 @@\n+x\n\\ No newline at end of file\n"
+ },
+ {
+  "Name": "crlf line changed",
+  "Old": "a\r\nb\r\nc\r\n",
+  "New": "a\r\nB\r\nc\r\n",
+  "Context": 4,
+  "Patch": "--- f.txt\n+++ f.txt\n@@ -1,3 +1,3 @@\n a\r\n-b\r\n+B\r\n c\r\n"
+ },
+ {
+  "Name": "crlf against lf",
+  "Old": "a\r\nb\r\n",
+  "New": "a\nb\n",
+  "Context": 4,
+  "Patch": "--- f.txt\n+++ f.txt\n@@ -1,2 +1,2 @@\n-a\r\n-b\r\n+a\n+b\n"
+ },
+ {
+  "Name": "insert at start",
+  "Old": "b\nc\nd\n",
+  "New": "a\nb\nc\nd\n",
+  "Context": 4,
+  "Patch": "--- f.txt\n+++ f.txt\n@@ -1,3 +1,4 @@\n+a\n b\n c\n d\n"
+ },
+ {
+  "Name": "insert at end",
+  "Old": "a\nb\nc\n",
+  "New": "a\nb\nc\nd\n",
+  "Context": 4,
+  "Patch": "--- f.txt\n+++ f.txt\n@@ -1,3 +1,4 @@\n a\n b\n c\n+d\n"
+ },
+ {
+  "Name": "delete in middle",
+  "Old": "a\nb\nc\nd\ne\n",
+  "New": "a\nb\nd\ne\n",
+  "Context": 4,
+  "Patch": "--- f.txt\n+++ f.txt\n@@ -1,5 +1,4 @@\n a\n b\n-c\n d\n e\n"
+ },
+ {
+  "Name": "replace in middle",
+  "Old": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n",
+  "New": "1\n2\n3\n4\n5\nsix\n7\n8\n9\n10\n11\n",
+  "Context": 4,
+  "Patch": "--- f.txt\n+++ f.txt\n@@ -2,9 +2,9 @@\n 2\n 3\n 4\n 5\n-6\n+six\n 7\n 8\n 9\n 10\n"
+ },
+ {
+  "Name": "two changes merged at context 4",
+  "Old": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n",
+  "New": "1\n2\nx\n4\n5\n6\n7\n8\n9\n10\ny\n12\n13\n14\n",
+  "Context": 4,
+  "Patch": "--- f.txt\n+++ f.txt\n@@ -1,14 +1,14 @@\n 1\n 2\n-3\n+x\n 4\n 5\n 6\n 7\n 8\n 9\n 10\n-11\n+y\n 12\n 13\n 14\n"
+ },
+ {
+  "Name": "two changes not merged at context 4",
+  "Old": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n",
+  "New": "1\nx\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\ny\n20\n",
+  "Context": 4,
+  "Patch": "--- f.txt\n+++ f.txt\n@@ -1,6 +1,6 @@\n 1\n-2\n+x\n 3\n 4\n 5\n 6\n@@ -15,6 +15,6 @@\n 15\n 16\n 17\n 18\n-19\n+y\n 20\n"
+ },
+ {
+  "Name": "two changes at context 0",
+  "Old": "1\n2\n3\n4\n5\n6\n",
+  "New": "1\nx\n3\n4\ny\n6\n",
+  "Context": 0,
+  "Patch": "--- f.txt\n+++ f.txt\n@@ -2,1 +2,1 @@\n-2\n+x\n@@ -5,1 +5,1 @@\n-5\n+y\n"
+ },
+ {
+  "Name": "insertion at context 0",
+  "Old": "1\n2\n3\n",
+  "New": "1\n2\nnew\n3\n",
+  "Context": 0,
+  "Patch": "--- f.txt\n+++ f.txt\n@@ -2,0 +3,1 @@\n+new\n"
+ },
+ {
+  "Name": "deletion at context 0",
+  "Old": "1\n2\n3\n",
+  "New": "1\n3\n",
+  "Context": 0,
+  "Patch": "--- f.txt\n+++ f.txt\n@@ -2,1 +1,0 @@\n-2\n"
+ },
+ {
+  "Name": "changes two apart at context 1",
+  "Old": "1\n2\n3\n4\n5\n6\n7\n",
+  "New": "1\nx\n3\n4\ny\n6\n7\n",
+  "Context": 1,
+  "Patch": "--- f.txt\n+++ f.txt\n@@ -1,6 +1,6 @@\n 1\n-2\n+x\n 3\n 4\n-5\n+y\n 6\n"
+ },
+ {
+  "Name": "changes three apart at context 1",
+  "Old": "1\n2\n3\n4\n5\n6\n7\n8\n",
+  "New": "1\nx\n3\n4\n5\ny\n7\n8\n",
+  "Context": 1,
+  "Patch": "--- f.txt\n+++ f.txt\n@@ -1,3 +1,3 @@\n 1\n-2\n+x\n 3\n@@ -5,3 +5,3 @@\n 5\n-6\n+y\n 7\n"
+ },
+ {
+  "Name": "repeated lines",
+  "Old": "a\nb\na\nb\na\n",
+  "New": "b\na\nb\na\nb\n",
+  "Context": 4,
+  "Patch": "--- f.txt\n+++ f.txt\n@@ -1,5 +1,5 @@\n-a\n b\n a\n b\n a\n+b\n"
+ },
+ {
+  "Name": "repeated blank lines",
+  "Old": "x\n\n\ny\n\nz\n",
+  "New": "x\n\ny\n\n\n\nz\n",
+  "Context": 4,
+  "Patch": "--- f.txt\n+++ f.txt\n@@ -1,6 +1,7 @@\n x\n \n-\n y\n \n+\n+\n z\n"
+ },
+ {
+  "Name": "unicode lines",
+  "Old": "héllo\n日本語\n😀 emoji\n",
+  "New": "héllo\n日本\n😀 emoji\nünïcode\n",
+  "Context": 4,
+  "Patch": "--- f.txt\n+++ f.txt\n@@ -1,3 +1,4 @@\n héllo\n-日本語\n+日本\n 😀 emoji\n+ünïcode\n"
+ },
+ {
+  "Name": "larger file at context 4",
+  "Old": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+  "New": "line 1\nline 2\nline 3 changed\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\ninserted a\ninserted b\nline 23\nline 24\nline 25\nline 26\nline 27 changed\nline 28\nline 29\nlast line changed\n",
+  "Context": 4,
+  "Patch": "--- f.txt\n+++ f.txt\n@@ -1,16 +1,14 @@\n line 1\n line 2\n-line 3\n+line 3 changed\n line 4\n line 5\n line 6\n line 7\n line 8\n line 9\n line 10\n-line 11\n-line 12\n line 13\n line 14\n line 15\n line 16\n@@ -19,12 +17,14 @@\n line 19\n line 20\n line 21\n line 22\n+inserted a\n+inserted b\n line 23\n line 24\n line 25\n line 26\n-line 27\n+line 27 changed\n line 28\n line 29\n-line 30\n+last line changed\n"
+ },
+ {
+  "Name": "larger file at context 1",
+  "Old": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+  "New": "line 1\nline 2\nline 3 changed\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\ninserted a\ninserted b\nline 23\nline 24\nline 25\nline 26\nline 27 changed\nline 28\nline 29\nlast line changed\n",
+  "Context": 1,
+  "Patch": "--- f.txt\n+++ f.txt\n@@ -2,3 +2,3 @@\n line 2\n-line 3\n+line 3 changed\n line 4\n@@ -10,4 +10,2 @@\n line 10\n-line 11\n-line 12\n line 13\n@@ -22,2 +20,4 @@\n line 22\n+inserted a\n+inserted b\n line 23\n@@ -26,5 +26,5 @@\n line 26\n-line 27\n+line 27 changed\n line 28\n line 29\n-line 30\n+last line changed\n"
+ }
+]

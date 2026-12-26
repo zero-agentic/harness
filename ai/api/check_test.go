@@ -4,6 +4,8 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -143,5 +145,140 @@ func TestErrorMessagePage(t *testing.T) {
 	msg := errorMessage([]byte(blockedPage))
 	if r := ai.ProblemOf(&ai.APIError{Kind: kindOf(403, msg), Status: 403, Message: msg}); r.Problem != ai.CheckForbidden || r.Detail != blocked {
 		t.Errorf("blocked: %+v", r)
+	}
+}
+
+func TestCheckErrorKinds(t *testing.T) {
+	for _, c := range []struct {
+		status  int
+		message string
+		problem string
+	}{
+		{400, issueMessage, ai.CheckToolsAPI},
+		{404, "This model is only supported in v1/responses and not in v1/chat/completions.", ai.CheckToolsAPI},
+		{400, "Function tools are not supported with reasoning for this model.", ai.CheckToolsAPI},
+		{400, "this model does not support tools", ai.CheckNoTools},
+		{400, "Function calling is not enabled for this model", ai.CheckNoTools},
+		{400, "tools is unsupported", ai.CheckNoTools},
+		// A request the service refused for its tools' shape is not a
+		// model without tools.
+		{400, "Invalid schema for function 'ready': 'word' is required", ai.CheckRejected},
+		{400, "tool_choice must be one of none, auto", ai.CheckRejected},
+		{400, "bad request", ai.CheckRejected},
+		{401, "Use /v1/responses with a valid key", ai.CheckBadKey},
+		{429, "Function tools: slow down", ai.CheckBusy},
+		{404, "no such model", ai.CheckNotFound},
+	} {
+		r := ai.ProblemOf(&ai.APIError{Kind: kindOf(c.status, c.message), Status: c.status, Message: c.message})
+		if r.Problem != c.problem || r.Status != c.status || r.Detail != c.message {
+			t.Errorf("%d %q: %+v, want %s", c.status, c.message, r, c.problem)
+		}
+	}
+	// A conversation too long for the model is no refusal of its tools,
+	// and a rate limit of tokens is none of a conversation too long.
+	for _, c := range []struct {
+		status  int
+		message string
+		kind    ai.ErrorKind
+	}{
+		{400, "This model's maximum context length is 131072 tokens; reduce the tools or the messages.", ai.ErrOverflow},
+		{413, "", ai.ErrOverflow},
+		{400, "Rate limit: too many tokens", ai.ErrRejected},
+		{429, "too many tokens per minute", ai.ErrRate},
+	} {
+		if k := kindOf(c.status, c.message); k != c.kind {
+			t.Errorf("%d %q: %s, want %s", c.status, c.message, k, c.kind)
+		}
+	}
+}
+
+func TestCheckFallsBackToResponses(t *testing.T) {
+	const key = "sk-fallback-test"
+	f := newFakeOpenAI(t, refuseTools, respondCall)
+	path := filepath.Join(t.TempDir(), "model-learned.json")
+	learned := ai.OpenLearned(path)
+	cfg := ai.Model{Provider: "openai-compatible", ID: "gpt-6.1-terra", BaseURL: f.srv.URL + "/v1"}
+	res, used := ai.Check(context.Background(), testModels, cfg, key, ai.Options{HTTPClient: f.srv.Client(), Learned: learned})
+	if !res.OK {
+		t.Fatalf("check: %+v", res)
+	}
+	if got := f.paths(); len(got) != 2 || got[0] != "/v1/chat/completions" || got[1] != "/v1/responses" {
+		t.Fatalf("requests: %v", got)
+	}
+	req := f.last()
+	if req.header.Get("Authorization") != "Bearer "+key || strings.Contains(req.raw, key) {
+		t.Errorf("the key: %v", req.header)
+	}
+	b := req.body
+	if b["model"] != "gpt-6.1-terra" || b["instructions"] != checkSystem || b["tool_choice"] != "auto" || b["store"] != false {
+		t.Errorf("body: %s", req.raw)
+	}
+	tools, _ := b["tools"].([]any)
+	if len(tools) != 1 {
+		t.Fatalf("tools: %s", req.raw)
+	}
+	tl := tools[0].(map[string]any)
+	if tl["type"] != "function" || tl["name"] != "ready" || tl["strict"] != false || tl["parameters"] == nil || tl["function"] != nil {
+		t.Errorf("tool: %v", tl)
+	}
+	input, _ := b["input"].([]any)
+	if len(input) != 1 || input[0].(map[string]any)["role"] != "user" || input[0].(map[string]any)["content"] != checkText {
+		t.Errorf("input: %v", input)
+	}
+	// What it used: 1000 in, 400 of them from the cache, 50 out.
+	if used != usageOf(600, 50, 400, 0) {
+		t.Errorf("usage: %+v", used)
+	}
+
+	// Remembered, in the file too: the next check goes to Responses at
+	// once, and so does a check that reads the file.
+	data, err := os.ReadFile(path)
+	if err != nil || !strings.Contains(string(data), `"model":"gpt-6.1-terra"`) {
+		t.Fatalf("file: %s, %v", data, err)
+	}
+	apis2 := ai.OpenLearned(path)
+	if res, _ := ai.Check(context.Background(), testModels, cfg, key, ai.Options{HTTPClient: f.srv.Client(), Learned: apis2}); !res.OK {
+		t.Fatalf("second check: %+v", res)
+	}
+	if got := f.paths(); len(got) != 3 || got[2] != "/v1/responses" {
+		t.Fatalf("requests: %v", got)
+	}
+	// Another model of the same service starts on Chat Completions.
+	other := cfg
+	other.ID = "other"
+	if res, _ := ai.Check(context.Background(), testModels, other, key, ai.Options{HTTPClient: f.srv.Client(), Learned: apis2}); !res.OK {
+		t.Fatalf("other model: %+v", res)
+	}
+	if got := f.paths(); len(got) != 5 || got[3] != "/v1/chat/completions" {
+		t.Fatalf("requests: %v", got)
+	}
+}
+
+func TestCheckNoResponsesAPI(t *testing.T) {
+	// Chat Completions points at Responses, which the address lacks: the
+	// person reads what Chat Completions said, never that the model
+	// answered without a tool.
+	f := newFakeOpenAI(t, refuseTools, nil)
+	learned := ai.OpenLearned("")
+	cfg := ai.Model{Provider: "openai-compatible", ID: "gpt-6.1-terra", BaseURL: f.srv.URL}
+	res, _ := ai.Check(context.Background(), testModels, cfg, "k", ai.Options{HTTPClient: f.srv.Client(), Learned: learned})
+	if res.OK || res.Problem != ai.CheckToolsAPI || res.Status != 400 || res.Detail != issueMessage {
+		t.Fatalf("%+v", res)
+	}
+	if got := f.paths(); len(got) != 2 || got[1] != "/responses" {
+		t.Fatalf("requests: %v", got)
+	}
+	if learned.Responses(cfg) {
+		t.Error("remembered a Responses API that is not there")
+	}
+
+	// Responses refuses the request for a reason of its own: that is
+	// what the person reads.
+	f = newFakeOpenAI(t, refuseTools, func(map[string]any) (int, string) {
+		return 400, `{"error":{"message":"Unsupported parameter: 'store'"}}`
+	})
+	res, _ = ai.Check(context.Background(), testModels, ai.Model{Provider: "openai-compatible", ID: "m", BaseURL: f.srv.URL}, "k", ai.Options{HTTPClient: f.srv.Client()})
+	if res.Problem != ai.CheckRejected || res.Detail != "Unsupported parameter: 'store'" {
+		t.Fatalf("%+v", res)
 	}
 }

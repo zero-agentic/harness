@@ -320,3 +320,18 @@ const (
 	kindNote   Kind = "note"
 	kindNudge  Kind = "nudge"
 )
+
+// guides appends a guide for each result of a turn at its end, as an app's
+// turn_end entries do.
+func guides(a **Agent, text func(r ai.ToolResultMessage) string) func(context.Context, AgentTurnContext) *AgentTurnDecision {
+	return func(_ context.Context, t AgentTurnContext) *AgentTurnDecision {
+		for _, r := range t.ToolResults {
+			(*a).Append(Message{Kind: kindGuide, Message: ai.UserText(text(r))})
+		}
+		return nil
+	}
+}
+
+var openAI = ai.Model{API: ai.APIOpenAICompletions, ID: "gpt-x"}
+
+func png(s string) ai.ImageContent { return ai.ImageContent{Data: []byte(s), MimeType: "image/png"} }

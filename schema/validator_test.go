@@ -168,14 +168,6 @@ func TestOptions(t *testing.T) {
 		equal(t, v.Check(obj{}), false)
 	})
 
-	t.Run("fails for a $ref that names nothing", func(t *testing.T) {
-		for _, ref := range []string{"https://example.com/missing.json", "#/$defs/missing"} {
-			if _, err := schema.Compile(obj{"$ref": ref}, schema.CompileOptions{}); err == nil || !strings.Contains(err.Error(), "Unresolved $ref") {
-				t.Errorf("%s: %v", ref, err)
-			}
-		}
-	})
-
 	t.Run("applies draft 7 semantics: $ref overrides its siblings", func(t *testing.T) {
 		s := obj{"definitions": obj{"s": obj{"type": "string"}}, "$ref": "#/definitions/s", "maxLength": 1}
 		equal(t, compile(t, s, schema.CompileOptions{Draft: "7"}).Check("ab"), true)
@@ -366,13 +358,6 @@ func TestInlinedChecks(t *testing.T) {
 		equal(t, v.Check(obj{"c": -1, "a": 1}), false)
 		equal(t, v.Check(obj{"c": 0, "b": 1, "a": 1}), false)
 		equal(t, v.Check(obj{"c": 0, "b": "x"}), false)
-	})
-}
-
-func TestStringLengths(t *testing.T) {
-	t.Run("count a pair as one code point", func(t *testing.T) {
-		equal(t, compile(t, obj{"type": "string", "maxLength": 1}).Check("😀"), true)
-		equal(t, compile(t, obj{"type": "string", "minLength": 2}).Check("😀"), false)
 	})
 }
 

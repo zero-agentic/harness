@@ -2,100 +2,50 @@ package frontmatter
 
 import "testing"
 
-type doc struct {
-	Name string `yaml:"name"`
-}
-
 func TestSplit(t *testing.T) {
-	head, body, err := Split([]byte("---\nname: a\n---\nhello\n"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if string(head) != "name: a" || string(body) != "hello\n" {
-		t.Errorf("head %q, body %q", head, body)
-	}
-}
-
-func TestSplitCRLF(t *testing.T) {
-	head, body, err := Split([]byte("---\r\nname: a\r\n---\r\nline one\r\nline two\r\n"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if string(head) != "name: a" || string(body) != "line one\nline two\n" {
-		t.Errorf("head %q, body %q", head, body)
-	}
-}
-
-func TestSplitNoFence(t *testing.T) {
-	for _, in := range []string{"", "name: a\n---\nbody\n", "\n---\nname: a\n---\n", "--- \nname: a\n---\n"} {
-		if _, _, err := Split([]byte(in)); err == nil || err.Error() != "no front matter" {
-			t.Errorf("Split(%q) error = %v", in, err)
+	const noStart, noEnd = "no front matter", "the front matter does not end"
+	for _, c := range []struct{ name, file, head, body, err string }{
+		{"a header and a body", "---\nname: a\n---\nhello\n", "name: a", "hello\n", ""},
+		{"CRLF", "---\r\nname: a\r\n---\r\none\r\ntwo\r\n", "name: a", "one\ntwo\n", ""},
+		{"no body", "---\nname: a\n---\n", "name: a", "", ""},
+		{"a fence at the end of the file", "---\nname: a\n---", "name: a", "", ""},
+		{"later fences", "---\nname: a\n---\none\n---\ntwo\n", "name: a", "one\n---\ntwo\n", ""},
+		{"empty", "", "", "", noStart},
+		{"no first fence", "name: a\n---\nbody\n", "", "", noStart},
+		{"a fence on the second line", "\n---\nname: a\n---\n", "", "", noStart},
+		{"a first fence with a space", "--- \nname: a\n---\n", "", "", noStart},
+		{"no last fence", "---\nname: a\n", "", "", noEnd},
+		{"a last fence with words", "---\nname: a\n--- x\nbody\n", "", "", noEnd},
+		{"four hyphens", "---\nname: a\n----", "", "", noEnd},
+	} {
+		head, body, err := Split([]byte(c.file))
+		if string(head) != c.head || string(body) != c.body || message(err) != c.err {
+			t.Errorf("%s: head %q, body %q, %v", c.name, head, body, err)
 		}
 	}
 }
 
-func TestSplitUnterminated(t *testing.T) {
-	for _, in := range []string{"---\nname: a\n", "---\n", "---\nname: a\n--- x\nbody\n", "---\nname: a\n----"} {
-		if _, _, err := Split([]byte(in)); err == nil || err.Error() != "the front matter does not end" {
-			t.Errorf("Split(%q) error = %v", in, err)
+func TestDecode(t *testing.T) {
+	for _, c := range []struct {
+		name, head string
+		strict     bool
+		want, err  string
+	}{
+		{"an unknown key", "name: a\nextra: 1", false, "a", ""},
+		{"an unknown key, strict", "name: a\nextra: 1", true, "a", `unknown field "extra"`},
+		{"empty", "", false, "", "the front matter is empty"},
+		{"empty, strict", "", true, "", "the front matter is empty"},
+	} {
+		var v struct{ Name string }
+		if err := Decode([]byte(c.head), &v, c.strict); message(err) != c.err || v.Name != c.want {
+			t.Errorf("%s: name %q, %v", c.name, v.Name, err)
 		}
 	}
 }
 
-func TestSplitEmptyBody(t *testing.T) {
-	head, body, err := Split([]byte("---\nname: a\n---\n"))
-	if err != nil {
-		t.Fatal(err)
+func message(err error) string {
+	if err == nil {
+		return ""
 	}
-	if string(head) != "name: a" || len(body) != 0 {
-		t.Errorf("head %q, body %q", head, body)
-	}
-}
-
-func TestSplitFenceAtEndOfFile(t *testing.T) {
-	head, body, err := Split([]byte("---\nname: a\n---"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if string(head) != "name: a" || len(body) != 0 {
-		t.Errorf("head %q, body %q", head, body)
-	}
-}
-
-func TestSplitBodyKeepsLaterFences(t *testing.T) {
-	_, body, err := Split([]byte("---\nname: a\n---\none\n---\ntwo\n"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if string(body) != "one\n---\ntwo\n" {
-		t.Errorf("body %q", body)
-	}
-}
-
-func TestDecodeStrictRefusesUnknownKey(t *testing.T) {
-	var d doc
-	err := Decode([]byte("name: a\nextra: 1"), &d, true)
-	if err == nil || err.Error() != `unknown field "extra"` {
-		t.Errorf("error = %v, want unknown field \"extra\"", err)
-	}
-}
-
-func TestDecodeLooseIgnoresUnknownKey(t *testing.T) {
-	var d doc
-	if err := Decode([]byte("name: a\nextra: 1"), &d, false); err != nil {
-		t.Fatal(err)
-	}
-	if d.Name != "a" {
-		t.Errorf("name %q", d.Name)
-	}
-}
-
-func TestDecodeEmptyHead(t *testing.T) {
-	var d doc
-	for _, strict := range []bool{true, false} {
-		err := Decode(nil, &d, strict)
-		if err == nil || err.Error() != "the front matter is empty" {
-			t.Errorf("strict %v: error = %v", strict, err)
-		}
-	}
+	return err.Error()
 }
