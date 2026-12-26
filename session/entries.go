@@ -302,60 +302,60 @@ func (e Entry) check() error {
 	switch e.Type {
 	case TypeMessage:
 		if !kindPattern.MatchString(string(e.Kind)) {
-			return fmt.Errorf("transcript: unknown kind %q", e.Kind)
+			return fmt.Errorf("session: unknown kind %q", e.Kind)
 		}
 		if e.ID == "" {
-			return errors.New("transcript: a message needs an id")
+			return errors.New("session: a message needs an id")
 		}
 	case TypeSend:
 		if e.ID == "" {
-			return errors.New("transcript: a send needs an id")
+			return errors.New("session: a send needs an id")
 		}
 	case TypeClear:
 		if len(e.IDs) == 0 {
-			return errors.New("transcript: a clear needs ids")
+			return errors.New("session: a clear needs ids")
 		}
 	case TypeStretch:
 	case TypeQueued:
 		if e.ID == "" {
-			return errors.New("transcript: a queued message needs an id")
+			return errors.New("session: a queued message needs an id")
 		}
 		if e.Queue != QueueSteer && e.Queue != QueueFollowUp {
-			return fmt.Errorf("transcript: unknown queue %q", e.Queue)
+			return fmt.Errorf("session: unknown queue %q", e.Queue)
 		}
 	case TypeUnqueued:
 		if len(e.IDs) == 0 {
-			return errors.New("transcript: an unqueued entry needs ids")
+			return errors.New("session: an unqueued entry needs ids")
 		}
 		if e.Reason != ReasonTaken && e.Reason != ReasonReturned && e.Reason != ReasonStopped {
-			return fmt.Errorf("transcript: unknown reason %q", e.Reason)
+			return fmt.Errorf("session: unknown reason %q", e.Reason)
 		}
 	case TypeEnd:
 		if e.End == "" {
-			return errors.New("transcript: an end entry needs its end")
+			return errors.New("session: an end entry needs its end")
 		}
 	case TypeModel:
 		if e.Model == nil || e.Model.ID == "" {
-			return errors.New("transcript: a model entry needs its model")
+			return errors.New("session: a model entry needs its model")
 		}
 	case TypeThinking:
 		if !slices.Contains(ai.ThinkingLevels, e.Thinking) {
-			return fmt.Errorf("transcript: unknown thinking level %q", e.Thinking)
+			return fmt.Errorf("session: unknown thinking level %q", e.Thinking)
 		}
 	case TypeCompaction:
 		if e.ID == "" || e.FirstKept == "" {
-			return errors.New("transcript: a compaction needs its id and the first message it keeps")
+			return errors.New("session: a compaction needs its id and the first message it keeps")
 		}
 	case TypeUsage:
 		if e.Usage == nil {
-			return errors.New("transcript: a usage entry needs its usage")
+			return errors.New("session: a usage entry needs its usage")
 		}
 	case TypeApp:
 		if len(e.Details) == 0 {
-			return errors.New("transcript: an app entry needs its details")
+			return errors.New("session: an app entry needs its details")
 		}
 	default:
-		return fmt.Errorf("transcript: unknown type %q", e.Type)
+		return fmt.Errorf("session: unknown type %q", e.Type)
 	}
 	return nil
 }

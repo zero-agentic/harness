@@ -63,13 +63,13 @@ func keep(t *testing.T, dir, name, text string, files map[string]string) {
 	}
 }
 
-func mustPreviewImport(t *testing.T, s *Store, src string, replace bool) Preview {
+func mustPreviewImport(t *testing.T, s *Store, src string) Preview {
 	t.Helper()
 	p, err := s.Preview(src)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := s.Import(p, replace); err != nil {
+	if err := s.Import(p); err != nil {
 		t.Fatal(err)
 	}
 	return p
@@ -294,7 +294,7 @@ func TestPreviewLong(t *testing.T) {
 func TestImport(t *testing.T) {
 	s, dir := openSkills(t)
 	src := plantedSource(t)
-	p := mustPreviewImport(t, s, src, false)
+	p := mustPreviewImport(t, s, src)
 
 	list, problems := s.List()
 	if len(problems) != 0 || len(list) != 1 {
@@ -321,7 +321,7 @@ func TestImport(t *testing.T) {
 
 func TestImportNeedsPreview(t *testing.T) {
 	s, dir := openSkills(t)
-	if err := s.Import(Preview{}, false); err == nil {
+	if err := s.Import(Preview{}); err == nil {
 		t.Error("Import of no preview")
 	}
 	src := plantedSource(t)
@@ -330,12 +330,12 @@ func TestImportNeedsPreview(t *testing.T) {
 		t.Fatal(err)
 	}
 	putFile(t, src, "SKILL.md", skillText("demo", "Changed since.", "", "Steps.\n"))
-	if err := s.Import(p, false); !errors.Is(err, ErrChanged) {
+	if err := s.Import(p); !errors.Is(err, ErrChanged) {
 		t.Errorf("changed text: error = %v", err)
 	}
 	putFile(t, src, "SKILL.md", p.Skill.Text)
 	putFile(t, src, "added.md", "x")
-	if err := s.Import(p, false); !errors.Is(err, ErrChanged) {
+	if err := s.Import(p); !errors.Is(err, ErrChanged) {
 		t.Errorf("changed files: error = %v", err)
 	}
 	if _, err := os.Stat(dir); !errors.Is(err, os.ErrNotExist) {
@@ -357,13 +357,13 @@ func TestImportReplace(t *testing.T) {
 	if err != nil || !p.Exists {
 		t.Fatalf("preview exists %v, error %v", p.Exists, err)
 	}
-	if err := s.Import(p, false); !errors.Is(err, ErrExists) {
+	if err := s.Import(p); !errors.Is(err, ErrExists) {
 		t.Fatalf("without replace: error = %v", err)
 	}
 	if sk := onlySkill(t, s); sk.Description != "Old." {
 		t.Errorf("a refused import changed the skill: %+v", sk)
 	}
-	if err := s.Import(p, true); err != nil {
+	if err := s.Replace(p); err != nil {
 		t.Fatal(err)
 	}
 	sk := onlySkill(t, s)
@@ -455,7 +455,7 @@ func TestWriteEditKeepsTheRest(t *testing.T) {
 		License  string
 		Metadata map[string]string
 	}
-	if err := frontmatter.Decode(head, &f, false); err != nil {
+	if err := frontmatter.Decode(head, &f); err != nil {
 		t.Fatal(err)
 	}
 	if f.License != "MIT" || f.Metadata["version"] != "2" {
@@ -811,10 +811,11 @@ func TestNoSkills(t *testing.T) {
 			t.Errorf("%s: list %v, problems %v", name, list, problems)
 		}
 		for what, err := range map[string]error{
-			"Write":  s.Write("", edit("demo", "d", "b")),
-			"Delete": s.Delete("demo"),
-			"SetOn":  s.SetOn("demo", false),
-			"Import": s.Import(Preview{}, false),
+			"Write":   s.Write("", edit("demo", "d", "b")),
+			"Delete":  s.Delete("demo"),
+			"SetOn":   s.SetOn("demo", false),
+			"Import":  s.Import(Preview{}),
+			"Replace": s.Replace(Preview{}),
 		} {
 			if !errors.Is(err, ErrNoDir) {
 				t.Errorf("%s %s: error = %v", name, what, err)

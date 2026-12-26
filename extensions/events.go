@@ -78,6 +78,7 @@ type SessionCompactFailedEvent struct {
 // SessionShutdownReason is why a session's runtime goes.
 type SessionShutdownReason string
 
+// ShutdownQuit is the app closing the session.
 const ShutdownQuit SessionShutdownReason = "quit"
 
 // SessionShutdownEvent fires before the session's runtime goes.

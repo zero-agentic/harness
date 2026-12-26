@@ -18,7 +18,7 @@ func canParseURL(input, base string) bool {
 			return false
 		}
 		if strings.HasPrefix(s, "//") || strings.HasPrefix(s, `\\`) || strings.HasPrefix(s, `/\`) || strings.HasPrefix(s, `\/`) {
-			return validAuthority(authorityOf(s[2:], true), true)
+			return specialURL.valid(specialURL.authority(s[2:]))
 		}
 		return true
 	}
@@ -27,10 +27,10 @@ func canParseURL(input, base string) bool {
 		return true
 	}
 	if special[scheme] {
-		return validAuthority(authorityOf(strings.TrimLeft(rest, `/\`), true), true)
+		return specialURL.valid(specialURL.authority(strings.TrimLeft(rest, `/\`)))
 	}
 	if strings.HasPrefix(rest, "//") {
-		return validAuthority(authorityOf(rest[2:], false), false)
+		return otherURL.valid(otherURL.authority(rest[2:]))
 	}
 	return true
 }
@@ -51,11 +51,19 @@ func splitScheme(s string) (string, string, bool) {
 	return "", "", false
 }
 
-// authorityOf is the authority at the start of s: up to a path, a query or
-// a fragment.
-func authorityOf(s string, special bool) string {
+// urlKind is whether a URL's scheme is one of the standard's special ones.
+type urlKind int
+
+const (
+	otherURL urlKind = iota
+	specialURL
+)
+
+// authority is the authority at the start of s: up to a path, a query or a
+// fragment.
+func (k urlKind) authority(s string) string {
 	end := "/?#"
-	if special {
+	if k == specialURL {
 		end += `\`
 	}
 	if i := strings.IndexAny(s, end); i >= 0 {
@@ -64,7 +72,8 @@ func authorityOf(s string, special bool) string {
 	return s
 }
 
-func validAuthority(authority string, special bool) bool {
+// valid reports whether authority has a host and a port a URL may have.
+func (k urlKind) valid(authority string) bool {
 	if i := strings.LastIndexByte(authority, '@'); i >= 0 {
 		authority = authority[i+1:]
 	}
@@ -92,11 +101,11 @@ func validAuthority(authority string, special bool) bool {
 		addr, err := netip.ParseAddr(host[1 : len(host)-1])
 		return err == nil && addr.Is6() && addr.Zone() == ""
 	}
-	if special && host == "" {
+	if k == specialURL && host == "" {
 		return false
 	}
 	forbidden := " #/:<>?@[\\]^|"
-	if special {
+	if k == specialURL {
 		forbidden += "%"
 	}
 	for _, r := range host {

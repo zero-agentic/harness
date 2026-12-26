@@ -41,7 +41,7 @@ type CreateProviderOptions struct {
 // CreateProvider makes a provider of its parts. It panics without an API.
 func CreateProvider(o CreateProviderOptions) *Provider {
 	if o.API == nil {
-		panic("llm: provider " + o.ID + " has no API")
+		panic("ai: provider " + o.ID + " has no API")
 	}
 	name := o.Name
 	if name == "" {
@@ -50,8 +50,13 @@ func CreateProvider(o CreateProviderOptions) *Provider {
 	return &Provider{id: o.ID, name: name, baseURL: o.BaseURL, models: slices.Clone(o.Models), api: o.API}
 }
 
-func (p *Provider) ID() string      { return p.id }
-func (p *Provider) Name() string    { return p.name }
+// ID names the provider in a Model.
+func (p *Provider) ID() string { return p.id }
+
+// Name is the provider's name as a person reads it.
+func (p *Provider) Name() string { return p.name }
+
+// BaseURL is the address of its API; empty when its models have their own.
 func (p *Provider) BaseURL() string { return p.baseURL }
 
 // GetModels are the models the provider is known to serve.
@@ -126,7 +131,7 @@ func (ms *Models) Stream(ctx context.Context, m Model, c Context, o Options) ite
 		s = p.Stream(ctx, m, c, o)
 	} else {
 		msg := AssistantMessage{Provider: m.Provider, Model: m.ID}
-		s = EventsOf(ctx, Answer{Message: msg}, errors.New("llm: no provider "+m.Provider))
+		s = EventsOf(ctx, Answer{Message: msg}, errors.New("ai: no provider "+m.Provider))
 	}
 	return redacted(s, o.APIKey)
 }
@@ -142,7 +147,7 @@ func (ms *Models) Complete(ctx context.Context, m Model, c Context, o Options) (
 			return ev.Error, ev.Err
 		}
 	}
-	return AssistantMessage{}, errors.New("llm: the answer ended without its last event")
+	return AssistantMessage{}, errors.New("ai: the answer ended without its last event")
 }
 
 // redacted are the events of s with key out of their errors, should the

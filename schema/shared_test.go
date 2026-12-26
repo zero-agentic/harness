@@ -49,3 +49,10 @@ func TestSharedRegex(t *testing.T) {
 		runtime.KeepAlive(again)
 	})
 }
+
+// sharedRegexCount is the number of cached regular expressions.
+func sharedRegexCount() int {
+	regexes.Lock()
+	defer regexes.Unlock()
+	return len(regexes.m)
+}

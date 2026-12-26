@@ -116,10 +116,10 @@ func (e *explainer) walk(n any, base string, v any, path string, out *[]Validati
 		}
 	}
 	if branches, ok := isArray(node["anyOf"]); ok {
-		e.walkUnion(branches, b, v, path, out, false)
+		e.walkUnion(anyOf, branches, b, v, path, out)
 	}
 	if branches, ok := isArray(node["oneOf"]); ok {
-		e.walkUnion(branches, b, v, path, out, true)
+		e.walkUnion(oneOf, branches, b, v, path, out)
 	}
 	if not, ok := node["not"]; ok && e.ok(not, b, v) {
 		at("not", "must not match the schema in not")
@@ -342,20 +342,17 @@ type unionTag struct {
 	values []any
 }
 
-func (e *explainer) walkUnion(branches []any, b string, v any, path string, out *[]ValidationError, exactlyOne bool) {
+func (e *explainer) walkUnion(kind unionKind, branches []any, b string, v any, path string, out *[]ValidationError) {
 	matches := 0
 	for _, s := range branches {
 		if e.ok(s, b, v) {
 			matches++
 		}
 	}
-	if matches == 1 || (!exactlyOne && matches > 0) {
+	if matches == 1 || (kind == anyOf && matches > 0) {
 		return
 	}
-	keyword := "anyOf"
-	if exactlyOne {
-		keyword = "oneOf"
-	}
+	keyword := string(kind)
 	if matches > 1 {
 		push(out, path, keyword, "matches more than one alternative")
 		return

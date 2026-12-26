@@ -369,7 +369,7 @@ func (r reader) selectFromStream(ctx context.Context, absolutePath, path string,
 		if ctx.Err() != nil {
 			return selectedLines{}, errAborted
 		}
-		s.selectText(d.decode(chunk, false))
+		s.selectText(d.decode(chunk))
 		n, err := f.Read(buf)
 		chunk = buf[:n]
 		if err == io.EOF {
@@ -379,7 +379,7 @@ func (r reader) selectFromStream(ctx context.Context, absolutePath, path string,
 			return selectedLines{}, err
 		}
 	}
-	s.selectText(d.decode(chunk, true))
+	s.selectText(d.finish(chunk))
 	return s.result(), nil
 }
 

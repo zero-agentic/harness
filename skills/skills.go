@@ -188,7 +188,7 @@ func (h Hooks) parse(folder string, data []byte) (Skill, error) {
 		return Skill{}, invalidSkill("%v", err)
 	}
 	var f skillFront
-	if err := frontmatter.Decode(head, &f, false); err != nil {
+	if err := frontmatter.Decode(head, &f); err != nil {
 		return Skill{}, invalidSkill("%v", err)
 	}
 	if err := CheckName(f.Name); err != nil {
@@ -526,29 +526,62 @@ func (s *Store) preview(src string) (Preview, []keptFile, error) {
 	return p, kept, nil
 }
 
-// Import keeps the skill that Preview showed. A skill of that name is
-// replaced only when replace is set; its On state stays. The folder is read
-// again, and a change since the preview is refused.
-func (s *Store) Import(p Preview, replace bool) error {
-	return s.err(s.importSkill(p, replace))
+// Import keeps the skill that Preview showed. The folder is read again, and
+// a change since the preview is refused, as is a name that is taken.
+func (s *Store) Import(p Preview) error {
+	return s.err(s.importNew(p))
 }
 
-func (s *Store) importSkill(p Preview, replace bool) error {
+func (s *Store) importNew(p Preview) error {
 	if s.folder() == "" {
 		return ErrNoDir
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	now, kept, err := s.preview(p.Src)
+	now, kept, err := s.previewAgain(p)
 	if err != nil {
 		return err
 	}
-	if now.Skill.Text != p.Skill.Text || !slices.Equal(now.Skill.Files, p.Skill.Files) {
-		return ErrChanged
-	}
-	if now.Exists && !replace {
+	if now.Exists {
 		return ErrExists
 	}
+	return s.keep(now, kept)
+}
+
+// Replace is Import that takes the place of a skill of that name, whose On
+// state stays.
+func (s *Store) Replace(p Preview) error {
+	return s.err(s.replace(p))
+}
+
+func (s *Store) replace(p Preview) error {
+	if s.folder() == "" {
+		return ErrNoDir
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	now, kept, err := s.previewAgain(p)
+	if err != nil {
+		return err
+	}
+	return s.keep(now, kept)
+}
+
+// previewAgain reads the folder of p again; ErrChanged when it is not what
+// p showed.
+func (s *Store) previewAgain(p Preview) (Preview, []keptFile, error) {
+	now, kept, err := s.preview(p.Src)
+	if err != nil {
+		return Preview{}, nil, err
+	}
+	if now.Skill.Text != p.Skill.Text || !slices.Equal(now.Skill.Files, p.Skill.Files) {
+		return Preview{}, nil, ErrChanged
+	}
+	return now, kept, nil
+}
+
+// keep writes the skill of now, in place of the one of its name.
+func (s *Store) keep(now Preview, kept []keptFile) error {
 	if err := os.MkdirAll(s.dir, 0o700); err != nil {
 		return err
 	}
@@ -620,7 +653,7 @@ func (s *Store) write(old string, e Edit) error {
 			return ErrFull
 		}
 	} else {
-		from, err := s.skillFolder(old, false)
+		from, err := s.skillFolder(old)
 		if err != nil {
 			return err
 		}
@@ -779,7 +812,7 @@ func (s *Store) delete(name string) error {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	dir, err := s.skillFolder(name, false)
+	dir, err := s.skillFolder(name)
 	if err != nil {
 		return err
 	}
@@ -801,18 +834,20 @@ func (s *Store) setOn(name string, on bool) error {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if _, err := s.skillFolder(name, true); err != nil {
+	if CheckName(name) != nil {
+		return ErrNotFound
+	}
+	if _, err := s.skillFolder(name); err != nil {
 		return err
 	}
 	return s.setOff(name, !on)
 }
 
 // skillFolder returns the folder of a skill that is there. A name that is
-// not a skill's is accepted unless valid is set: Delete removes the folders
-// that List shows as problems.
-func (s *Store) skillFolder(name string, valid bool) (string, error) {
-	plain := name != "" && !strings.HasPrefix(name, ".") && !strings.ContainsAny(name, "/\\\x00")
-	if !plain || valid && CheckName(name) != nil {
+// not a skill's is accepted: Delete removes the folders that List shows as
+// problems.
+func (s *Store) skillFolder(name string) (string, error) {
+	if name == "" || strings.HasPrefix(name, ".") || strings.ContainsAny(name, "/\\\x00") {
 		return "", ErrNotFound
 	}
 	dir := filepath.Join(s.dir, name)

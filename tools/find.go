@@ -191,10 +191,10 @@ func localFind(ctx context.Context, pattern, searchPath string, limit int) (agen
 	count, outputBytes, limitReached := 0, 0, false
 	w := &walker{ctx: ctx, allGit: !insideGitRepo(searchPath)}
 	if isPathPattern {
-		w.descend = func(e walkEntry) bool { return m.match(subject(e), true) }
+		w.descend = func(e walkEntry) bool { return m.leadsTo(subject(e)) }
 	}
 	w.visit = func(e walkEntry) bool {
-		if !m.match(subject(e), false) {
+		if !m.match(subject(e)) {
 			return true
 		}
 		if count == limit {

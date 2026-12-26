@@ -40,11 +40,22 @@ var typeChecks = map[string]Check{
 
 // Whether a combined object or array check also checks the type: not at
 // all, strictly, or passing other types.
+type guard int
+
 const (
-	guardNone = iota
+	guardNone guard = iota
 	guardStrict
 	guardLoose
 )
+
+// guardFor is the guard of the keywords for values of type typ in a schema
+// whose only type is single.
+func guardFor(single any, typ string) guard {
+	if single == typ {
+		return guardStrict
+	}
+	return guardLoose
+}
 
 // and is all of parts.
 func and(parts []Check) Check {
@@ -163,28 +174,36 @@ func lengthOk(s string, min, max float64) bool {
 }
 
 // stringCheck is the string keywords: length bounds, pattern and format.
-func stringCheck(strict bool, min, max float64, re *regexp.Regexp, format FormatCheck) Check {
+func stringCheck(g guard, min, max float64, re *regexp.Regexp, format FormatCheck) Check {
 	return func(v any) bool {
 		s, ok := v.(string)
 		if !ok {
-			return !strict
+			return g == guardLoose
 		}
 		return lengthOk(s, min, max) && (re == nil || re.MatchString(s)) && (format == nil || format(s))
 	}
 }
 
-// numberCheck is the number keywords. mode: 0 passes other types, 1
-// requires a number, 2 an integer.
-func numberCheck(mode int, min, max, xmin, xmax float64, multipleOf *float64) Check {
+// numberKind is which values the number keywords take.
+type numberKind int
+
+const (
+	anyValue numberKind = iota // values of other types pass
+	onlyNumbers
+	onlyIntegers
+)
+
+// numberCheck is the number keywords.
+func numberCheck(kind numberKind, min, max, xmin, xmax float64, multipleOf *float64) Check {
 	return func(v any) bool {
 		n, ok := toNumber(v)
 		if !ok {
-			return mode == 0
+			return kind == anyValue
 		}
-		if mode != 0 && !isFinite(n) {
+		if kind != anyValue && !isFinite(n) {
 			return false
 		}
-		if mode == 2 && !isInteger(n) {
+		if kind == onlyIntegers && !isInteger(n) {
 			return false
 		}
 		return n >= min && n <= max && n > xmin && n < xmax && (multipleOf == nil || isMultiple(n, *multipleOf))
@@ -230,17 +249,17 @@ func decimal(x float64) (*big.Int, int) {
 	return digits, exp - fraction
 }
 
-// guardObject is inner for objects; other values pass unless strict.
-func guardObject(inner Check, strict bool) Check {
-	if strict {
+// guardObject is inner for objects; g is what other values get.
+func guardObject(g guard, inner Check) Check {
+	if g == guardStrict {
 		return func(v any) bool { _, ok := isObject(v); return ok && inner(v) }
 	}
 	return func(v any) bool { _, ok := isObject(v); return !ok || inner(v) }
 }
 
-// guardArray is inner for arrays; other values pass unless strict.
-func guardArray(inner Check, strict bool) Check {
-	if strict {
+// guardArray is inner for arrays; g is what other values get.
+func guardArray(g guard, inner Check) Check {
+	if g == guardStrict {
 		return func(v any) bool { _, ok := isArray(v); return ok && inner(v) }
 	}
 	return func(v any) bool { _, ok := isArray(v); return !ok || inner(v) }
@@ -255,15 +274,15 @@ type objectEntry struct {
 
 // declaredObject is an object with declared properties, each of the value's
 // keys found among them; closed rejects any other key.
-func declaredObject(entries []objectEntry, requiredCount int, closed bool, guard int) Check {
+func declaredObject(entries []objectEntry, requiredCount int, closed bool, g guard) Check {
 	index := make(map[string]int, len(entries))
 	for i, e := range entries {
 		index[e.key] = i
 	}
 	return func(v any) bool {
 		o, ok := isObject(v)
-		if guard != guardNone && !ok {
-			return guard == guardLoose
+		if g != guardNone && !ok {
+			return g == guardLoose
 		}
 		required := 0
 		for k, x := range o {
@@ -293,7 +312,7 @@ type patternCheck struct {
 
 // openObject is an object with declared properties, required keys not
 // declared, pattern properties and additional properties.
-func openObject(entries []objectEntry, keys, extraRequired []string, patterns []patternCheck, additional Check, guard int) Check {
+func openObject(entries []objectEntry, keys, extraRequired []string, patterns []patternCheck, additional Check, g guard) Check {
 	var known map[string]bool
 	if len(patterns) > 0 || additional != nil {
 		known = make(map[string]bool, len(keys))
@@ -303,8 +322,8 @@ func openObject(entries []objectEntry, keys, extraRequired []string, patterns []
 	}
 	return func(v any) bool {
 		o, ok := isObject(v)
-		if guard != guardNone && !ok {
-			return guard == guardLoose
+		if g != guardNone && !ok {
+			return g == guardLoose
 		}
 		for _, e := range entries {
 			x, ok := o[e.key]
@@ -409,12 +428,12 @@ func dependentSchemasCheck(entries []dependentSchema) Check {
 
 // listCheck is the common array: guard, length bounds, prefix items and the
 // items after them, in one closure.
-func listCheck(guard int, min, max float64, prefix []Check, rest Check) Check {
+func listCheck(g guard, min, max float64, prefix []Check, rest Check) Check {
 	n := len(prefix)
 	return func(v any) bool {
 		a, ok := isArray(v)
 		if !ok {
-			return guard == guardLoose
+			return g == guardLoose
 		}
 		length := float64(len(a))
 		if length < min || length > max {

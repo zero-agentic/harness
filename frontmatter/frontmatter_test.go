@@ -28,16 +28,16 @@ func TestSplit(t *testing.T) {
 func TestDecode(t *testing.T) {
 	for _, c := range []struct {
 		name, head string
-		strict     bool
+		decode     func([]byte, any) error
 		want, err  string
 	}{
-		{"an unknown key", "name: a\nextra: 1", false, "a", ""},
-		{"an unknown key, strict", "name: a\nextra: 1", true, "a", `unknown field "extra"`},
-		{"empty", "", false, "", "the front matter is empty"},
-		{"empty, strict", "", true, "", "the front matter is empty"},
+		{"an unknown key", "name: a\nextra: 1", Decode, "a", ""},
+		{"an unknown key, strict", "name: a\nextra: 1", DecodeStrict, "a", `unknown field "extra"`},
+		{"empty", "", Decode, "", "the front matter is empty"},
+		{"empty, strict", "", DecodeStrict, "", "the front matter is empty"},
 	} {
 		var v struct{ Name string }
-		if err := Decode([]byte(c.head), &v, c.strict); message(err) != c.err || v.Name != c.want {
+		if err := c.decode([]byte(c.head), &v); message(err) != c.err || v.Name != c.want {
 			t.Errorf("%s: name %q, %v", c.name, v.Name, err)
 		}
 	}

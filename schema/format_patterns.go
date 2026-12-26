@@ -65,7 +65,7 @@ func isUuid(value string) bool { return uuidPattern.MatchString(value) }
 // isRegex reports whether value is an ECMAScript regular expression (u
 // flag) that compiles.
 func isRegex(value string) bool {
-	_, err := ecmaRegexp(value, true)
+	_, err := ecmaRegexp(value, ecmaUnicode)
 	return err == nil
 }
 

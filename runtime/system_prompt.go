@@ -38,7 +38,7 @@ func BuildSystemPromptSections(input extensions.BuildSystemPromptOptions) ([]ext
 	o := extensions.NormalizeBuildSystemPromptOptions(input)
 	for _, s := range o.Sections {
 		if !sectionName.MatchString(s.Name) || s.Name == "preamble" {
-			return nil, fmt.Errorf("invalid system prompt section name: %s", s.Name)
+			return nil, fmt.Errorf("runtime: invalid system prompt section name: %s", s.Name)
 		}
 	}
 	declared := slices.DeleteFunc(slices.Clone(o.SelectedTools), func(n string) bool { return slices.Contains(o.HiddenTools, n) })

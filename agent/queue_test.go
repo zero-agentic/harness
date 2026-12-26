@@ -34,7 +34,6 @@ func TestGuidesAfterAnEndedRunGoWithTheNextRun(t *testing.T) {
 
 func TestComposeOrder(t *testing.T) {
 	var parts [][]string
-	var ids []string
 	var a *Agent
 	s := newScript(call(cl("1", "a")), say("done"), say("ok"))
 	a = newAgent(s, Config{
@@ -73,7 +72,6 @@ func TestComposeOrder(t *testing.T) {
 	equal(t, "second send", parts[1], []string{"resume:resume", "guide:guide", "note:note", "custom:changed", "said:hello"})
 	for _, e := range ev.events() {
 		if ts, ok := e.(TurnStart); ok {
-			ids = append(ids, ts.ID)
 			if len(ts.Parts) == 0 || ts.ID != ts.Parts[0] {
 				t.Errorf("TurnStart = %+v", ts)
 			}

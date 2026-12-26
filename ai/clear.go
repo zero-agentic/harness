@@ -136,7 +136,7 @@ func ClearOld(m Model, msgs []Message, l *Learned) {
 	noImages := !ReadsImages(m, l)
 	switch {
 	case m.API != APIAnthropicMessages:
-		clearOldWire(msgs, noImages, OwnAPI(m, msgs) == APIOpenAIResponses)
+		clearOldWire(msgs, OwnAPI(m, msgs), noImages)
 	case !AnthropicOfficial(m) && !claudeWrites(m, msgs):
 		clearOldMessages(msgs, noImages)
 	}
@@ -145,7 +145,7 @@ func ClearOld(m Model, msgs []Message, l *Learned) {
 // clearOldWire is ClearOld for Chat Completions and Responses: the
 // results before the last KeepResults, and the messages with pictures
 // among them, become cleared.
-func clearOldWire(msgs []Message, noImages, responses bool) {
+func clearOldWire(msgs []Message, api API, noImages bool) {
 	units := WireUnits(msgs)
 	var tools []int
 	size := 0
@@ -154,7 +154,7 @@ func clearOldWire(msgs []Message, noImages, responses bool) {
 		case RoleTool:
 			tools = append(tools, u.I)
 			m := msgs[u.I].(ToolResultMessage)
-			if responses {
+			if api == APIOpenAIResponses {
 				size += len(ToolOutput(m))
 				break
 			}

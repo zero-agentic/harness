@@ -27,8 +27,13 @@ func (s *AgentSession[A]) Start() error {
 		s.mu.Unlock()
 		return s.launch(ctx, cancel)
 	}
+	if err := s.busyLocked(); err != nil {
+		s.mu.Unlock()
+		return err
+	}
+	s.claimLocked()
 	s.mu.Unlock()
-	return s.carryOn(Message{}, false)
+	return s.carryOn(Message{})
 }
 
 // Continue carries on a conversation that ended (Status.Continuable) with a
@@ -39,18 +44,15 @@ func (s *AgentSession[A]) Start() error {
 // status shows them.
 func (s *AgentSession[A]) Continue(m Message) error {
 	m.Text, m.Quotes = trimmed(m.Text, m.Quotes)
-	return s.carryOn(m, true)
-}
-
-// carryOn takes an ended conversation for its next stretch, writes the
-// stretch and the message to the file, then shows the stretch and runs it.
-// asked is a Continue's, which needs a conversation that can be carried on,
-// and something to say.
-func (s *AgentSession[A]) carryOn(m Message, asked bool) error {
-	says := m.Text != "" || len(m.Quotes) > 0
-	if err := s.claim(asked, says); err != nil {
+	if err := s.claimToContinue(m); err != nil {
 		return err
 	}
+	return s.carryOn(m)
+}
+
+// carryOn writes the next stretch of a claimed conversation and its message
+// to the file, then shows the stretch and runs it.
+func (s *AgentSession[A]) carryOn(m Message) error {
 	if err := s.load(); err != nil {
 		s.mu.Lock()
 		s.claimed = false
@@ -66,7 +68,7 @@ func (s *AgentSession[A]) carryOn(m Message, asked bool) error {
 		// Stopped while it was being taken.
 		cancel()
 	}
-	if says {
+	if m.says() {
 		s.queueLocked(m, session.QueueSteer)
 	}
 	s.beginStretchLocked(m)
@@ -75,22 +77,39 @@ func (s *AgentSession[A]) carryOn(m Message, asked bool) error {
 	return s.launch(ctx, cancel)
 }
 
-// claim takes an ended conversation for its next stretch.
-func (s *AgentSession[A]) claim(asked, says bool) error {
+// claimToContinue claims a conversation that can be carried on, for a
+// message that says something.
+func (s *AgentSession[A]) claimToContinue(m Message) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if err := s.busyLocked(); err != nil {
+		return err
+	}
+	switch {
+	case !s.st.Continuable || s.req.Once:
+		return ErrCannotContinue
+	case !m.says():
+		return ErrEmpty
+	}
+	s.claimLocked()
+	return nil
+}
+
+// busyLocked is why no stretch can start now, or nil. The caller holds s.mu.
+func (s *AgentSession[A]) busyLocked() error {
 	switch {
 	case s.ctx.Err() != nil:
 		return ErrClosed
 	case s.st.Running() || s.claimed:
 		return ErrBusy
-	case asked && (!s.st.Continuable || s.req.Once):
-		return ErrCannotContinue
-	case asked && !says:
-		return ErrEmpty
 	}
-	s.claimed, s.stopped, s.started = true, false, true
 	return nil
+}
+
+// claimLocked takes an ended conversation for its next stretch. The caller
+// holds s.mu.
+func (s *AgentSession[A]) claimLocked() {
+	s.claimed, s.stopped, s.started = true, false, true
 }
 
 // beginStretchLocked shows the stretch that m begins. The caller holds s.mu.
@@ -344,11 +363,11 @@ func (s *AgentSession[A]) on(e agent.Event) {
 	case agent.MessageAdded:
 		s.taken(e.Message.ID)
 	case agent.MessageStart:
-		s.stream(&e.Partial, true)
+		s.stream(&e.Partial)
 	case agent.MessageUpdate:
-		s.stream(&e.Partial, false)
+		s.streamSoon(&e.Partial)
 	case agent.MessageEnd:
-		s.stream(nil, true)
+		s.stream(nil)
 	case agent.Compacted:
 		s.compacted(e)
 	case agent.TurnEnd:

@@ -1,16 +1,6 @@
 # Design
 
-harness is a set of layers for AI agents. An app takes the layers it needs: `ai` for single requests, `agent` for a loop in memory, `runtime` for conversations that live in files. Nothing here knows an app; what an app needs goes in through a field of a `Config`, `Options` or `Hooks`, or through an extension.
-
-## Rules
-
-- A package imports the standard library and the packages `imports_test.go` allows it. Dependencies point down only.
-- No vendor SDK: every API is plain HTTP. A new dependency has to do what the standard library does not.
-- One concept, one file. The public entry comes first, then what it calls, in that order.
-- Interfaces and hooks exist where two callers differ, never in advance.
-- No readers of old formats, no migrations, no aliases.
-- Comments are short and say what a thing is.
-- Errors are typed or sentinels, so an app says them in its own words. No error holds an API key.
+harness is a set of layers for AI agents. An app takes the layers it needs: `ai` for single requests, `agent` for a loop in memory, `runtime` for conversations that live in files. Nothing here knows an app; what an app needs goes in through a field of a `Config`, `Options` or `Hooks`, or through an extension. The rules for changing it are in [AGENTS.md](../AGENTS.md).
 
 ## Layers
 
@@ -142,11 +132,3 @@ What the model read, in a JSONL file, one entry a line, in the order it happened
 - **Applying it**: the wire becomes the summary, then the kept tail. Kept answers lose their thinking, opaque blocks, signatures and usage on the wire; the log keeps them whole.
 - **Failure**: a threshold summary that fails is passed over (`Status.CompactFailed`); one that fails with an overflow, or a summary that leaves the context above the threshold, ends the stretch. A stop during a summary writes nothing.
 - **Cost**: the summary's usage counts as a turn's.
-
-## Working on it
-
-- Requests are byte-for-byte golden: `ai/api/testdata/requests` (`TestRecordedRequests`). A refactor leaves them as they are; a change on purpose is alone in its commit.
-- `-update` rewrites goldens; run plain `go test` after it and look at `git status -- '*/testdata/*'`.
-- `TestStreamFixtures` runs every SSE fixture (`ai/api/testdata/sse`) at every chunk size with LF, CRLF and CR; `ai/api/apitest` turns a fake server's whole answer into each API's stream for the layers above.
-- `TestLoadedRequestEqualsLive` holds that a conversation read back from its file sends what the live one would.
-- The licenses of ported code are in `NOTICE.txt`.

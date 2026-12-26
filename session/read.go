@@ -108,7 +108,7 @@ func scanFile(path string, entry func(so *Info, line []byte) error) (Info, error
 
 // inFile is err with the name of the transcript it is about.
 func inFile(path string, err error) error {
-	return fmt.Errorf("transcript: %s: %w", filepath.Base(path), err)
+	return fmt.Errorf("session: %s: %w", filepath.Base(path), err)
 }
 
 // scan calls fn with each line of r that is whole: it ends with a newline

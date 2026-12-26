@@ -35,9 +35,9 @@ const Version = 2
 
 var (
 	// ErrClosed: the transcript was closed.
-	ErrClosed = errors.New("transcript: closed")
+	ErrClosed = errors.New("session: closed")
 	// ErrNoHeader: a file has no valid first line.
-	ErrNoHeader = errors.New("transcript: no header")
+	ErrNoHeader = errors.New("session: no header")
 )
 
 // Model is a model of a transcript, as ai.Model names it: the one its
@@ -129,7 +129,7 @@ func Create(dir string, h Header) (*Transcript, error) {
 		h.ID = NewID()
 	}
 	if !idPattern.MatchString(h.ID) {
-		return nil, fmt.Errorf("transcript: bad id %q", h.ID)
+		return nil, fmt.Errorf("session: bad id %q", h.ID)
 	}
 	if h.Created.IsZero() {
 		h.Created = time.Now()
@@ -187,7 +187,7 @@ func Open(path string) (*Transcript, error) {
 	}
 	if err != nil {
 		f.Close()
-		return nil, fmt.Errorf("transcript: %s: %w", filepath.Base(path), err)
+		return nil, inFile(path, err)
 	}
 	t := &Transcript{path: path, header: info.Header, f: f, size: kept, ended: info.Ended, waiting: w}
 	if names, err := os.ReadDir(picturesDir(path)); err == nil {
@@ -261,7 +261,7 @@ func (t *Transcript) Append(e Entry) error {
 	if err != nil {
 		if n > 0 {
 			if terr := os.Truncate(t.path, t.size); terr != nil {
-				t.err = fmt.Errorf("transcript: %s: %w", filepath.Base(t.path), errors.Join(err, terr))
+				t.err = inFile(t.path, errors.Join(err, terr))
 			}
 		}
 		return err
@@ -337,7 +337,7 @@ func (t *Transcript) savePicture(data []byte, mime string) (string, error) {
 // that is not there is not an error.
 func Remove(path string) error {
 	if !strings.HasSuffix(path, ".jsonl") {
-		return fmt.Errorf("transcript: %s is not a transcript", path)
+		return fmt.Errorf("session: %s is not a transcript", path)
 	}
 	err := os.RemoveAll(picturesDir(path))
 	if rerr := os.Remove(path); rerr != nil && !errors.Is(rerr, fs.ErrNotExist) && err == nil {

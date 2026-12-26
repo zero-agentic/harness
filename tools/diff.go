@@ -79,9 +79,9 @@ func diffTokens(oldTokens, newTokens []string) []change {
 			// Branch from the path that is farthest in the old tokens and still inside the graph.
 			var basePath *diffPath
 			if !canRemove || (canAdd && removePath.oldPos < addPath.oldPos) {
-				basePath = addToPath(addPath, true, false, 0)
+				basePath = addToPath(addPath, change{count: 1, added: true}, 0)
 			} else {
-				basePath = addToPath(removePath, false, true, 1)
+				basePath = addToPath(removePath, change{count: 1, removed: true}, 1)
 			}
 
 			newPos = extractCommon(basePath, newTokens, oldTokens, diagonalPath)
@@ -100,19 +100,14 @@ func diffTokens(oldTokens, newTokens []string) []change {
 	panic("diffTokens: no edit script within oldLen+newLen edits")
 }
 
-// addToPath returns path extended by one added or removed token.
-func addToPath(path *diffPath, added, removed bool, oldPosInc int) *diffPath {
-	last := path.lastComponent
-	if last != nil && last.added == added && last.removed == removed {
-		return &diffPath{
-			oldPos:        path.oldPos + oldPosInc,
-			lastComponent: &component{change: change{count: last.count + 1, added: added, removed: removed}, previousComponent: last.previousComponent},
-		}
+// addToPath returns path extended by token, one added or removed.
+func addToPath(path *diffPath, token change, oldPosInc int) *diffPath {
+	previous := path.lastComponent
+	if previous != nil && previous.added == token.added && previous.removed == token.removed {
+		token.count += previous.count
+		previous = previous.previousComponent
 	}
-	return &diffPath{
-		oldPos:        path.oldPos + oldPosInc,
-		lastComponent: &component{change: change{count: 1, added: added, removed: removed}, previousComponent: last},
-	}
+	return &diffPath{oldPos: path.oldPos + oldPosInc, lastComponent: &component{change: token, previousComponent: previous}}
 }
 
 // extractCommon follows the diagonal over equal tokens and returns the new position.

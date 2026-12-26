@@ -30,11 +30,20 @@ func Split(data []byte) (head, body []byte, err error) {
 	return nil, nil, errors.New("the front matter does not end")
 }
 
-// Decode reads the header into v, a pointer to a struct or a map. A strict
-// decode refuses keys that v has no field for; otherwise they are ignored.
-func Decode(head []byte, v any, strict bool) error {
+// Decode reads the header into v, a pointer to a struct or a map. Keys that
+// v has no field for are ignored.
+func Decode(head []byte, v any) error {
+	return decode(yaml.NewDecoder(bytes.NewReader(head)), v)
+}
+
+// DecodeStrict is Decode that refuses keys that v has no field for.
+func DecodeStrict(head []byte, v any) error {
 	dec := yaml.NewDecoder(bytes.NewReader(head))
-	dec.KnownFields(strict)
+	dec.KnownFields(true)
+	return decode(dec, v)
+}
+
+func decode(dec *yaml.Decoder, v any) error {
 	if err := dec.Decode(v); err != nil {
 		if errors.Is(err, io.EOF) {
 			return errors.New("the front matter is empty")

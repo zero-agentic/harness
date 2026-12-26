@@ -39,6 +39,7 @@ type EndCause struct {
 	Summary string
 }
 
+// Error names the end.
 func (c EndCause) Error() string { return "runtime: the stretch ends: " + string(c.End) }
 
 // End is how a stretch of a conversation ended.
@@ -205,6 +206,9 @@ type Message struct {
 	// kept with it in the file; the model never reads them.
 	Details json.RawMessage
 }
+
+// says reports whether m has words or quotes some.
+func (m Message) says() bool { return m.Text != "" || len(m.Quotes) > 0 }
 
 // Errors of a conversation.
 var (

@@ -778,7 +778,7 @@ func (r *Runner) withUIPrompt(kind UIPromptKind, title string) func() {
 		last, p := r.promptDepth == 0, r.prompt
 		r.mu.Unlock()
 		if last {
-			r.Emit(UIPromptEndEvent{Kind: p.Kind, Title: p.Title})
+			r.Emit(UIPromptEndEvent(p))
 		}
 	}
 }

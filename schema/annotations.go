@@ -205,9 +205,9 @@ func annotateArray(prefix []Check, rest, contains Check, minContains, maxContain
 	}
 }
 
-// annotateAny is anyOf (or oneOf when exactlyOne): every passing branch
-// contributes its annotations.
-func annotateAny(branches []annotatingCheck, exactlyOne bool) annotatingCheck {
+// annotateUnion is anyOf or oneOf: every passing branch contributes its
+// annotations.
+func annotateUnion(kind unionKind, branches []annotatingCheck) annotatingCheck {
 	return func(v any, a *annotations) bool {
 		n := 0
 		for _, branch := range branches {
@@ -217,7 +217,7 @@ func annotateAny(branches []annotatingCheck, exactlyOne bool) annotatingCheck {
 				merge(a, b)
 			}
 		}
-		if exactlyOne {
+		if kind == oneOf {
 			return n == 1
 		}
 		return n > 0

@@ -59,13 +59,12 @@ type compiler struct {
 	annotatingCache map[any]annotatingCheck
 }
 
-func newCompiler(schema JsonSchema, options CompileOptions, dynamic bool) *compiler {
+func newCompiler(schema JsonSchema, options CompileOptions) *compiler {
 	r := newResolver(schema, options)
 	return &compiler{
 		r:               r,
 		draft:           r.draft,
 		formats:         options.Formats,
-		dynamic:         dynamic,
 		schema:          schema,
 		scope:           &dynamicScope{},
 		cache:           map[any]Check{},
@@ -157,27 +156,27 @@ func (c *compiler) plain(node SchemaObject, base string) Check {
 	if len(types) == 1 {
 		single = types[0]
 	}
-	str := c.stringGroup(node, single == "string")
+	str := c.stringGroup(node, guardFor(single, "string"))
 	if str != nil {
 		parts = append(parts, str)
 	}
 	numeric := single == "number" || single == "integer"
-	mode := 0
+	kind := anyValue
 	switch single {
 	case "number":
-		mode = 1
+		kind = onlyNumbers
 	case "integer":
-		mode = 2
+		kind = onlyIntegers
 	}
-	num := c.numberGroup(node, mode)
+	num := c.numberGroup(node, kind)
 	if num != nil {
 		parts = append(parts, num)
 	}
-	object := c.objectGroup(node, base, single == "object")
+	object := c.objectGroup(node, base, guardFor(single, "object"))
 	if object != nil {
 		parts = append(parts, object)
 	}
-	array := c.arrayGroup(node, base, single == "array")
+	array := c.arrayGroup(node, base, guardFor(single, "array"))
 	if array != nil {
 		parts = append(parts, array)
 	}
@@ -209,10 +208,10 @@ func (c *compiler) inPlace(node SchemaObject, base string, parts []Check) []Chec
 		parts = append(parts, and(checks))
 	}
 	if branches, ok := isArray(node["anyOf"]); ok {
-		parts = append(parts, c.union(branches, base, false))
+		parts = append(parts, c.union(anyOf, branches, base))
 	}
 	if branches, ok := isArray(node["oneOf"]); ok {
-		parts = append(parts, c.union(branches, base, true))
+		parts = append(parts, c.union(oneOf, branches, base))
 	}
 	if not, ok := node["not"]; ok {
 		parts = append(parts, notCheck(c.check(not, base)))
@@ -239,8 +238,8 @@ func (c *compiler) inPlace(node SchemaObject, base string, parts []Check) []Chec
 	return parts
 }
 
-func (c *compiler) union(branches []any, base string, exactlyOne bool) Check {
-	if check := constUnion(branches, exactlyOne); check != nil {
+func (c *compiler) union(kind unionKind, branches []any, base string) Check {
+	if check := constUnion(kind, branches); check != nil {
 		return check
 	}
 	if check := c.tagged(branches, base); check != nil {
@@ -250,7 +249,7 @@ func (c *compiler) union(branches []any, base string, exactlyOne bool) Check {
 	for i, s := range branches {
 		checks[i] = c.check(s, base)
 	}
-	if exactlyOne {
+	if kind == oneOf {
 		return oneCheck(checks)
 	}
 	return anyCheck(checks)
@@ -379,7 +378,7 @@ func (c *compiler) tagged(branches []any, base string) Check {
 	return nil
 }
 
-func (c *compiler) stringGroup(node SchemaObject, strict bool) Check {
+func (c *compiler) stringGroup(node SchemaObject, g guard) Check {
 	min, ok := toNumber(node["minLength"])
 	if !ok {
 		min = 0
@@ -399,10 +398,10 @@ func (c *compiler) stringGroup(node SchemaObject, strict bool) Check {
 	if min == 0 && math.IsInf(max, 1) && re == nil && format == nil {
 		return nil
 	}
-	return stringCheck(strict, min, max, re, format)
+	return stringCheck(g, min, max, re, format)
 }
 
-func (c *compiler) numberGroup(node SchemaObject, mode int) Check {
+func (c *compiler) numberGroup(node SchemaObject, kind numberKind) Check {
 	min, hasMin := toNumber(node["minimum"])
 	max, hasMax := toNumber(node["maximum"])
 	xmin, hasXmin := toNumber(node["exclusiveMinimum"])
@@ -428,10 +427,10 @@ func (c *compiler) numberGroup(node SchemaObject, mode int) Check {
 	if hasMultipleOf {
 		m = &multipleOf
 	}
-	return numberCheck(mode, min, max, xmin, xmax, m)
+	return numberCheck(kind, min, max, xmin, xmax, m)
 }
 
-func (c *compiler) objectGroup(node SchemaObject, base string, strict bool) Check {
+func (c *compiler) objectGroup(node SchemaObject, base string, g guard) Check {
 	onlyCore := true
 	for _, k := range objectExtras {
 		if hasOwn(node, k) {
@@ -440,14 +439,11 @@ func (c *compiler) objectGroup(node SchemaObject, base string, strict bool) Chec
 	}
 	// A schema with only the core object keywords gets one closure that also
 	// does the type guard.
-	guard := guardNone
+	coreGuard := guardNone
 	if onlyCore {
-		guard = guardLoose
-		if strict {
-			guard = guardStrict
-		}
+		coreGuard = g
 	}
-	core := c.objectCore(node, base, guard)
+	core := c.objectCore(node, base, coreGuard)
 	if core != nil && onlyCore {
 		return core
 	}
@@ -492,15 +488,15 @@ func (c *compiler) objectGroup(node SchemaObject, base string, strict bool) Chec
 		parts = append(parts, dependentSchemasCheck(schemas))
 	}
 	if len(parts) == 0 {
-		if strict {
+		if g == guardStrict {
 			return isObjectC
 		}
 		return nil
 	}
-	return guardObject(and(parts), strict)
+	return guardObject(g, and(parts))
 }
 
-func (c *compiler) objectCore(node SchemaObject, base string, guard int) Check {
+func (c *compiler) objectCore(node SchemaObject, base string, g guard) Check {
 	properties, _ := isSchemaObject(node["properties"])
 	var required []string
 	if list, ok := isArray(node["required"]); ok {
@@ -543,12 +539,12 @@ func (c *compiler) objectCore(node SchemaObject, base string, guard int) Check {
 				requiredCount++
 			}
 		}
-		return declaredObject(objectEntries, requiredCount, additional == false, guard)
+		return declaredObject(objectEntries, requiredCount, additional == false, g)
 	}
-	return openObject(objectEntries, keys, extraRequired, pats, extra, guard)
+	return openObject(objectEntries, keys, extraRequired, pats, extra, g)
 }
 
-func (c *compiler) arrayGroup(node SchemaObject, base string, strict bool) Check {
+func (c *compiler) arrayGroup(node SchemaObject, base string, g guard) Check {
 	var prefix []any
 	var rest any
 	hasRest := false
@@ -578,11 +574,7 @@ func (c *compiler) arrayGroup(node SchemaObject, base string, strict bool) Check
 	if !hasContains && node["uniqueItems"] != true && (len(prefixChecks) > 0 || restCheck != nil) {
 		// The common array: one closure for the guard, the length bounds and
 		// the items.
-		guard := guardLoose
-		if strict {
-			guard = guardStrict
-		}
-		return listCheck(guard, minItems, maxItems, prefixChecks, restCheck)
+		return listCheck(g, minItems, maxItems, prefixChecks, restCheck)
 	}
 	var parts []Check
 	if len(prefixChecks) > 0 || restCheck != nil {
@@ -607,12 +599,12 @@ func (c *compiler) arrayGroup(node SchemaObject, base string, strict bool) Check
 		parts = append(parts, uniqueCheck)
 	}
 	if len(parts) == 0 {
-		if strict {
+		if g == guardStrict {
 			return isArrayC
 		}
 		return nil
 	}
-	return guardArray(and(parts), strict)
+	return guardArray(g, and(parts))
 }
 
 // annotating is the annotating check of a schema evaluated in place (only
@@ -727,16 +719,13 @@ func (c *compiler) annotatingParts(node SchemaObject, base string, parts []annot
 			parts = append(parts, c.annotating(s, base))
 		}
 	}
-	for _, union := range []struct {
-		keyword    string
-		exactlyOne bool
-	}{{"anyOf", false}, {"oneOf", true}} {
-		if branches, ok := isArray(node[union.keyword]); ok {
+	for _, kind := range []unionKind{anyOf, oneOf} {
+		if branches, ok := isArray(node[string(kind)]); ok {
 			checks := make([]annotatingCheck, len(branches))
 			for i, s := range branches {
 				checks[i] = c.annotating(s, base)
 			}
-			parts = append(parts, annotateAny(checks, union.exactlyOne))
+			parts = append(parts, annotateUnion(kind, checks))
 		}
 	}
 	if cond, ok := node["if"]; ok {
@@ -850,9 +839,17 @@ var annotatingKeywords = map[string]bool{
 	"unevaluatedItems":      true,
 }
 
+// unionKind is the keyword of a union.
+type unionKind string
+
+const (
+	anyOf unionKind = "anyOf"
+	oneOf unionKind = "oneOf"
+)
+
 // constUnion is anyOf/oneOf whose branches are all {const: primitive}: an
 // enum (distinct values make oneOf the same).
-func constUnion(branches []any, exactlyOne bool) Check {
+func constUnion(kind unionKind, branches []any) Check {
 	var values []any
 	for _, b := range branches {
 		branch, ok := isSchemaObject(b)
@@ -868,7 +865,7 @@ func constUnion(branches []any, exactlyOne bool) Check {
 		if !isPrimitive(value) {
 			return nil
 		}
-		if exactlyOne && slices.ContainsFunc(values, func(x any) bool { return same(x, value) }) {
+		if kind == oneOf && slices.ContainsFunc(values, func(x any) bool { return same(x, value) }) {
 			return nil
 		}
 		values = append(values, value)

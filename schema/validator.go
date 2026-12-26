@@ -95,7 +95,7 @@ func (v *Validator) Parse(value any) ParseResult {
 // compilerFor: most schemas compile without tracking the dynamic scope; one
 // with a bookended $dynamicRef compiles again with it.
 func compilerFor(schema JsonSchema, options CompileOptions) *compiler {
-	plain := newCompiler(schema, options, false)
+	plain := newCompiler(schema, options)
 	if restarted := func() (restarted bool) {
 		defer func() {
 			if r := recover(); r != nil {
@@ -110,5 +110,7 @@ func compilerFor(schema JsonSchema, options CompileOptions) *compiler {
 	}(); !restarted {
 		return plain
 	}
-	return newCompiler(schema, options, true)
+	tracking := newCompiler(schema, options)
+	tracking.dynamic = true
+	return tracking
 }

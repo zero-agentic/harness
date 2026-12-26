@@ -157,6 +157,7 @@ func (p Provider) Model(id string) (Model, bool) {
 // Ref names a model of a provider, as provider/model.
 type Ref struct{ Provider, Model string }
 
+// String is the reference as settings keep it.
 func (r Ref) String() string {
 	if r.Provider == "" {
 		return r.Model

@@ -91,7 +91,7 @@ func (g *gitignore) match(path string, isDir bool) (ignored, decided bool) {
 		if r.dirOnly && !isDir {
 			continue
 		}
-		if r.m.match(rel, false) {
+		if r.m.match(rel) {
 			return !r.negate, true
 		}
 	}

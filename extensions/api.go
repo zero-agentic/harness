@@ -28,34 +28,43 @@ func (a *API) on(event string, h any) func() {
 	}
 }
 
+// OnSessionStart hears that the session starts or goes on.
 func (a *API) OnSessionStart(h func(Context, SessionStartEvent) error) func() {
 	return a.on(evSessionStart, h)
 }
 
+// OnSessionInfoChanged hears of a change of the session's name.
 func (a *API) OnSessionInfoChanged(h func(Context, SessionInfoChangedEvent) error) func() {
 	return a.on(evSessionInfoChanged, h)
 }
 
+// OnSessionBeforeCompact may cancel a compaction or make it.
 func (a *API) OnSessionBeforeCompact(h func(Context, SessionBeforeCompactEvent) (*SessionBeforeCompactResult, error)) func() {
 	return a.on(evSessionBeforeCompact, h)
 }
 
+// OnSessionCompact hears of a compaction that was applied.
 func (a *API) OnSessionCompact(h func(Context, SessionCompactEvent) error) func() {
 	return a.on(evSessionCompact, h)
 }
 
+// OnSessionCompactFailed hears of a compaction that failed or was stopped.
 func (a *API) OnSessionCompactFailed(h func(Context, SessionCompactFailedEvent) error) func() {
 	return a.on(evSessionCompactFailed, h)
 }
 
+// OnSessionShutdown hears that the session's runtime goes.
 func (a *API) OnSessionShutdown(h func(Context, SessionShutdownEvent) error) func() {
 	return a.on(evSessionShutdown, h)
 }
 
+// OnContext may replace the messages of a request.
 func (a *API) OnContext(h func(Context, ContextEvent) (*ContextEventResult, error)) func() {
 	return a.on(evContext, h)
 }
 
+// OnContextWithSystem may replace the messages of a request after the
+// OnContext handlers.
 func (a *API) OnContextWithSystem(h func(Context, ContextWithSystemEvent) (*ContextEventResult, error)) func() {
 	return a.on(evContextWithSystem, h)
 }
@@ -66,86 +75,108 @@ func (a *API) OnBeforeProviderRequest(h func(Context, BeforeProviderRequestEvent
 	return a.on(evBeforeProviderRequest, h)
 }
 
+// OnBeforeProviderHeaders may change a request's headers in place.
 func (a *API) OnBeforeProviderHeaders(h func(Context, BeforeProviderHeadersEvent) error) func() {
 	return a.on(evBeforeProviderHeaders, h)
 }
 
+// OnAfterProviderResponse hears of a response's status and headers.
 func (a *API) OnAfterProviderResponse(h func(Context, AfterProviderResponseEvent) error) func() {
 	return a.on(evAfterProviderResponse, h)
 }
 
+// OnProviderStreamEvent hears of each event a provider streams.
 func (a *API) OnProviderStreamEvent(h func(Context, ProviderStreamEvent) error) func() {
 	return a.on(evProviderStreamEvent, h)
 }
 
+// OnBeforeAgentStart may add a message to a run or replace its system prompt.
 func (a *API) OnBeforeAgentStart(h func(Context, BeforeAgentStartEvent) (*BeforeAgentStartResult, error)) func() {
 	return a.on(evBeforeAgentStart, h)
 }
 
+// OnAgentStart hears that a run starts.
 func (a *API) OnAgentStart(h func(Context, AgentStartEvent) error) func() {
 	return a.on(evAgentStart, h)
 }
 
+// OnAgentEnd hears that a run ended, with the messages it added.
 func (a *API) OnAgentEnd(h func(Context, AgentEndEvent) error) func() {
 	return a.on(evAgentEnd, h)
 }
 
+// OnAgentBeforeSettle may add entries or ask for one more request before the
+// session settles.
 func (a *API) OnAgentBeforeSettle(h func(Context, AgentBeforeSettleEvent) (*BoundaryResult, error)) func() {
 	return a.on(evAgentBeforeSettle, h)
 }
 
+// OnAgentSettled hears that nothing more runs.
 func (a *API) OnAgentSettled(h func(Context, AgentSettledEvent) error) func() {
 	return a.on(evAgentSettled, h)
 }
 
+// OnUIPromptStart hears that the session waits on a question.
 func (a *API) OnUIPromptStart(h func(Context, UIPromptStartEvent) error) func() {
 	return a.on(evUIPromptStart, h)
 }
 
+// OnUIPromptEnd hears that it no longer waits.
 func (a *API) OnUIPromptEnd(h func(Context, UIPromptEndEvent) error) func() {
 	return a.on(evUIPromptEnd, h)
 }
 
+// OnTurnStart hears that a turn starts.
 func (a *API) OnTurnStart(h func(Context, TurnStartEvent) error) func() {
 	return a.on(evTurnStart, h)
 }
 
+// OnTurnEnd may add entries or ask for one more request after a turn.
 func (a *API) OnTurnEnd(h func(Context, TurnEndEvent) (*BoundaryResult, error)) func() {
 	return a.on(evTurnEnd, h)
 }
 
+// OnMessageStart hears that a message starts.
 func (a *API) OnMessageStart(h func(Context, MessageStartEvent) error) func() {
 	return a.on(evMessageStart, h)
 }
 
+// OnMessageUpdate hears of each event of an answer as it streams.
 func (a *API) OnMessageUpdate(h func(Context, MessageUpdateEvent) error) func() {
 	return a.on(evMessageUpdate, h)
 }
 
+// OnMessageEnd may replace a message that ended with one of the same kind.
 func (a *API) OnMessageEnd(h func(Context, MessageEndEvent) (*MessageEndEventResult, error)) func() {
 	return a.on(evMessageEnd, h)
 }
 
+// OnToolExecutionStart hears that a call starts.
 func (a *API) OnToolExecutionStart(h func(Context, ToolExecutionStartEvent) error) func() {
 	return a.on(evToolExecutionStart, h)
 }
 
+// OnToolExecutionUpdate hears of a call's partial result.
 func (a *API) OnToolExecutionUpdate(h func(Context, ToolExecutionUpdateEvent) error) func() {
 	return a.on(evToolExecutionUpdate, h)
 }
 
+// OnToolExecutionEnd hears that a call ended.
 func (a *API) OnToolExecutionEnd(h func(Context, ToolExecutionEndEvent) error) func() {
 	return a.on(evToolExecutionEnd, h)
 }
 
+// OnModelSelect hears that another model was chosen.
 func (a *API) OnModelSelect(h func(Context, ModelSelectEvent) error) func() {
 	return a.on(evModelSelect, h)
 }
 
+// OnThinkingLevelSelect hears that another thinking level was chosen.
 func (a *API) OnThinkingLevelSelect(h func(Context, ThinkingLevelSelectEvent) error) func() {
 	return a.on(evThinkingLevelSelect, h)
 }
 
+// OnInput may change or handle the person's input before the agent takes it.
 func (a *API) OnInput(h func(Context, InputEvent) (*InputEventResult, error)) func() {
 	return a.on(evInput, h)
 }
@@ -155,10 +186,13 @@ func (a *API) OnToolCall(h func(Context, *ToolCallEvent) (*ToolCallEventResult, 
 	return a.on(evToolCall, h)
 }
 
+// OnToolResult may change a call's result field by field.
 func (a *API) OnToolResult(h func(Context, ToolResultEvent) (*ToolResultEventResult, error)) func() {
 	return a.on(evToolResult, h)
 }
 
+// OnMcpServersChange hears that an extension registered or unregistered an
+// MCP server after the session started.
 func (a *API) OnMcpServersChange(h func(Context, McpServersChangeEvent) error) func() {
 	return a.on(evMcpServersChange, h)
 }
@@ -229,12 +263,14 @@ func (a *API) AppendUsage(r UsageRecord) {
 	}
 }
 
+// SetSessionName names the session; empty takes its name away.
 func (a *API) SetSessionName(name string) {
 	if f := a.r.bindings().SetSessionName; f != nil {
 		f(name)
 	}
 }
 
+// GetSessionName is the session's name, empty for none.
 func (a *API) GetSessionName() string {
 	if f := a.r.bindings().GetSessionName; f != nil {
 		return f()
@@ -259,6 +295,7 @@ func (a *API) SetModel(m ai.Model) bool {
 	return false
 }
 
+// GetThinkingLevel is the session's level.
 func (a *API) GetThinkingLevel() ai.ThinkingLevel {
 	if f := a.r.bindings().GetThinkingLevel; f != nil {
 		return f()
@@ -273,24 +310,29 @@ func (a *API) SetThinkingLevel(l ai.ThinkingLevel) {
 	}
 }
 
+// RegisterProvider adds a provider of models, or replaces the one of its
+// name.
 func (a *API) RegisterProvider(name string, c ProviderConfig) {
 	if f := a.r.bindings().RegisterProvider; f != nil {
 		f(name, c)
 	}
 }
 
+// UnregisterProvider removes a provider an extension registered.
 func (a *API) UnregisterProvider(name string) {
 	if f := a.r.bindings().UnregisterProvider; f != nil {
 		f(name)
 	}
 }
 
+// RegisterVirtualModel adds a model that stands for others.
 func (a *API) RegisterVirtualModel(m VirtualModel) {
 	if f := a.r.bindings().RegisterVirtualModel; f != nil {
 		f(m)
 	}
 }
 
+// UnregisterVirtualModel removes a virtual model.
 func (a *API) UnregisterVirtualModel(provider, id string) {
 	if f := a.r.bindings().UnregisterVirtualModel; f != nil {
 		f(provider, id)

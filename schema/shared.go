@@ -31,9 +31,9 @@ func sharedRegex(source string) *regexp.Regexp {
 	if hit := regexes.m[source].Value(); hit != nil {
 		return hit
 	}
-	re, err := ecmaRegexp(source, true)
+	re, err := ecmaRegexp(source, ecmaUnicode)
 	if err != nil {
-		re, err = ecmaRegexp(source, false)
+		re, err = ecmaRegexp(source, ecmaPlain)
 	}
 	if err != nil {
 		throw("Invalid regular expression: /%s/: %v", source, err)
@@ -51,19 +51,19 @@ func dropRegex(source string) {
 	}
 }
 
-// sharedRegexCount is the number of cached regular expressions (for tests).
-func sharedRegexCount() int {
-	regexes.Lock()
-	defer regexes.Unlock()
-	return len(regexes.m)
-}
+// ecmaFlags are the flags of an ECMAScript pattern.
+type ecmaFlags string
 
-// ecmaRegexp compiles an ECMAScript pattern, with the u flag when unicode
-// is set, as RE2: \uXXXX, \u{X}, \cX, \s, \S, ., [], [^] and the long names
+const (
+	ecmaPlain   ecmaFlags = ""
+	ecmaUnicode ecmaFlags = "u"
+)
+
+// ecmaRegexp compiles an ECMAScript pattern as RE2: \uXXXX, \u{X}, \cX, \s, \S, ., [], [^] and the long names
 // of \p{…} become RE2's, and what ECMAScript rejects fails (an unknown
 // escape with u, Python's (?P, inline flags). What RE2 lacks stays as it
 // is, and fails.
-func ecmaRegexp(source string, unicode bool) (*regexp.Regexp, error) {
+func ecmaRegexp(source string, flags ecmaFlags) (*regexp.Regexp, error) {
 	var b strings.Builder
 	inClass := false
 	for i := 0; i < len(source); {
@@ -71,7 +71,7 @@ func ecmaRegexp(source string, unicode bool) (*regexp.Regexp, error) {
 		switch {
 		case c == '\\' && i+1 < len(source):
 			n := source[i+1]
-			size := ecmaEscape(&b, source[i:], inClass, unicode)
+			size := ecmaEscape(&b, source[i:], inClass, flags)
 			if size == 0 {
 				return nil, fmt.Errorf("invalid escape \\%c", n)
 			}
@@ -108,11 +108,11 @@ func ecmaRegexp(source string, unicode bool) (*regexp.Regexp, error) {
 
 // ecmaEscape writes the escape at the start of s as RE2 and returns the
 // bytes it took, 0 for an escape ECMAScript rejects.
-func ecmaEscape(b *strings.Builder, s string, inClass, unicode bool) int {
+func ecmaEscape(b *strings.Builder, s string, inClass bool, flags ecmaFlags) int {
 	n := s[1]
 	switch n {
 	case 'u':
-		if r, size, ok := unicodeEscape(s, unicode); ok {
+		if r, size, ok := unicodeEscape(s, flags); ok {
 			fmt.Fprintf(b, `\x{%x}`, r)
 			return size
 		}
@@ -141,7 +141,7 @@ func ecmaEscape(b *strings.Builder, s string, inClass, unicode bool) int {
 		b.WriteString(s[:2])
 		return 2
 	case 'p', 'P':
-		if end := strings.IndexByte(s, '}'); unicode && len(s) > 2 && s[2] == '{' && end > 0 {
+		if end := strings.IndexByte(s, '}'); flags == ecmaUnicode && len(s) > 2 && s[2] == '{' && end > 0 {
 			b.WriteString(propertyEscape(n, s[3:end]))
 			return end + 1
 		}
@@ -153,7 +153,7 @@ func ecmaEscape(b *strings.Builder, s string, inClass, unicode bool) int {
 		b.WriteString(s[:2])
 		return 2
 	}
-	if unicode || n >= 0x80 {
+	if flags == ecmaUnicode || n >= 0x80 {
 		return 0
 	}
 	// Without u, any other escaped character is itself.
@@ -184,8 +184,8 @@ func isASCIILetter(c byte) bool { return c >= 'a' && c <= 'z' || c >= 'A' && c <
 // unicodeEscape reads \uXXXX (with u, a surrogate pair of two as one code
 // point) or, with u, \u{X…} at the start of s: the code point and the
 // bytes it took.
-func unicodeEscape(s string, unicode bool) (rune, int, bool) {
-	if len(s) > 3 && s[2] == '{' && unicode {
+func unicodeEscape(s string, flags ecmaFlags) (rune, int, bool) {
+	if len(s) > 3 && s[2] == '{' && flags == ecmaUnicode {
 		end := strings.IndexByte(s, '}')
 		if end < 4 {
 			return 0, 0, false

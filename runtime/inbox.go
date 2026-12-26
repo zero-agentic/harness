@@ -27,7 +27,7 @@ func (s *AgentSession[A]) FollowUp(m Message) (Message, error) {
 
 func (s *AgentSession[A]) enqueue(m Message, queue string) (Message, error) {
 	m.Text, m.Quotes = trimmed(m.Text, m.Quotes)
-	if m.Text == "" && len(m.Quotes) == 0 {
+	if !m.says() {
 		return Message{}, ErrEmpty
 	}
 	s.mu.Lock()

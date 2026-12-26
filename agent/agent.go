@@ -177,14 +177,16 @@ func (a *Agent) queued(m Message) Message {
 	return m
 }
 
-// SetSteeringMode and SetFollowUpMode set how the queues give their
-// messages, from the next poll on.
+// SetSteeringMode sets how the queue of Steer gives its messages, from the
+// next poll on.
 func (a *Agent) SetSteeringMode(mode QueueMode) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	a.steering.Mode = mode
 }
 
+// SetFollowUpMode sets how the queue of FollowUp gives its messages, from the
+// next poll on.
 func (a *Agent) SetFollowUpMode(mode QueueMode) {
 	a.mu.Lock()
 	defer a.mu.Unlock()

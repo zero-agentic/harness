@@ -76,6 +76,7 @@ const (
 // Contents is a list of blocks in JSON: each an object with its "type".
 type Contents []Content
 
+// MarshalJSON writes each block with its type.
 func (cs Contents) MarshalJSON() ([]byte, error) {
 	var b bytes.Buffer
 	b.WriteByte('[')
@@ -96,7 +97,7 @@ func (cs Contents) MarshalJSON() ([]byte, error) {
 		case OpaqueContent:
 			typ = contentOpaque
 		default:
-			return nil, fmt.Errorf("llm: a block of type %T", c)
+			return nil, fmt.Errorf("ai: a block of type %T", c)
 		}
 		body, err := Marshal(c)
 		if err != nil {
@@ -114,6 +115,7 @@ func (cs Contents) MarshalJSON() ([]byte, error) {
 	return b.Bytes(), nil
 }
 
+// UnmarshalJSON reads the blocks MarshalJSON writes.
 func (cs *Contents) UnmarshalJSON(data []byte) error {
 	var raws []json.RawMessage
 	if err := json.Unmarshal(data, &raws); err != nil {

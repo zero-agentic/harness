@@ -86,7 +86,7 @@ The design is in [docs/design.md](docs/design.md).
 go vet ./... && go test ./...
 ```
 
-`imports_test.go` holds what each package may import.
+The rules are in [AGENTS.md](AGENTS.md).
 
 ## License
 

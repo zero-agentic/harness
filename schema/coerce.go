@@ -81,26 +81,26 @@ func (k *coercer) convertOnly(value any) any {
 
 // reenter is node converted for value at a re-entry point: unchanged when
 // that pair is already being converted.
-func (k *coercer) reenter(node SchemaObject, base string, value any, memoize bool) any {
-	p := mapPointer(node)
-	for _, e := range k.entered {
-		if e.node == p && objectIs(e.value, value) {
-			k.cuts++
-			return value
-		}
+func (k *coercer) reenter(node SchemaObject, base string, value any) any {
+	if k.cut(node, value) {
+		return value
 	}
-	if memoize {
-		if result, ok := k.memo[p][valueKey(value)]; ok {
-			return result
-		}
+	return k.enter(node, base, value)
+}
+
+// reenterRef is reenter for the target of a $ref, which many places reach:
+// a result that no cut touched is kept.
+func (k *coercer) reenterRef(node SchemaObject, base string, value any) any {
+	if k.cut(node, value) {
+		return value
+	}
+	p := mapPointer(node)
+	if result, ok := k.memo[p][valueKey(value)]; ok {
+		return result
 	}
 	cuts := k.cuts
-	k.entered = append(k.entered, enteredPair{p, value})
-	result := func() any {
-		defer func() { k.entered = k.entered[:len(k.entered)-1] }()
-		return k.convert(node, base, value)
-	}()
-	if memoize && k.cuts == cuts {
+	result := k.enter(node, base, value)
+	if k.cuts == cuts {
 		if k.memo == nil {
 			k.memo = map[unsafe.Pointer]map[any]any{}
 		}
@@ -112,6 +112,25 @@ func (k *coercer) reenter(node SchemaObject, base string, value any, memoize boo
 		values[valueKey(value)] = result
 	}
 	return result
+}
+
+// cut reports whether node is already being converted for value, and counts
+// it.
+func (k *coercer) cut(node SchemaObject, value any) bool {
+	p := mapPointer(node)
+	for _, e := range k.entered {
+		if e.node == p && objectIs(e.value, value) {
+			k.cuts++
+			return true
+		}
+	}
+	return false
+}
+
+func (k *coercer) enter(node SchemaObject, base string, value any) any {
+	k.entered = append(k.entered, enteredPair{mapPointer(node), value})
+	defer func() { k.entered = k.entered[:len(k.entered)-1] }()
+	return k.convert(node, base, value)
 }
 
 // passes reports whether value passes the schema node; ok is false when
@@ -266,7 +285,7 @@ func (k *coercer) convert(node any, base string, value any) any {
 			return value
 		}
 		if t, ok := isSchemaObject(target.node); ok {
-			return k.reenter(t, target.base, value, true)
+			return k.reenterRef(t, target.base, value)
 		}
 		return value
 	}
@@ -419,7 +438,7 @@ func (k *coercer) convertArray(node SchemaObject, base string, value any) any {
 	// The wrapped single value is converted by the item schema with the same
 	// value: a re-entry point.
 	if item, ok := isSchemaObject(items); ok {
-		return []any{k.reenter(item, base, value, false)}
+		return []any{k.reenter(item, base, value)}
 	}
 	return []any{value}
 }

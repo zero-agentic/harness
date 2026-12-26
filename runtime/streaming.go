@@ -23,40 +23,57 @@ func (s *AgentSession[A]) Streaming() (ai.AssistantMessage, bool) {
 const streamEvery = 50 * time.Millisecond
 
 // stream makes m, nil for none, the answer that streams in, and tells
-// Options.Streamed: at once when now says so, else once streamEvery
-// passed since the last time. The status does not change.
-func (s *AgentSession[A]) stream(m *ai.AssistantMessage, now bool) {
+// Options.Streamed at once. The status does not change.
+func (s *AgentSession[A]) stream(m *ai.AssistantMessage) {
 	s.mu.Lock()
-	if m != nil {
-		c := *m
-		c.Content = slices.Clone(m.Content)
-		m = &c
-	}
-	s.streaming = m
-	if s.o.Streamed == nil {
+	s.streaming = copyOf(m)
+	s.tellStreamed()
+}
+
+// streamSoon is stream that tells Options.Streamed once streamEvery passed
+// since the last time.
+func (s *AgentSession[A]) streamSoon(m *ai.AssistantMessage) {
+	s.mu.Lock()
+	s.streaming = copyOf(m)
+	wait := streamEvery - time.Since(s.streamedAt)
+	if s.o.Streamed == nil || s.due != nil {
 		s.mu.Unlock()
 		return
 	}
-	if !now {
-		if s.due != nil {
-			s.mu.Unlock()
-			return
+	if wait <= 0 {
+		s.tellStreamed()
+		return
+	}
+	var t *time.Timer
+	t = time.AfterFunc(wait, func() {
+		s.mu.Lock()
+		if s.due == t {
+			s.due = nil
 		}
-		if wait := streamEvery - time.Since(s.streamedAt); wait > 0 {
-			var t *time.Timer
-			t = time.AfterFunc(wait, func() {
-				s.mu.Lock()
-				if s.due == t {
-					s.due = nil
-				}
-				s.streamedAt = time.Now()
-				s.mu.Unlock()
-				s.o.Streamed()
-			})
-			s.due = t
-			s.mu.Unlock()
-			return
-		}
+		s.streamedAt = time.Now()
+		s.mu.Unlock()
+		s.o.Streamed()
+	})
+	s.due = t
+	s.mu.Unlock()
+}
+
+// copyOf is m with content of its own.
+func copyOf(m *ai.AssistantMessage) *ai.AssistantMessage {
+	if m == nil {
+		return nil
+	}
+	c := *m
+	c.Content = slices.Clone(m.Content)
+	return &c
+}
+
+// tellStreamed tells Options.Streamed, in place of the call that is due.
+// The caller holds s.mu, which it unlocks.
+func (s *AgentSession[A]) tellStreamed() {
+	if s.o.Streamed == nil {
+		s.mu.Unlock()
+		return
 	}
 	if s.due != nil {
 		s.due.Stop()

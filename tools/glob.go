@@ -277,15 +277,28 @@ func slashSplit(p string) []string {
 	return append(parts, p[start:])
 }
 
-// match reports whether f matches; partial: whether f could be a directory on the way to a match.
-func (m *minimatch) match(f string, partial bool) bool {
+// matchKind is what a path has to match.
+type matchKind int
+
+const (
+	matchWhole  matchKind = iota // the pattern
+	matchPrefix                  // its start: a folder on the way to a match
+)
+
+// match reports whether f matches.
+func (m *minimatch) match(f string) bool { return m.matchAs(matchWhole, f) }
+
+// leadsTo reports whether f may be a folder on the way to a match.
+func (m *minimatch) leadsTo(f string) bool { return m.matchAs(matchPrefix, f) }
+
+func (m *minimatch) matchAs(kind matchKind, f string) bool {
 	if m.comment {
 		return false
 	}
 	if m.empty {
 		return f == ""
 	}
-	if f == "/" && partial {
+	if f == "/" && kind == matchPrefix {
 		return true
 	}
 	ff := slashSplit(f)
@@ -299,20 +312,20 @@ func (m *minimatch) match(f string, partial bool) bool {
 		if m.options.matchBase && len(row) == 1 {
 			file = []string{filename}
 		}
-		if m.matchRow(file, row, partial) {
+		if m.matchRow(kind, file, row) {
 			return !m.negate
 		}
 	}
 	return m.negate
 }
 
-func (m *minimatch) matchRow(file []string, pattern []portion, partial bool) bool {
+func (m *minimatch) matchRow(kind matchKind, file []string, pattern []portion) bool {
 	for _, p := range pattern {
 		if p.globstar {
-			return m.matchGlobstar(file, pattern, partial, 0, 0)
+			return m.matchGlobstar(kind, file, pattern, 0, 0)
 		}
 	}
-	return m.matchOne(file, pattern, partial, 0, 0, len(file))
+	return m.matchOne(kind, file, pattern, 0, 0, len(file))
 }
 
 // bodySegment is a run of portions between two **, and the number of
@@ -322,11 +335,11 @@ type bodySegment struct {
 	need int
 }
 
-func (m *minimatch) matchGlobstar(file []string, pattern []portion, partial bool, fileIndex, patternIndex int) bool {
-	head, body, tail, segments := globstarParts(pattern, partial, patternIndex)
+func (m *minimatch) matchGlobstar(kind matchKind, file []string, pattern []portion, fileIndex, patternIndex int) bool {
+	head, body, tail, segments := globstarParts(kind, pattern, patternIndex)
 	if len(head) > 0 {
 		headEnd := fileIndex + len(head)
-		if !m.matchOne(file, head, partial, fileIndex, 0, headEnd) {
+		if !m.matchOne(kind, file, head, fileIndex, 0, headEnd) {
 			return false
 		}
 		fileIndex += len(head)
@@ -338,7 +351,7 @@ func (m *minimatch) matchGlobstar(file []string, pattern []portion, partial bool
 			return false
 		}
 		tailStart := len(file) - len(tail)
-		if m.matchOne(file, tail, partial, tailStart, 0, len(file)) {
+		if m.matchOne(kind, file, tail, tailStart, 0, len(file)) {
 			fileTailMatch = len(tail)
 		} else {
 			// a/**/* matches a/b/: try again without the trailing ''
@@ -346,7 +359,7 @@ func (m *minimatch) matchGlobstar(file []string, pattern []portion, partial bool
 				return false
 			}
 			tailStart--
-			if !m.matchOne(file, tail, partial, tailStart, 0, len(file)) {
+			if !m.matchOne(kind, file, tail, tailStart, 0, len(file)) {
 				return false
 			}
 			fileTailMatch = len(tail) + 1
@@ -361,16 +374,16 @@ func (m *minimatch) matchGlobstar(file []string, pattern []portion, partial bool
 				return false
 			}
 		}
-		return partial || sawSome
+		return kind == matchPrefix || sawSome
 	}
-	return m.matchGlobStarBodySections(file, segments, len(file)-fileTailMatch, fileIndex, 0, partial, 0, fileTailMatch > 0, map[int]bool{}) == triTrue
+	return m.matchGlobStarBodySections(kind, file, segments, len(file)-fileTailMatch, fileIndex, 0, 0, fileTailMatch > 0, map[int]bool{}) == triTrue
 }
 
 // globstarParts splits a row into the head before the first **, the
 // body between the first and last **, the tail after the last **, and
-// the body's segments. With partial, the body runs to the end and
+// the body's segments. For matchPrefix, the body runs to the end and
 // there is no tail.
-func globstarParts(pattern []portion, partial bool, patternIndex int) (head, body, tail []portion, segments []bodySegment) {
+func globstarParts(kind matchKind, pattern []portion, patternIndex int) (head, body, tail []portion, segments []bodySegment) {
 	firstgs, lastgs := -1, -1
 	for i := patternIndex; i < len(pattern); i++ {
 		if pattern[i].globstar {
@@ -382,7 +395,7 @@ func globstarParts(pattern []portion, partial bool, patternIndex int) (head, bod
 	}
 	head = pattern[patternIndex:firstgs]
 	switch {
-	case partial:
+	case kind == matchPrefix:
 		body = pattern[firstgs+1:]
 	case lastgs > firstgs:
 		body = pattern[firstgs+1 : lastgs]
@@ -418,11 +431,11 @@ const (
 	triTrue
 )
 
-func (m *minimatch) matchGlobStarBodySections(file []string, segments []bodySegment, fileLength, fileIndex, bodyIndex int, partial bool, globStarDepth int, sawTail bool, tried map[int]bool) tri {
+func (m *minimatch) matchGlobStarBodySections(kind matchKind, file []string, segments []bodySegment, fileLength, fileIndex, bodyIndex, globStarDepth int, sawTail bool, tried map[int]bool) tri {
 	if bodyIndex >= len(segments) {
-		// with partial, the body is the rest of the pattern, so it matches
+		// for matchPrefix, the body is the rest of the pattern, so it matches
 		// if no portions are left, or only the '' of a trailing /
-		if partial {
+		if kind == matchPrefix {
 			return toTri(fileIndex >= fileLength || (fileIndex == fileLength-1 && file[fileIndex] == ""))
 		}
 		for i := fileIndex; i < fileLength; i++ {
@@ -435,7 +448,7 @@ func (m *minimatch) matchGlobStarBodySections(file []string, segments []bodySegm
 	}
 	bs := segments[bodyIndex]
 	after := fileLength - bs.need
-	if partial {
+	if kind == matchPrefix {
 		after = fileLength
 	}
 	for fileIndex <= after {
@@ -444,10 +457,10 @@ func (m *minimatch) matchGlobStarBodySections(file []string, segments []bodySegm
 			return triFalse
 		}
 		tried[key] = true
-		ok := m.matchOne(file, bs.body, partial, fileIndex, 0, fileIndex+len(bs.body))
+		ok := m.matchOne(kind, file, bs.body, fileIndex, 0, fileIndex+len(bs.body))
 		// past the limit, no match: a false negative, for safety
 		if ok && globStarDepth < maxGlobstarRecursion {
-			sub := m.matchGlobStarBodySections(file, segments, fileLength, fileIndex+len(bs.body), bodyIndex+1, partial, globStarDepth+1, sawTail, tried)
+			sub := m.matchGlobStarBodySections(kind, file, segments, fileLength, fileIndex+len(bs.body), bodyIndex+1, globStarDepth+1, sawTail, tried)
 			if sub != triFalse {
 				return sub
 			}
@@ -460,7 +473,7 @@ func (m *minimatch) matchGlobStarBodySections(file []string, segments []bodySegm
 		}
 		fileIndex++
 	}
-	if partial {
+	if kind == matchPrefix {
 		return triTrue
 	}
 	return triNull
@@ -480,7 +493,7 @@ func (m *minimatch) dotty(f string) bool {
 
 // matchOne matches file portions from fileIndex up to fileEnd against
 // pattern portions from patternIndex, none of which is **.
-func (m *minimatch) matchOne(file []string, pattern []portion, partial bool, fileIndex, patternIndex, fileEnd int) bool {
+func (m *minimatch) matchOne(kind matchKind, file []string, pattern []portion, fileIndex, patternIndex, fileEnd int) bool {
 	fl := min(fileEnd, len(file))
 	pl := len(pattern)
 	fi, pi := fileIndex, patternIndex
@@ -495,7 +508,7 @@ func (m *minimatch) matchOne(file []string, pattern []portion, partial bool, fil
 		return true
 	case fi == fl:
 		// out of file: fine while walking towards a match
-		return partial
+		return kind == matchPrefix
 	default:
 		// out of pattern: only the '' of a trailing / may be left
 		return fi == fl-1 && file[fi] == ""
@@ -554,9 +567,7 @@ func literal(pattern string) (string, bool) {
 				continue
 			}
 			body := pattern[i+1 : end]
-			if strings.HasPrefix(body, `\`) {
-				body = body[1:]
-			}
+			body = strings.TrimPrefix(body, `\`)
 			if utf8.RuneCountInString(body) != 1 || pattern[i+1] == '!' || pattern[i+1] == '^' {
 				return "", false
 			}
@@ -1161,7 +1172,7 @@ func expandBraceSets(str string, limit int) []string {
 	if strings.HasPrefix(str, "{}") {
 		str = `\{\}` + str[2:]
 	}
-	out := expandBraceSetsAt(escapeBraces(str), limit, 0, true)
+	out := expandBraceSetsAt(escapeBraces(str), limit, 0)
 	for i, s := range out {
 		out[i] = unescapeBraces(s)
 	}
@@ -1282,12 +1293,13 @@ func hasCommaThenClose(s string) bool {
 
 // expandBraceSetsAt is brace-expansion's expand_: it takes the
 // top-level sets left to right, combining the results so far in acc.
-func expandBraceSetsAt(str string, limit, depth int, isTop bool) []string {
+func expandBraceSetsAt(str string, limit, depth int) []string {
 	// too deep: the rest is literal
 	if depth > expansionMaxDepth {
 		return []string{str}
 	}
 	acc := []string{""}
+	isTop := depth == 0
 	rewrites := 0
 	// Bash drops empty results, when the first top-level set is a
 	// comma set
@@ -1332,7 +1344,7 @@ func expandBraceSetsAt(str string, limit, depth int, isTop bool) []string {
 			n := parseCommaParts(m.body)
 			if len(n) == 1 {
 				// x{{a,b}}y -> x{a}y x{b}y
-				n = expandBraceSetsAt(n[0], limit, depth+1, false)
+				n = expandBraceSetsAt(n[0], limit, depth+1)
 				for i, s := range n {
 					n[i] = "{" + s + "}"
 				}
@@ -1356,7 +1368,7 @@ func expandBraceSetsAt(str string, limit, depth int, isTop bool) []string {
 			valuesLength := 0
 		outer:
 			for _, part := range n {
-				for _, v := range expandBraceSetsAt(part, limit, depth+1, false) {
+				for _, v := range expandBraceSetsAt(part, limit, depth+1) {
 					if dropsEmpties && v == "" {
 						continue
 					}

@@ -45,7 +45,7 @@ func Peek(path string) (Brief, error) {
 	defer f.Close()
 	b, err := peek(f)
 	if err != nil {
-		return Brief{}, fmt.Errorf("transcript: %s: %w", filepath.Base(path), err)
+		return Brief{}, inFile(path, err)
 	}
 	b.Path = path
 	return b, nil

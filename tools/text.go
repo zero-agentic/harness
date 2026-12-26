@@ -13,15 +13,26 @@ type utf8Decoder struct {
 	pending []byte
 }
 
-// decode decodes chunk after what came before; final flushes an
-// unfinished sequence as U+FFFD.
-func (d *utf8Decoder) decode(chunk []byte, final bool) string {
+// finish decodes chunk, the last; a sequence it leaves unfinished becomes
+// U+FFFD.
+func (d *utf8Decoder) finish(chunk []byte) string {
+	s := d.decode(chunk)
+	if len(d.pending) > 0 {
+		d.pending = nil
+		s += string(utf8.RuneError)
+	}
+	return s
+}
+
+// decode decodes chunk after what came before, and keeps a sequence it
+// leaves unfinished for the next.
+func (d *utf8Decoder) decode(chunk []byte) string {
 	b := chunk
 	if len(d.pending) > 0 {
 		b = append(d.pending, chunk...)
 		d.pending = nil
 	}
-	if !final && utf8.Valid(b) {
+	if utf8.Valid(b) {
 		return string(b)
 	}
 	var out []byte
@@ -64,7 +75,7 @@ func (d *utf8Decoder) decode(chunk []byte, final bool) string {
 		switch {
 		case j-i == need+1:
 			out = append(out, b[i:j]...)
-		case j == len(b) && !final:
+		case j == len(b):
 			d.pending = append([]byte(nil), b[i:]...)
 			return string(out)
 		default:
@@ -81,7 +92,7 @@ func decodeUTF8(b []byte) string {
 		return string(b)
 	}
 	var d utf8Decoder
-	return d.decode(b, true)
+	return d.finish(b)
 }
 
 // utf16BOM reports whether b starts with a UTF-16 byte order mark, and

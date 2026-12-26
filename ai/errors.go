@@ -17,6 +17,7 @@ type APIError struct {
 	RetryAfter time.Duration
 }
 
+// Error is what the API said, with its status.
 func (e *APIError) Error() string {
 	if e.Status == 0 {
 		return e.Message
@@ -37,6 +38,7 @@ func (e *APIError) Is(target error) bool {
 // ErrorKind is what kind of error an API answered with.
 type ErrorKind string
 
+// Error is the kind itself, so that errors.Is finds it in an APIError.
 func (k ErrorKind) Error() string { return string(k) }
 
 const (

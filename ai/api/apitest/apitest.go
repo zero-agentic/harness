@@ -72,15 +72,15 @@ func Stream(path string, body []byte) ([]byte, error) {
 
 type stream struct{ b bytes.Buffer }
 
-// event writes an event of type typ, named when name is set. Raw JSON in
-// data keeps its bytes.
-func (s *stream) event(name bool, typ string, data map[string]any) {
-	if typ != "" {
-		data["type"] = typ
-	}
-	if name {
-		fmt.Fprintf(&s.b, "event: %s\n", typ)
-	}
+// event writes an event of type typ, which it is named after.
+func (s *stream) event(typ string, data map[string]any) {
+	data["type"] = typ
+	fmt.Fprintf(&s.b, "event: %s\n", typ)
+	s.data(data)
+}
+
+// data writes an event without a name. Raw JSON in data keeps its bytes.
+func (s *stream) data(data map[string]any) {
 	s.b.WriteString("data: ")
 	enc := json.NewEncoder(&s.b)
 	enc.SetEscapeHTML(false)
@@ -127,8 +127,8 @@ func (s *stream) messages(body []byte) error {
 		u["output_tokens"] = 1
 		start["usage"], _ = json.Marshal(u)
 	}
-	s.event(true, "message_start", map[string]any{"message": start})
-	s.event(true, "ping", map[string]any{})
+	s.event("message_start", map[string]any{"message": start})
+	s.event("ping", map[string]any{})
 	for i, raw := range content {
 		var b struct {
 			Type, Text, Thinking, Signature, ID, Name string
@@ -138,10 +138,10 @@ func (s *stream) messages(body []byte) error {
 			return err
 		}
 		blockStart := func(block any) {
-			s.event(true, "content_block_start", map[string]any{"index": i, "content_block": block})
+			s.event("content_block_start", map[string]any{"index": i, "content_block": block})
 		}
 		delta := func(d map[string]any) {
-			s.event(true, "content_block_delta", map[string]any{"index": i, "delta": d})
+			s.event("content_block_delta", map[string]any{"index": i, "delta": d})
 		}
 		switch b.Type {
 		case "text":
@@ -171,14 +171,14 @@ func (s *stream) messages(body []byte) error {
 		default:
 			blockStart(raw)
 		}
-		s.event(true, "content_block_stop", map[string]any{"index": i})
+		s.event("content_block_stop", map[string]any{"index": i})
 	}
 	d := map[string]any{"delta": map[string]any{"stop_reason": msg["stop_reason"], "stop_sequence": nil}}
 	if usage != nil {
 		d["usage"] = map[string]any{"output_tokens": usage["output_tokens"]}
 	}
-	s.event(true, "message_delta", d)
-	s.event(true, "message_stop", map[string]any{})
+	s.event("message_delta", d)
+	s.event("message_stop", map[string]any{})
 	return nil
 }
 
@@ -197,7 +197,7 @@ func (s *stream) chat(body []byte) error {
 	if len(resp.Choices) == 0 {
 		var v map[string]any
 		json.Unmarshal(body, &v)
-		s.event(false, "", v)
+		s.data(v)
 		s.b.WriteString("data: [DONE]\n\n")
 		return nil
 	}
@@ -206,7 +206,7 @@ func (s *stream) chat(body []byte) error {
 		for k, v := range extra {
 			choice[k] = v
 		}
-		s.event(false, "", map[string]any{"object": "chat.completion.chunk", "choices": []any{choice}})
+		s.data(map[string]any{"object": "chat.completion.chunk", "choices": []any{choice}})
 	}
 	ch := resp.Choices[0]
 	chunk(map[string]any{"role": "assistant", "content": ""}, nil)
@@ -246,7 +246,7 @@ func (s *stream) chat(body []byte) error {
 	}
 	chunk(map[string]any{}, end)
 	if resp.Usage != nil {
-		s.event(false, "", map[string]any{"object": "chat.completion.chunk", "choices": []any{}, "usage": resp.Usage})
+		s.data(map[string]any{"object": "chat.completion.chunk", "choices": []any{}, "usage": resp.Usage})
 	}
 	s.b.WriteString("data: [DONE]\n\n")
 	return nil
@@ -264,7 +264,7 @@ func (s *stream) responses(body []byte) error {
 	ev := func(typ string, data map[string]any) {
 		data["sequence_number"] = seq
 		seq++
-		s.event(true, typ, data)
+		s.event(typ, data)
 	}
 	ev("response.created", map[string]any{"response": map[string]any{"status": "in_progress", "output": []any{}}})
 	for i, raw := range resp.Output {

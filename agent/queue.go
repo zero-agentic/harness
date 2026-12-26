@@ -19,8 +19,10 @@ type PendingMessageQueue struct {
 	Mode     QueueMode
 }
 
+// Enqueue adds m at the end.
 func (q *PendingMessageQueue) Enqueue(m Message) { q.messages = append(q.messages, m) }
 
+// HasItems reports whether a message waits.
 func (q *PendingMessageQueue) HasItems() bool { return len(q.messages) > 0 }
 
 // Peek returns what the next Drain takes.
@@ -41,4 +43,5 @@ func (q *PendingMessageQueue) Drain() []Message {
 	return out
 }
 
+// Clear drops the messages.
 func (q *PendingMessageQueue) Clear() { q.messages = nil }
