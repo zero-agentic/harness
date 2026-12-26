@@ -184,8 +184,7 @@ func MessageEntry(m agent.Message) Entry {
 // AppEntry is a change of the app's own state of the conversation.
 func AppEntry(details json.RawMessage) Entry { return Entry{Type: TypeApp, Details: details} }
 
-// custom is the Details of an app entry an extension appended (pi's
-// CustomEntry).
+// custom is the Details of an app entry an extension appended.
 type custom struct {
 	Type string          `json:"kind"`
 	Data json.RawMessage `json:"data,omitempty"`

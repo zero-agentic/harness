@@ -1,6 +1,7 @@
 package agent
 
 import (
+	"context"
 	"slices"
 	"strconv"
 	"strings"
@@ -9,9 +10,7 @@ import (
 	"github.com/zero-agentic/harness/ai"
 )
 
-// The helpers below, but emit, are called with a.mu held.
-
-// seen keeps the id counter ahead of id.
+// seen keeps the id counter ahead of id. The caller holds a.mu.
 func (a *Agent) seen(id string) {
 	if n, ok := strings.CutPrefix(id, "m"); ok {
 		if i, err := strconv.Atoi(n); err == nil && i > a.seq {
@@ -20,12 +19,13 @@ func (a *Agent) seen(id string) {
 	}
 }
 
+// nextID is the next id of a message. The caller holds a.mu.
 func (a *Agent) nextID() string {
 	a.seq++
 	return "m" + strconv.Itoa(a.seq)
 }
 
-// given gives m the id and the time it lacks.
+// given gives m the id and the time it lacks. The caller holds a.mu.
 func (a *Agent) given(m Message) Message {
 	if m.ID == "" {
 		m.ID = a.nextID()
@@ -39,7 +39,7 @@ func (a *Agent) given(m Message) Message {
 }
 
 // record adds m to the log, and to the wire when it is a message of the
-// model (an assistant turn or a tool result).
+// model (an assistant turn or a tool result). The caller holds a.mu.
 func (a *Agent) record(m Message) Message {
 	m = a.given(m)
 	model := m.Kind == KindAssistant || m.Kind == KindToolResult
@@ -82,7 +82,7 @@ func (a *Agent) unsent() []Message {
 
 // marked runs f, which may set Cleared on the wire's messages and free the
 // bytes of their pictures, and writes what it changed back to the log. It
-// returns the ids newly cleared.
+// returns the ids newly cleared. The caller holds a.mu.
 func (a *Agent) marked(f func()) (ids []string) {
 	before := slices.Clone(a.wire)
 	f()
@@ -170,4 +170,74 @@ func join(parts []Message) ai.UserMessage {
 		images = append(images, p.Images()...)
 	}
 	return ai.UserText(strings.Join(texts, "\n\n"), images...)
+}
+
+// keyFor asks Config.Key for the API key, until SetModel gave one.
+func (a *Agent) keyFor(ctx context.Context) error {
+	a.mu.Lock()
+	keyed := a.keyed
+	a.mu.Unlock()
+	if a.cfg.Key == nil || keyed {
+		return nil
+	}
+	key, err := a.cfg.Key(ctx)
+	if err != nil {
+		return err
+	}
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if !a.keyed {
+		a.key = key
+	}
+	return nil
+}
+
+// options are the options of the next request. The caller holds a.mu.
+func (a *Agent) options() ai.Options {
+	return ai.Options{APIKey: a.key, SessionID: a.session, Learned: a.cfg.Learned, Thinking: a.thinking}
+}
+
+// context is the agent's context now.
+func (a *Agent) context() AgentContext {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return AgentContext{SystemPrompt: a.system, Messages: slices.Clone(a.wire), Tools: slices.Clone(a.tools)}
+}
+
+// update replaces what a hook set: the system prompt and the tools of c,
+// the model (with the key it has) and the thinking level.
+func (a *Agent) update(c *AgentContext, m *ai.Model, l *ai.ThinkingLevel) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if c != nil {
+		a.system, a.tools = c.SystemPrompt, slices.Clone(c.Tools)
+	}
+	if m != nil {
+		a.model = *m
+	}
+	if l != nil {
+		a.thinking = *l
+	}
+}
+
+// appendTail adds messages to the log, to be sent with the next request;
+// kind is the Kind of those that have none.
+func (a *Agent) appendTail(ms []Message, kind Kind) []Message {
+	if len(ms) == 0 {
+		return nil
+	}
+	a.mu.Lock()
+	added := make([]Message, len(ms))
+	for i, m := range ms {
+		if m.Kind == "" {
+			m.Kind = kind
+		}
+		added[i] = a.record(m)
+	}
+	a.tail = append(a.tail, added...)
+	a.mu.Unlock()
+	for _, m := range added {
+		a.emit(MessageAdded{Message: m})
+	}
+	return added
 }

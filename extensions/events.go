@@ -1,6 +1,8 @@
 package extensions
 
 import (
+	"time"
+
 	"github.com/zero-agentic/harness/agent"
 	"github.com/zero-agentic/harness/ai"
 )
@@ -249,7 +251,8 @@ type TurnEndEvent struct {
 	Message     ai.AssistantMessage
 	ToolResults []ai.ToolResultMessage
 	// MessageEntryID and ToolResultEntryIDs are the ids of the turn and its
-	// results in the log.
+	// results in the log, empty for a request that failed: its answer is not
+	// kept.
 	MessageEntryID     string
 	ToolResultEntryIDs []string
 }
@@ -290,6 +293,8 @@ type ToolExecutionEndEvent struct {
 	ToolName   string
 	Result     agent.AgentToolResult
 	IsError    bool
+	// Duration is how long the call ran; 0 for one that did not run.
+	Duration time.Duration
 }
 
 // Model events

@@ -235,12 +235,6 @@ func (e *events) names() []string {
 	return out
 }
 
-func (e *events) reset() {
-	e.mu.Lock()
-	defer e.mu.Unlock()
-	e.all, e.gids = nil, nil
-}
-
 // render writes a wire as one short line per message.
 func render(msgs []ai.Message) []string {
 	var out []string

@@ -21,12 +21,13 @@ var layers = map[string][]string{
 	"ai/api/apitest": nil,
 	"ai/providers":   {"ai", "ai/api"},
 	"models":         {"ai", "ai/providers"},
+	"usage":          {"ai"},
 	"agent":          {"ai"},
 	"session":        {"ai", "agent"},
 	"compaction":     {"ai", "agent"},
 	"skills":         {"frontmatter", "ai"},
 	"extensions":     {"ai", "agent", "session", "models"},
-	"runtime":        {"ai", "agent", "session", "compaction", "extensions", "models"},
+	"runtime":        {"ai", "agent", "session", "compaction", "extensions", "models", "usage"},
 	"tools":          {"ai", "agent", "extensions", "schema"},
 }
 

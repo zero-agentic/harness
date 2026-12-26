@@ -71,7 +71,8 @@ type Config struct {
 	// FinishTurn runs after the model's answer and its results, before the
 	// queues are polled, also when the calls ended the Run. ActionEnd ends
 	// the Run (Idle); ActionContinue makes sure one more request goes, even
-	// with no calls and nothing queued.
+	// with no calls and nothing queued. It runs for a request that failed, was
+	// aborted or was declined too, where its decision changes nothing.
 	FinishTurn func(ctx context.Context, t AgentTurnContext) *AgentTurnDecision
 	// PrepareRequest runs before every request, the first included, once
 	// the send is composed; what it returns replaces the context, the model
@@ -113,7 +114,9 @@ type AgentTurnDecision struct{ Action TurnAction }
 // AgentTurnContext is a turn that ended: the model's answer and its
 // results.
 type AgentTurnContext struct {
-	Message     ai.AssistantMessage
+	Message ai.AssistantMessage
+	// Err is the request's error, nil when it worked.
+	Err         error
 	ToolResults []ai.ToolResultMessage
 	// Context is the context after the answer and its results.
 	Context AgentContext

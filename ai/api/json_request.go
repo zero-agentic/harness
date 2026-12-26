@@ -164,7 +164,7 @@ func requestOnce(ctx context.Context, hc *http.Client, method, url string, heade
 
 // openWithoutPictures opens a request with open; if the service refuses it
 // as it carried pictures, for a model whose inputs are unknown (likely one
-// that takes no images: the screens' text will do), it opens it again
+// that takes no images: the results' text will do), it opens it again
 // without them, and learns that the model reads none when that works. A
 // conversation the model could not read for its length is not about
 // pictures.

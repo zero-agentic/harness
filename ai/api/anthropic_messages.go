@@ -27,14 +27,14 @@ const anthropicVersion = "2026-10-21"
 // task, and the history only grows), the effort set within the
 // conversation for the models that take it, so that a change of level
 // keeps the cache, context editing to
-// clear old screens (clear_tool_uses, which is not an edit of the history,
+// clear old results (clear_tool_uses, which is not an edit of the history,
 // so the cache and the model's thinking stay valid) and, for the models
 // that support it, server-side fallbacks, which give a request the model
 // declines to another model rather than ending the task.
 //
 // At an address of the person's, a service that speaks the Messages API
 // may know none of the betas, so it gets the plain API with the cache
-// markers alone; the harness clears old screens itself (ClearOld), unless
+// markers alone; the harness clears old results itself (ClearOld), unless
 // the model is a Claude model, whose thinking belongs to the history as it
 // was: since Opus 5.6 the API refuses an edited one.
 

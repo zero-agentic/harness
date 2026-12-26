@@ -10,7 +10,7 @@ import (
 	"github.com/zero-agentic/harness/golden"
 )
 
-// Files the operator wrote read back the same: what Load rebuilds, the
+// The recorded files read back the same: what Load rebuilds, the
 // Outline the person follows and the Brief of the index.
 func TestFixtures(t *testing.T) {
 	paths, err := filepath.Glob(filepath.Join("testdata", "fixtures", "*.jsonl"))

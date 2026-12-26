@@ -141,7 +141,7 @@ func TestRelativizeFindResultPath(t *testing.T) {
 	}
 }
 
-// TestFindPathPatterns are pi's regressions 3302 and 12066: a pattern with
+// TestFindPathPatterns are regressions of path matching: a pattern with
 // a slash matches the path below the search folder, anchored there.
 func TestFindPathPatterns(t *testing.T) {
 	dir := tempDir(t)
@@ -199,9 +199,8 @@ func TestFindPathPatterns(t *testing.T) {
 	checkFind(t, upper, "src/B.ts")
 }
 
-// TestFindIgnoreFiles: each .gitignore holds in its own folder (pi's
-// regression 3303), as does .git/info/exclude in its repository; .git and
-// node_modules are left out.
+// TestFindIgnoreFiles: each .gitignore holds in its own folder, as does
+// .git/info/exclude in its repository; .git and node_modules are left out.
 func TestFindIgnoreFiles(t *testing.T) {
 	dir := tempDir(t)
 	writeFiles(t, dir, map[string]string{

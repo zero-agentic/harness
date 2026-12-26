@@ -1065,3 +1065,68 @@ func TestOneRunAtATime(t *testing.T) {
 		t.Errorf("a Run after the first: %+v", end)
 	}
 }
+
+func TestAContextDoneInBeforeToolCallRunsNoCall(t *testing.T) {
+	ctx, cancel := context.WithCancelCause(context.Background())
+	cause := errors.New("stop")
+	ran := false
+	s := newScript(call(cl("1", "a")))
+	a := newAgent(s, Config{
+		Tools: []AgentTool{tool("a", func(context.Context, ai.ToolCall) (AgentToolResult, error) {
+			ran = true
+			return TextResult("A"), nil
+		})},
+		BeforeToolCall: func(context.Context, BeforeToolCallContext) (*BeforeToolCallResult, error) {
+			cancel(cause)
+			return nil, nil
+		},
+	})
+	end := a.Run(ctx, task("go"))
+	if end.Reason != Aborted || !errors.Is(end.Err, cause) || ran {
+		t.Fatalf("end = %+v, ran = %v", end, ran)
+	}
+	last := a.Messages()[2]
+	if m := last.Message.(ai.ToolResultMessage); !m.IsError || !strings.Contains(m.Text(), "Operation aborted") {
+		t.Errorf("result = %+v", m)
+	}
+}
+
+func TestToolExecutionEndTellsHowLongTheToolRan(t *testing.T) {
+	const took = 20 * time.Millisecond
+	s := newScript(call(cl("1", "a"), cl("2", "nope")), say("done"))
+	a := newAgent(s, Config{Tools: []AgentTool{tool("a", func(context.Context, ai.ToolCall) (AgentToolResult, error) {
+		time.Sleep(took)
+		return TextResult("A"), nil
+	})}})
+	durations := map[string]time.Duration{}
+	a.Subscribe(func(e Event) {
+		if e, ok := e.(ToolExecutionEnd); ok {
+			durations[e.Call.ID] = e.Duration
+		}
+	})
+	a.Run(context.Background(), task("go"))
+	if durations["1"] < took || durations["2"] != 0 {
+		t.Errorf("durations = %v", durations)
+	}
+}
+
+func TestFinishTurnOfAFailedRequest(t *testing.T) {
+	var turns []AgentTurnContext
+	a := newAgent(newScript(call(cl("1", "a"))), Config{
+		Tools: []AgentTool{tool("a", nil)},
+		FinishTurn: func(_ context.Context, t AgentTurnContext) *AgentTurnDecision {
+			turns = append(turns, t)
+			return &AgentTurnDecision{Action: ActionContinue}
+		},
+	})
+	end := a.Run(context.Background(), task("go"))
+	if end.Reason != Failed || len(turns) != 2 {
+		t.Fatalf("end = %+v after %d turns", end, len(turns))
+	}
+	if turns[0].Err != nil || len(turns[0].ToolResults) != 1 {
+		t.Errorf("first turn = %+v", turns[0])
+	}
+	if !errors.Is(turns[1].Err, end.Err) || len(turns[1].ToolResults) != 0 {
+		t.Errorf("failed turn = %+v", turns[1])
+	}
+}

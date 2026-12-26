@@ -2,9 +2,6 @@ package session
 
 import (
 	"encoding/json"
-	"fmt"
-	"os"
-	"path/filepath"
 	"slices"
 	"strings"
 	"time"
@@ -101,171 +98,41 @@ type Stretch struct {
 // resolve gives a model of the transcript what is known of it, its cost
 // among it.
 func ReadOutline(path string, resolve func(ai.Model) ai.Model) (Outline, error) {
-	f, err := os.Open(path)
+	o := &outliner{resolve: resolve, out: Outline{Stretches: []Stretch{{}}}, opened: true, queue: newQueue(), cut: newCutTurn(),
+		said: map[string]string{}, models: map[[2]string]Model{}, asked: map[string]askedCall{}}
+	info, err := readEntries(path, o.entry)
 	if err != nil {
 		return Outline{}, err
 	}
-	defer f.Close()
-	var (
-		o      Outline
-		is     infoScan
-		queue  = newQueue()
-		cut    = newCutTurn()
-		ids    []string // of the messages, in order
-		said   = map[string]string{}
-		opened bool // the current stretch's first send was seen
-		n      int
-		// models are the conversation's models, by service and name, for
-		// the price of each turn.
-		models = map[[2]string]Model{}
-		// asked are the calls that wait for their result, by id, with the
-		// message of the answer that made them.
-		asked = map[string]askedCall{}
-		calls []askedCall
-	)
-	_, err = scan(f, func(line []byte) error {
-		n++
-		if err := is.line(line); err != nil {
-			return err
-		}
-		if n == 1 {
-			h := is.info.Header
-			o.Stretches = []Stretch{{Started: h.Created, By: h.By, Opening: h.Words}}
-			models[[2]string{h.Model.Provider, h.Model.ID}] = h.Model
-			opened = true
-			return nil
-		}
-		var e Entry
-		if err := json.Unmarshal(line, &e); err != nil {
-			return fmt.Errorf("line %d: %w", n, err)
-		}
-		cur := &o.Stretches[len(o.Stretches)-1]
-		switch e.Type {
-		case TypeStretch:
-			o.Stretches = append(o.Stretches, Stretch{Started: e.At, By: e.By})
-			opened = false
-		case TypeModel:
-			models[[2]string{e.Model.Provider, e.Model.ID}] = *e.Model
-			o.Switches = append(o.Switches, Switch{At: e.At, Model: *e.Model})
-		case TypeMessage:
-			cut.message(e)
-			ids = append(ids, e.ID)
-			switch e.Kind {
-			case agent.KindSaid:
-				m, err := messageOf(e)
-				if err != nil {
-					return fmt.Errorf("line %d: %w", n, err)
-				}
-				var images []ai.ImageContent
-				for _, p := range e.Images {
-					images = append(images, ai.ImageContent{MimeType: p.MIME})
-				}
-				if len(images) > 0 {
-					m.Message = ai.UserText(e.Text, images...)
-				}
-				o.Said = append(o.Said, m)
-				said[e.ID] = e.Text
-			case agent.KindToolResult:
-				cur.Results++
-				if a, ok := asked[e.CallID]; ok {
-					delete(asked, e.CallID)
-					head, _, _ := strings.Cut(e.Text, "\n")
-					a.At, a.Head, a.Error = e.At, head, e.Error
-					calls = append(calls, a)
-				}
-			case agent.KindAssistant:
-				var answer []ai.Content
-				for _, b := range e.Content {
-					switch b.(type) {
-					case ai.TextContent, ai.ThinkingContent:
-						answer = append(answer, b)
-					}
-				}
-				first := true
-				for _, b := range e.Content {
-					if c, ok := b.(ai.ToolCall); ok {
-						asked[c.ID] = askedCall{Call: Call{Call: c, First: first, Answer: answer, Asked: e.At}, msg: len(ids) - 1}
-						first, answer = false, nil
-					}
-				}
-				if e.Usage != nil {
-					if e.Stop != ai.StopReasonError && e.Stop != ai.StopReasonAborted {
-						o.Context = e.Usage.Input + e.Usage.Output + e.Usage.CacheRead + e.Usage.CacheWrite
-					}
-					cur.Tokens = addTokens(cur.Tokens, e.Usage.LLM())
-					if cost, ok := ai.CalculateCost(resolve(fullModel(models, is.info.Model, e.Model).LLM()), e.At, e.Usage.LLM()); ok {
-						cur.Cost += cost
-					}
-				}
-			}
-		case TypeCompaction:
-			cut.message(Entry{Kind: agent.KindSummary})
-			ids = append(ids, e.ID)
-			o.Context = 0
-			c := Compaction{At: e.At, Reason: e.Reason, TokensBefore: e.TokensBefore}
-			if e.Usage != nil {
-				c.Tokens = e.Usage.LLM()
-				cur.Tokens = addTokens(cur.Tokens, c.Tokens)
-				if cost, ok := ai.CalculateCost(resolve(fullModel(models, is.info.Model, e.Model).LLM()), e.At, c.Tokens); ok {
-					c.Cost = cost
-					cur.Cost += cost
-				}
-			}
-			o.Compactions = append(o.Compactions, c)
-		case TypeUsage:
-			if e.Usage != nil {
-				cur.Tokens = addTokens(cur.Tokens, e.Usage.LLM())
-				if cost, ok := ai.CalculateCost(resolve(fullModel(models, is.info.Model, e.Model).LLM()), e.At, e.Usage.LLM()); ok {
-					cur.Cost += cost
-				}
-			}
-		case TypeSend:
-			if !opened {
-				opened = true
-				var words []string
-				for _, id := range e.Parts {
-					if t := said[id]; t != "" {
-						words = append(words, t)
-					}
-				}
-				cur.Opening = strings.Join(words, "\n\n")
-			}
-		case TypeQueued:
-			queue.queued(e)
-		case TypeUnqueued:
-			queue.unqueued(e)
-		case TypeApp:
-			o.App = append(o.App, e.Details)
-		case TypeEnd:
-			cur.Ended, cur.End, cur.Summary, cur.Met = e.At, e.End, e.Summary, e.Met
-		}
-		return nil
-	})
-	if err == nil {
-		o.Info, err = is.done()
-	}
+	out, err := o.outline(picturesDir(path))
 	if err != nil {
-		return Outline{}, fmt.Errorf("transcript: %s: %w", filepath.Base(path), err)
+		return Outline{}, inFile(path, err)
 	}
-	// As Load: the model read the messages the conversation keeps.
-	k := cut.kept()
-	queue.done(ids[:k]...)
-	o.Said = slices.DeleteFunc(o.Said, func(m agent.Message) bool { return slices.Contains(ids[k:], m.ID) })
-	for _, c := range calls {
-		if c.msg < k {
-			o.Calls = append(o.Calls, c.Call)
-		}
-	}
-	pending, err := queue.pending(picturesDir(path))
-	if err != nil {
-		return Outline{}, fmt.Errorf("transcript: %s: %w", filepath.Base(path), err)
-	}
-	returned, err := queue.returnedList(picturesDir(path))
-	if err != nil {
-		return Outline{}, fmt.Errorf("transcript: %s: %w", filepath.Base(path), err)
-	}
-	o.Path, o.Pending, o.Returned = path, pending, returned
-	return o, nil
+	h, first := info.Header, &out.Stretches[0]
+	first.Started, first.By, first.Opening = h.Created, h.By, h.Words
+	out.Info = info
+	return out, nil
+}
+
+// outliner gathers what an outline tells from the entries of a transcript.
+type outliner struct {
+	resolve func(ai.Model) ai.Model
+	out     Outline
+	queue   *queue
+	cut     *cutTurn
+	// ids are the messages', in order, and said the words of those of the
+	// person and of agents.
+	ids  []string
+	said map[string]string
+	// opened says the current stretch's first send was seen.
+	opened bool
+	// models are those the conversation switched to, by provider and id, for
+	// the price of each turn.
+	models map[[2]string]Model
+	// asked are the calls that wait for their result, by id; calls those
+	// that have it.
+	asked map[string]askedCall
+	calls []askedCall
 }
 
 // askedCall is a call of the outline and the index of its answer among the
@@ -275,16 +142,151 @@ type askedCall struct {
 	msg int
 }
 
-// fullModel is the model an entry names, as the conversation's models
-// know it; the conversation's model when it names none.
-func fullModel(models map[[2]string]Model, current Model, named *Model) Model {
-	if named == nil {
-		return current
+func (o *outliner) entry(so *Info, e Entry) error {
+	cur := &o.out.Stretches[len(o.out.Stretches)-1]
+	switch e.Type {
+	case TypeStretch:
+		o.out.Stretches = append(o.out.Stretches, Stretch{Started: e.At, By: e.By})
+		o.opened = false
+	case TypeModel:
+		o.models[[2]string{e.Model.Provider, e.Model.ID}] = *e.Model
+		o.out.Switches = append(o.out.Switches, Switch{At: e.At, Model: *e.Model})
+	case TypeMessage:
+		o.message(e)
+		switch e.Kind {
+		case agent.KindToolResult:
+			cur.Results++
+		case agent.KindAssistant:
+			o.spend(cur, so, e)
+		}
+	case TypeCompaction:
+		o.message(Entry{ID: e.ID, Kind: agent.KindSummary})
+		o.out.Context = 0
+		tokens, cost := o.spend(cur, so, e)
+		o.out.Compactions = append(o.out.Compactions, Compaction{At: e.At, Reason: e.Reason, TokensBefore: e.TokensBefore, Tokens: tokens, Cost: cost})
+	case TypeUsage:
+		o.spend(cur, so, e)
+	case TypeSend:
+		if !o.opened {
+			o.opened = true
+			cur.Opening = o.words(e.Parts)
+		}
+	case TypeQueued:
+		o.queue.queued(e)
+	case TypeUnqueued:
+		o.queue.unqueued(e)
+	case TypeApp:
+		o.out.App = append(o.out.App, e.Details)
+	case TypeEnd:
+		cur.Ended, cur.End, cur.Summary, cur.Met = e.At, e.End, e.Summary, e.Met
 	}
-	if full, ok := models[[2]string{named.Provider, named.ID}]; ok {
-		return full
+	return nil
+}
+
+func (o *outliner) message(e Entry) {
+	o.cut.message(e)
+	o.ids = append(o.ids, e.ID)
+	switch e.Kind {
+	case agent.KindSaid:
+		m := messageOf(e)
+		var images []ai.ImageContent
+		for _, p := range e.Images {
+			images = append(images, ai.ImageContent{MimeType: p.MIME})
+		}
+		if len(images) > 0 {
+			m.Message = ai.UserText(e.Text, images...)
+		}
+		o.out.Said = append(o.out.Said, m)
+		o.said[e.ID] = e.Text
+	case agent.KindAssistant:
+		o.answer(e)
+	case agent.KindToolResult:
+		if c, ok := o.asked[e.CallID]; ok {
+			delete(o.asked, e.CallID)
+			c.At, c.Error = e.At, e.Error
+			c.Head, _, _ = strings.Cut(e.Text, "\n")
+			o.calls = append(o.calls, c)
+		}
 	}
-	return *named
+}
+
+// answer notes the calls of the model's answer e, the first with the rest
+// of the answer, and the context it tells.
+func (o *outliner) answer(e Entry) {
+	var rest []ai.Content
+	for _, b := range e.Content {
+		switch b.(type) {
+		case ai.TextContent, ai.ThinkingContent:
+			rest = append(rest, b)
+		}
+	}
+	first := true
+	for _, b := range e.Content {
+		if c, ok := b.(ai.ToolCall); ok {
+			o.asked[c.ID] = askedCall{Call: Call{Call: c, First: first, Answer: rest, Asked: e.At}, msg: len(o.ids) - 1}
+			first, rest = false, nil
+		}
+	}
+	if e.Usage != nil && e.Stop != ai.StopReasonError && e.Stop != ai.StopReasonAborted {
+		o.out.Context = e.Usage.Input + e.Usage.Output + e.Usage.CacheRead + e.Usage.CacheWrite
+	}
+}
+
+// spend adds the usage of e to the stretch cur, priced with its model.
+func (o *outliner) spend(cur *Stretch, so *Info, e Entry) (tokens ai.Usage, cost float64) {
+	if e.Usage == nil {
+		return ai.Usage{}, 0
+	}
+	tokens = e.Usage.LLM()
+	cost, _ = ai.CalculateCost(o.resolve(o.modelOf(so, e).LLM()), e.At, tokens)
+	cur.Tokens = addTokens(cur.Tokens, tokens)
+	cur.Cost += cost
+	return tokens, cost
+}
+
+// modelOf is the model e names, as the conversation knows it; the one it
+// goes on with when e names none.
+func (o *outliner) modelOf(so *Info, e Entry) Model {
+	if e.Model == nil {
+		return so.Model
+	}
+	if m, ok := o.models[[2]string{e.Model.Provider, e.Model.ID}]; ok {
+		return m
+	}
+	if h := so.Header.Model; h.Provider == e.Model.Provider && h.ID == e.Model.ID {
+		return h
+	}
+	return *e.Model
+}
+
+// words are the words of the messages ids.
+func (o *outliner) words(ids []string) string {
+	var out []string
+	for _, id := range ids {
+		if t := o.said[id]; t != "" {
+			out = append(out, t)
+		}
+	}
+	return strings.Join(out, "\n\n")
+}
+
+// outline is what the entries tell. As for Load, the model read the
+// messages the conversation keeps.
+func (o *outliner) outline(files string) (Outline, error) {
+	k := o.cut.kept()
+	o.queue.done(o.ids[:k]...)
+	o.out.Said = slices.DeleteFunc(o.out.Said, func(m agent.Message) bool { return slices.Contains(o.ids[k:], m.ID) })
+	for _, c := range o.calls {
+		if c.msg < k {
+			o.out.Calls = append(o.out.Calls, c.Call)
+		}
+	}
+	var err error
+	if o.out.Pending, err = o.queue.pending(files); err != nil {
+		return Outline{}, err
+	}
+	o.out.Returned, err = o.queue.returnedList(files)
+	return o.out, err
 }
 
 func addTokens(a, b ai.Usage) ai.Usage {

@@ -1,9 +1,6 @@
 package session
 
 import (
-	"errors"
-	"io/fs"
-
 	"github.com/zero-agentic/harness/agent"
 	"github.com/zero-agentic/harness/ai"
 )
@@ -72,16 +69,9 @@ func (q *queue) list(files string, keep func(id string) bool) ([]agent.Message, 
 			continue
 		}
 		m := q.msgs[id]
-		var images []ai.ImageContent
-		for _, p := range q.pictures[id] {
-			data, err := readPicture(files, p.File)
-			switch {
-			case errors.Is(err, fs.ErrNotExist):
-				continue
-			case err != nil:
-				return nil, err
-			}
-			images = append(images, ai.ImageContent{Data: data, MimeType: p.MIME})
+		images, err := readPictures(files, q.pictures[id])
+		if err != nil {
+			return nil, err
 		}
 		if len(images) > 0 {
 			m.Message = ai.UserText(m.Text(), images...)

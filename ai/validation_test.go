@@ -122,7 +122,7 @@ func TestValidateToolArguments(t *testing.T) {
 		}
 	})
 
-	t.Run("lists pi-schema's errors, then the arguments it received", func(t *testing.T) {
+	t.Run("lists the schema's errors, then the arguments it received", func(t *testing.T) {
 		tool, call := echoCall(object{"type": "number"}, "many")
 		_, err := ValidateToolArguments(tool, call)
 		want := "Validation failed for tool \"echo\":\n  - value: expected number, got string\n\nReceived arguments:\n{\n  \"value\": \"many\"\n}"

@@ -38,7 +38,7 @@ type Hooks struct {
 	// TurnStart says a message of the log starts a turn. A send starts one
 	// when one of its parts does. Nil is KindSaid and KindSummary.
 	TurnStart func(m agent.Message) bool
-	// CustomInstructions are pi's custom instructions: the summary requests
+	// CustomInstructions are an additional focus: the summary requests
 	// end with them as an additional focus.
 	CustomInstructions string
 	// Details makes the compaction's own data from the previous one's and
@@ -59,8 +59,7 @@ var (
 	ErrRefused = errors.New("the model declined")
 )
 
-// imageChars is what a picture counts as: about the 1,500 tokens of a
-// phone's screenshot.
+// imageChars is what a picture counts as: about 1,500 tokens.
 const imageChars = 6000
 
 // EstimateTokens is about how many tokens m takes in a request, at 4

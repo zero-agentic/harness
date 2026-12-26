@@ -1,4 +1,6 @@
-package runtime
+// Package usage counts the tokens the requests to models use, by day,
+// provider and model, on this device only.
+package usage
 
 import (
 	"cmp"
@@ -16,9 +18,9 @@ import (
 	"github.com/zero-agentic/harness/ai"
 )
 
-// UsageRow is what one model of one provider used on one day, as the
+// Row is what one model of one provider used on one day, as the
 // provider reported it.
-type UsageRow struct {
+type Row struct {
 	Day      string `json:"day"`     // the day in local time, 2006-01-02
 	Provider string `json:"service"` // the provider's id
 	// Host is the address's host for a provider without an address of
@@ -37,59 +39,61 @@ type UsageRow struct {
 }
 
 // Tokens is every token the row counts, sent and received.
-func (r UsageRow) Tokens() int64 { return r.Input + r.Output + r.CacheRead + r.CacheWrite }
+func (r Row) Tokens() int64 { return r.Input + r.Output + r.CacheRead + r.CacheWrite }
 
 // Priced reports whether Cost covers all of the row's tokens.
-func (r UsageRow) Priced() bool { return r.Unpriced == 0 }
+func (r Row) Priced() bool { return r.Unpriced == 0 }
 
-// UsageKeepDays is how many days UsageLog keeps.
-const UsageKeepDays = 180
+// TokensPerDollar is what an unpriced model's tokens count as against a
+// budget in US dollars.
+const TokensPerDollar = 1_000_000
 
-// UsageLog counts the tokens the conversations use, by day, provider
-// and model, in a small JSON file on this device only. Nothing of it
-// leaves the device. A nil *UsageLog counts nothing.
-type UsageLog struct {
+// KeepDays is how many days Log keeps.
+const KeepDays = 180
+
+// Log counts usage in a small JSON file. A nil *Log counts nothing.
+type Log struct {
 	path   string
 	models *ai.Models
 
 	mu     sync.Mutex
-	rows   []UsageRow
+	rows   []Row
 	loaded bool
 }
 
-// OpenUsageLog counts usage in the file at path; empty keeps it in memory.
+// Open counts usage in the file at path; empty keeps it in memory.
 // The file is read when first needed. The usage of a provider without an
 // address of its own in models is kept by the host of its model's.
-func OpenUsageLog(path string, models *ai.Models) *UsageLog {
-	return &UsageLog{path: path, models: models}
+func Open(path string, models *ai.Models) *Log {
+	return &Log{path: path, models: models}
 }
 
-type usageFile struct {
-	Version int        `json:"version"`
-	Rows    []UsageRow `json:"rows"`
+type file struct {
+	Version int   `json:"version"`
+	Rows    []Row `json:"rows"`
 }
 
 // Add counts the usage of a request to the model m at t, which is the
 // time of its price too. A request that used nothing is not counted.
-func (u *UsageLog) Add(t time.Time, m ai.Model, us ai.Usage) {
-	if u == nil || us == (ai.Usage{}) {
+func (l *Log) Add(t time.Time, m ai.Model, us ai.Usage) {
+	if l == nil || us == (ai.Usage{}) {
 		return
 	}
-	row := UsageRow{Day: t.Local().Format(time.DateOnly), Provider: m.Provider, Model: m.ID}
-	if p, ok := u.models.GetProvider(m.Provider); !ok || p.BaseURL() == "" {
+	row := Row{Day: t.Local().Format(time.DateOnly), Provider: m.Provider, Model: m.ID}
+	if p, ok := l.models.GetProvider(m.Provider); !ok || p.BaseURL() == "" {
 		row.Host = host(m.BaseURL)
 	}
-	u.mu.Lock()
-	defer u.mu.Unlock()
-	u.load()
-	i := slices.IndexFunc(u.rows, func(r UsageRow) bool {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.load()
+	i := slices.IndexFunc(l.rows, func(r Row) bool {
 		return r.Day == row.Day && r.Provider == row.Provider && r.Host == row.Host && r.Model == row.Model
 	})
 	if i < 0 {
-		u.rows = append(u.rows, row)
-		i = len(u.rows) - 1
+		l.rows = append(l.rows, row)
+		i = len(l.rows) - 1
 	}
-	r := &u.rows[i]
+	r := &l.rows[i]
 	r.Requests++
 	r.Input += us.Input
 	r.Output += us.Output
@@ -100,26 +104,26 @@ func (u *UsageLog) Add(t time.Time, m ai.Model, us ai.Usage) {
 	} else {
 		r.Unpriced += us.Input + us.Output + us.CacheRead + us.CacheWrite
 	}
-	u.prune(t)
-	u.save()
+	l.prune(t)
+	l.save()
 }
 
 // Rows returns the rows of the days from since on (2006-01-02; empty for
 // all), the newest day first, and within a day the most used first.
-func (u *UsageLog) Rows(since string) []UsageRow {
-	if u == nil {
+func (l *Log) Rows(since string) []Row {
+	if l == nil {
 		return nil
 	}
-	u.mu.Lock()
-	defer u.mu.Unlock()
-	u.load()
-	var out []UsageRow
-	for _, r := range u.rows {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.load()
+	var out []Row
+	for _, r := range l.rows {
 		if r.Day >= since {
 			out = append(out, r)
 		}
 	}
-	slices.SortStableFunc(out, func(a, b UsageRow) int {
+	slices.SortStableFunc(out, func(a, b Row) int {
 		if c := cmp.Compare(b.Day, a.Day); c != 0 {
 			return c
 		}
@@ -129,64 +133,64 @@ func (u *UsageLog) Rows(since string) []UsageRow {
 }
 
 // Clear forgets all usage.
-func (u *UsageLog) Clear() error {
-	if u == nil {
+func (l *Log) Clear() error {
+	if l == nil {
 		return nil
 	}
-	u.mu.Lock()
-	defer u.mu.Unlock()
-	u.rows, u.loaded = nil, true
-	if u.path == "" {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.rows, l.loaded = nil, true
+	if l.path == "" {
 		return nil
 	}
-	if err := os.Remove(u.path); err != nil && !errors.Is(err, fs.ErrNotExist) {
+	if err := os.Remove(l.path); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return err
 	}
 	return nil
 }
 
-func (u *UsageLog) load() {
-	if u.loaded {
+func (l *Log) load() {
+	if l.loaded {
 		return
 	}
-	u.loaded = true
-	if u.path == "" {
+	l.loaded = true
+	if l.path == "" {
 		return
 	}
-	data, err := os.ReadFile(u.path)
+	data, err := os.ReadFile(l.path)
 	if err != nil {
 		return
 	}
-	var f usageFile
+	var f file
 	if json.Unmarshal(data, &f) == nil {
-		u.rows = f.Rows
+		l.rows = f.Rows
 	}
 }
 
-// prune drops the days before the last UsageKeepDays.
-func (u *UsageLog) prune(now time.Time) {
-	first := now.Local().AddDate(0, 0, -UsageKeepDays+1).Format(time.DateOnly)
-	u.rows = slices.DeleteFunc(u.rows, func(r UsageRow) bool { return r.Day < first })
+// prune drops the days before the last KeepDays.
+func (l *Log) prune(now time.Time) {
+	first := now.Local().AddDate(0, 0, -KeepDays+1).Format(time.DateOnly)
+	l.rows = slices.DeleteFunc(l.rows, func(r Row) bool { return r.Day < first })
 }
 
 // save writes the file; a failure only costs the count, never the task.
-func (u *UsageLog) save() {
-	if u.path == "" {
+func (l *Log) save() {
+	if l.path == "" {
 		return
 	}
-	data, err := json.Marshal(usageFile{Version: 1, Rows: u.rows})
+	data, err := json.Marshal(file{Version: 1, Rows: l.rows})
 	if err != nil {
 		return
 	}
-	_ = os.MkdirAll(filepath.Dir(u.path), 0o700)
-	tmp := u.path + ".tmp"
+	_ = os.MkdirAll(filepath.Dir(l.path), 0o700)
+	tmp := l.path + ".tmp"
 	if os.WriteFile(tmp, data, 0o600) == nil {
-		_ = os.Rename(tmp, u.path)
+		_ = os.Rename(tmp, l.path)
 	}
 }
 
-// UsageTotal sums rows.
-type UsageTotal struct {
+// Total is what rows add up to.
+type Total struct {
 	Tokens   int64
 	Cost     float64 // US dollars, of the priced tokens
 	Unpriced int64   // tokens whose prices were not known
@@ -202,9 +206,9 @@ func host(base string) string {
 	return strings.ToLower(u.Host)
 }
 
-// Total sums rows.
-func Total(rows []UsageRow) UsageTotal {
-	var t UsageTotal
+// Sum is the total of rows.
+func Sum(rows []Row) Total {
+	var t Total
 	for _, r := range rows {
 		t.Tokens += r.Tokens()
 		t.Cost += r.Cost

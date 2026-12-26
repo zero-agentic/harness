@@ -42,7 +42,7 @@ func (s *AgentSession[A]) enqueue(m Message, queue string) (Message, error) {
 }
 
 // ClearQueue takes the queued messages take accepts out of their queues
-// and returns them, as pi's clearQueue does; the others stay queued, in
+// and returns them; the others stay queued, in
 // order. The file says they were taken.
 func (s *AgentSession[A]) ClearQueue(take func(Message) bool) (steering, followUp []Message) {
 	s.mu.Lock()

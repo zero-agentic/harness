@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-// Old screens leave the conversation when it grows past KeepChars: the
+// Old results leave the conversation when it grows past KeepChars: the
 // results of all but the last KeepResults calls become cleared, all at
 // once, so that a prompt cache keeps working until the next time. It is
 // for APIs that do not clear them themselves (Anthropic's own API does,
@@ -17,8 +17,8 @@ const (
 	ClearedText = "[Removed to save space. Call the tool again if you need it.]"
 )
 
-// imageChars is what a screenshot counts as against KeepChars: about the
-// 1,500 tokens a phone's screenshot takes.
+// imageChars is what a picture counts as against KeepChars: about 1,500
+// tokens.
 const imageChars = 6000
 
 // The roles of the units of WireUnits.
@@ -31,7 +31,7 @@ const (
 )
 
 // WireUnit is a message of a conversation on Chat Completions or
-// Responses, as the request has it. A tool's screenshots are not in its
+// Responses, as the request has it. A tool's pictures are not in its
 // message there: they go in a message of the person's after the run of
 // results they belong to, with the text of the UserMessage that ends the
 // send. A unit of the person's is that message, and the results before

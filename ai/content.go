@@ -206,7 +206,7 @@ func textFirst(text string, images []ImageContent) []Content {
 	return out
 }
 
-// Marshal is v in JSON, with <, > and & as they are: screens are full of
+// Marshal is v in JSON, with <, > and & as they are: results are full of
 // them, and escaped they only cost tokens.
 func Marshal(v any) ([]byte, error) {
 	var b bytes.Buffer

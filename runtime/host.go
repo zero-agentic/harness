@@ -19,8 +19,8 @@ type Extension struct {
 	Extension extensions.Extension
 }
 
-// host is a stretch's extension runner, bound to the conversation and to
-// the stretch's agent as pi's AgentSession binds it.
+// stretchHost is a stretch's extension runner, bound to the conversation and to
+// the stretch's agent.
 type stretchHost[A any] struct {
 	s     *AgentSession[A]
 	r     *extensions.Runner
@@ -38,7 +38,11 @@ type stretchHost[A any] struct {
 	allowed func(name string) bool
 
 	changed bool
+	// turn counts the turns; answer is the log's id of the latest one's
+	// answer, empty when it joined none, and results are its results'.
 	turn    int
+	answer  string
+	results []string
 	// added are the Run's messages; held those SendMessage keeps for the
 	// end of the turn.
 	added []agent.Message
@@ -292,19 +296,9 @@ func (h *stretchHost[A]) afterToolCall(_ context.Context, c agent.AfterToolCallC
 // finishTurn is turn_end: its entries join the conversation, to go with the
 // next request, then the messages SendMessage held for the turn's end.
 func (h *stretchHost[A]) finishTurn(_ context.Context, t agent.AgentTurnContext) *agent.AgentTurnDecision {
-	e := extensions.TurnEndEvent{TurnIndex: h.turn, Message: t.Message, ToolResults: t.ToolResults}
-	e.Outcome = extensions.OutcomeCompleted
-	if h.ctx.Err() != nil {
-		e.Outcome = extensions.OutcomeAborted
-	}
-	for _, m := range t.NewMessages {
-		switch m.Kind {
-		case agent.KindAssistant:
-			e.MessageEntryID, e.ToolResultEntryIDs = m.ID, nil
-		case agent.KindToolResult:
-			e.ToolResultEntryIDs = append(e.ToolResultEntryIDs, m.ID)
-		}
-	}
+	e := extensions.TurnEndEvent{TurnIndex: h.turn, Message: t.Message, ToolResults: t.ToolResults,
+		MessageEntryID: h.answer, ToolResultEntryIDs: h.results}
+	e.Outcome = h.outcome(t.Err)
 	h.turn++
 	entries, goOn := h.r.EmitBoundary(e, h.preview)
 	h.commit(entries)
@@ -328,14 +322,22 @@ func (h *stretchHost[A]) prepareNextTurn(context.Context, agent.AgentTurnContext
 // reports whether a handler asked to go on.
 func (h *stretchHost[A]) settle() bool {
 	e := extensions.AgentBeforeSettleEvent{}
-	e.Outcome = extensions.OutcomeCompleted
-	if h.ctx.Err() != nil {
-		e.Outcome = extensions.OutcomeAborted
-	}
+	e.Outcome = h.outcome(nil)
 	entries, goOn := h.r.EmitBoundary(e, h.preview)
 	h.commit(entries)
 	h.flushHeld()
 	return goOn
+}
+
+// outcome is how a turn or a run that ended with err came out.
+func (h *stretchHost[A]) outcome(err error) extensions.ActivityOutcome {
+	switch {
+	case h.ctx.Err() != nil:
+		return extensions.OutcomeAborted
+	case err != nil:
+		return extensions.OutcomeError
+	}
+	return extensions.OutcomeCompleted
 }
 
 // flushHeld adds the messages SendMessage held for the end of the turn.
@@ -397,15 +399,21 @@ func (h *stretchHost[A]) on(e agent.Event) {
 	switch e := e.(type) {
 	case agent.MessageAdded:
 		h.added = append(h.added, e.Message)
+		switch e.Message.Kind {
+		case agent.KindAssistant:
+			h.answer = e.Message.ID
+		case agent.KindToolResult:
+			h.results = append(h.results, e.Message.ID)
+		}
 	case agent.TurnStart:
+		h.answer, h.results = "", nil
 		r.Emit(extensions.TurnStartEvent{TurnIndex: h.turn, Timestamp: time.Now().UnixMilli()})
 	case agent.MessageStart:
 		r.Emit(extensions.MessageStartEvent{Message: agent.Message{Kind: agent.KindAssistant, Message: e.Partial}})
 	case agent.MessageUpdate:
 		r.Emit(extensions.MessageUpdateEvent{Message: agent.Message{Kind: agent.KindAssistant, Message: e.Partial}, AssistantMessageEvent: e.Event})
 	case agent.MessageEnd:
-		// A replacement takes the answer's place, as pi's session replaces it
-		// in place.
+		// A replacement takes the answer's place.
 		if m := r.EmitMessageEnd(extensions.MessageEndEvent{Message: agent.Message{Kind: agent.KindAssistant, Message: e.Message}}); m != nil {
 			if am, ok := m.Message.(ai.AssistantMessage); ok {
 				e.Replace(am)
@@ -416,15 +424,15 @@ func (h *stretchHost[A]) on(e agent.Event) {
 	case agent.ToolExecutionUpdate:
 		r.Emit(extensions.ToolExecutionUpdateEvent{ToolCallID: e.Call.ID, ToolName: e.Call.Name, Args: e.Call.Arguments, PartialResult: e.Partial})
 	case agent.ToolExecutionEnd:
-		r.Emit(extensions.ToolExecutionEndEvent{ToolCallID: e.Call.ID, ToolName: e.Call.Name, Result: e.Result, IsError: e.IsError})
+		r.Emit(extensions.ToolExecutionEndEvent{ToolCallID: e.Call.ID, ToolName: e.Call.Name, Result: e.Result, IsError: e.IsError, Duration: e.Duration})
 	}
 }
 
-// SendMessage gives the conversation an extension's message, as pi's
-// sendCustomMessage: NextTurn waits for the first request of the next
-// stretch. While a stretch runs, FollowUp waits until the agent would stop,
-// TriggerTurn false waits for the end of the turn, and the rest steer.
-// Between stretches the message joins the conversation for the next one.
+// SendMessage gives the conversation an extension's message: NextTurn waits
+// for the first request of the next stretch. While a stretch runs, FollowUp
+// waits until the agent would stop, TriggerTurn false waits for the end of
+// the turn, and the rest steer. Between stretches the message joins the
+// conversation for the next one.
 func (s *AgentSession[A]) SendMessage(m extensions.CustomMessage, o extensions.SendOptions) {
 	msg := messageOf(m)
 	s.mu.Lock()

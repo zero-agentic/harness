@@ -28,13 +28,9 @@ type Limits struct {
 	// the person.
 	Time time.Duration
 	// Cost is the budget of the model's requests: US dollars when the model
-	// is priced, else tokens at TokensPerDollar to the dollar.
+	// is priced, else tokens at usage.TokensPerDollar to the dollar.
 	Cost float64
 }
-
-// TokensPerDollar is the cost budget of a model whose prices ai does not
-// know: Limits.Cost then counts tokens, at this many to one unit of cost.
-const TokensPerDollar = 1_000_000
 
 // EndCause is the cause an extension aborts a stretch with
 // (extensions.Context.Abort) to say how it ends.
@@ -214,7 +210,6 @@ type Message struct {
 var (
 	ErrBusy           = errors.New("runtime: the conversation is busy")
 	ErrClosed         = errors.New("runtime: closed")
-	ErrNoModel        = errors.New("runtime: no model")
 	ErrEmpty          = errors.New("runtime: empty message")
 	ErrNotRunning     = errors.New("runtime: the conversation is not running")
 	ErrCannotContinue = errors.New("runtime: the conversation cannot be continued")
@@ -222,7 +217,4 @@ var (
 	// ErrTooLong: the conversation is too long for the model, which could
 	// not even read it to summarize it (SetModel).
 	ErrTooLong = errors.New("runtime: the conversation is too long for the model")
-	// ErrNoKey: the model's provider needs an API key and has none
-	// (Options.Key).
-	ErrNoKey = errors.New("runtime: the model's provider has no API key")
 )

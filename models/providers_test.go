@@ -10,8 +10,8 @@ import (
 	"github.com/zero-agentic/harness/ai/providers"
 )
 
-// TestDefaults lists the services the harness knows, without the phones'
-// custom entries, each with its suggested models and the first on.
+// TestDefaults lists the services the harness knows, without the custom
+// entries, each with its suggested models and the first on.
 func TestDefaults(t *testing.T) {
 	l := Defaults()
 	if _, ok := l.Find(providers.CustomOpenAI); ok {

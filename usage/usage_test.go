@@ -1,4 +1,4 @@
-package runtime
+package usage
 
 import (
 	"context"
@@ -19,7 +19,7 @@ func TestUsage(t *testing.T) {
 		ai.CreateProvider(ai.CreateProviderOptions{ID: "anthropic", BaseURL: ai.AnthropicURL, API: noStreams{}}),
 		ai.CreateProvider(ai.CreateProviderOptions{ID: "custom-1", API: noStreams{}}),
 	)
-	u := OpenUsageLog(path, models)
+	u := Open(path, models)
 	day := time.Date(2026, 11, 13, 12, 0, 0, 0, time.Local)
 	opus := ai.Model{Provider: "anthropic", ID: "claude-opus-5-5", BaseURL: "https://proxy.example", Cost: &ai.ModelCost{ModelCostRates: ai.ModelCostRates{Input: 4, Output: 20}}}
 	u.Add(day, opus, ai.Usage{Input: 1_000_000, Output: 100_000})
@@ -43,7 +43,7 @@ func TestUsage(t *testing.T) {
 	if got := u.Rows("2026-11-13"); len(got) != 2 {
 		t.Errorf("since: %+v", got)
 	}
-	tot := Total(rows)
+	tot := Sum(rows)
 	if tot.Requests != 4 || tot.Tokens != 7_100_010 || tot.Unpriced != 5_000_000 {
 		t.Errorf("total: %+v", tot)
 	}
@@ -53,19 +53,19 @@ func TestUsage(t *testing.T) {
 	if fi, err := os.Stat(path); err != nil || fi.Mode().Perm()&0o077 != 0 && os.PathSeparator == '/' {
 		t.Fatalf("file: %v %v", fi, err)
 	}
-	var f usageFile
+	var f file
 	data, _ := os.ReadFile(path)
 	if err := json.Unmarshal(data, &f); err != nil || f.Version != 1 || len(f.Rows) != 3 {
 		t.Fatalf("file %s: %v", data, err)
 	}
-	if got := OpenUsageLog(path, models).Rows(""); len(got) != 3 {
+	if got := Open(path, models).Rows(""); len(got) != 3 {
 		t.Fatalf("read back: %+v", got)
 	}
 
 	// Old days go.
-	u.Add(day.AddDate(0, 0, UsageKeepDays), opus, ai.Usage{Input: 1})
+	u.Add(day.AddDate(0, 0, KeepDays), opus, ai.Usage{Input: 1})
 	if got := u.Rows(""); len(got) != 1 {
-		t.Errorf("after %d days: %+v", UsageKeepDays, got)
+		t.Errorf("after %d days: %+v", KeepDays, got)
 	}
 	if err := u.Clear(); err != nil || len(u.Rows("")) != 0 {
 		t.Fatal(err)
@@ -73,10 +73,10 @@ func TestUsage(t *testing.T) {
 	if _, err := os.Stat(path); !os.IsNotExist(err) {
 		t.Errorf("file after Clear: %v", err)
 	}
-	var none *UsageLog
+	var none *Log
 	none.Add(day, opus, ai.Usage{Input: 1})
 	if none.Rows("") != nil {
-		t.Error("a nil UsageLog counted")
+		t.Error("a nil Log counted")
 	}
 }
 

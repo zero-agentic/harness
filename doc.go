@@ -13,7 +13,9 @@
 //   - compaction: summaries of what a conversation outgrew
 //   - skills: skills in the Agent Skills format, and the tool that reads them
 //   - extensions: the extension runner: events, tools, the API extensions get
-//   - runtime: one conversation, its extension runner and system prompt, and the usage log
+//   - tools: file tools: read, write, edit, ls, find and grep
+//   - usage: the tokens and the cost of the requests, by day
+//   - runtime: one conversation, its extension runner and its system prompt
 //
 // Each package imports the standard library and the packages
 // imports_test.go allows it.

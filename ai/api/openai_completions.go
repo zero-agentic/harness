@@ -15,11 +15,11 @@ import (
 // A conversation over an OpenAI-compatible Chat Completions API
 // (openai_responses.go has the Responses API, route.go which one a conversation
 // uses). Many services speak it; the harness uses only what they share: tools
-// as functions, tool_choice auto, and screenshots as images in a message
-// of the person's after the tool results (a tool message holds only
-// text). A service that takes no images gets the screens' text alone.
+// as functions, tool_choice auto, and the pictures of results as images in a
+// message of the person's after them (a tool message holds only text). A
+// service that takes no images gets the text alone.
 
-// picturesLabel starts the message that carries a turn's screenshots.
+// picturesLabel starts the message that carries the pictures of a turn's results.
 const picturesLabel = "The pictures from the call above."
 
 type oaTool struct {

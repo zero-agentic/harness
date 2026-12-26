@@ -1,4 +1,4 @@
-// Package tools holds pi's coding tools as tool definitions: read, write,
+// Package tools holds file tools as tool definitions: read, write,
 // edit, ls, find and grep. Each works on files through its Operations, the
 // local file system by default, and resolves paths against the folder it
 // is made for (or the extension context's).
@@ -46,7 +46,7 @@ func NewToolDefinition(name, cwd string, o ToolsOptions) (extensions.ToolDefinit
 	return extensions.ToolDefinition{}, false
 }
 
-// NewCodingToolDefinitions are read, edit and write: pi's coding set,
+// NewCodingToolDefinitions are read, edit and write: the coding set,
 // which has no bash here.
 func NewCodingToolDefinitions(cwd string, o ToolsOptions) []extensions.ToolDefinition {
 	return []extensions.ToolDefinition{NewReadToolDefinition(cwd, o.Read), NewEditToolDefinition(cwd, o.Edit), NewWriteToolDefinition(cwd, o.Write)}

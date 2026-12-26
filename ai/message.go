@@ -47,7 +47,7 @@ type AssistantMessage struct {
 }
 
 // ToolResultMessage is a tool's result, for a call of the model's: its
-// text, then its pictures (the screenshots).
+// text, then its pictures.
 type ToolResultMessage struct {
 	ToolCallID string
 	ToolName   string

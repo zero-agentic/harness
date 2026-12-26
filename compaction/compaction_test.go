@@ -410,7 +410,7 @@ func TestCompactSplitTurn(t *testing.T) {
 	if want := (ai.Usage{Input: 30, Output: 3, CacheRead: 5, TotalTokens: 38}); got.Usage != want {
 		t.Errorf("usage %+v, want %+v", got.Usage, want)
 	}
-	// Both requests end with pi's custom instructions.
+	// Both requests end with the custom instructions.
 	if prompt := f.prompt(0); !strings.HasSuffix(prompt, summaryPrompt+"\n\nAdditional focus: What was paid.") {
 		t.Errorf("history request:\n%s", prompt)
 	}
@@ -419,7 +419,7 @@ func TestCompactSplitTurn(t *testing.T) {
 		t.Errorf("turn prefix request:\n%s", prompt)
 	}
 	if f.asked[1].SystemPrompt != systemPrompt {
-		t.Error("not pi's system prompt")
+		t.Error("not the system prompt")
 	}
 }
 

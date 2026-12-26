@@ -3,6 +3,7 @@ package runtime
 import (
 	"context"
 	"encoding/json"
+	"slices"
 	"time"
 
 	"github.com/zero-agentic/harness/agent"
@@ -121,7 +122,7 @@ func (s *AgentSession[A]) compacted(e agent.Compacted) {
 	}
 	cost, _ := ai.CalculateCost(c.Model, e.Message.At, c.Usage)
 	s.Update(func(st *Status[A]) {
-		st.Compactions = append(st.Compactions[:len(st.Compactions):len(st.Compactions)], Compaction{At: e.Message.At, Reason: e.Reason,
+		st.Compactions = append(slices.Clip(st.Compactions), Compaction{At: e.Message.At, Reason: e.Reason,
 			TokensBefore: c.TokensBefore, Cost: cost, Tokens: tokensOf(c.Usage)})
 		st.Context.Tokens, st.Context.Estimated = compaction.EstimateContextTokens(wire), true
 	})

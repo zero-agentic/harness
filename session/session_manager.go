@@ -1,23 +1,13 @@
-// Package session keeps a conversation with a model in a file: what
-// the model read and wrote, in the order it happened, so that a task can be
-// continued after the app restarted. It knows the shapes of agent and ai
-// and nothing of the loop (agent), the harness that records one
-// (internal/operator) or the gateway.
+// Package session keeps a conversation with a model in a file: what the
+// model read and wrote, in the order it happened, so that it can go on after
+// a restart.
 //
 // A transcript is <dir>/<yyyy-mm>/<id>.jsonl: one JSON object per line, the
 // header first, then the entries (Entry) in the order they were appended.
 // The pictures the person shared are files in <dir>/<yyyy-mm>/<id>.pictures,
 // deleted with the transcript (Remove). The files are readable by the user
-// only (0600, folders 0700).
-//
-// A transcript never holds a screenshot or any other picture a tool
-// returned (a result says only how many there were), and nothing the caller
-// does not pass to Append: what must not be kept (text typed into a
-// password field) is the caller's to replace before.
-//
-// Lines are written with HTML escaping off, so that the model's blocks and
-// their signatures read back as they were written. A last line cut by a
-// crash is dropped on reading, and cut off by the next Open.
+// only. The pictures of results are only counted, and a last line cut by a
+// crash is dropped.
 package session
 
 import (
@@ -220,7 +210,7 @@ func (t *Transcript) Header() Header { return t.header }
 type ReadonlySessionManager interface {
 	Header() Header
 	Path() string
-	// Entries are the entries after the header (pi's getEntries).
+	// Entries are the entries after the header.
 	Entries() ([]Entry, error)
 }
 

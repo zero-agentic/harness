@@ -10,6 +10,7 @@ import (
 	"github.com/zero-agentic/harness/agent"
 	"github.com/zero-agentic/harness/ai"
 	"github.com/zero-agentic/harness/session"
+	"github.com/zero-agentic/harness/usage"
 )
 
 // screenHooks are a fake app whose screen tool returns 30,000 characters,
@@ -63,7 +64,7 @@ func compactingRequest() Request {
 func TestAutomaticCompaction(t *testing.T) {
 	m := compactingModel(withUsage(say("## Goal\nLook at screens."), ai.Usage{Input: 1_234, Output: 66}))
 	o := options(t, m)
-	o.Usage = OpenUsageLog(filepath.Join(t.TempDir(), "usage.json"), nil)
+	o.Usage = usage.Open(filepath.Join(t.TempDir(), "usage.json"), nil)
 	s := New(t.Context(), o, compactingRequest(), screenHooks(), app{})
 	if err := s.Start(); err != nil {
 		t.Fatal(err)

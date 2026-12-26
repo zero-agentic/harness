@@ -9,7 +9,7 @@ import (
 )
 
 // contextFileNames are the names of a folder's instructions file, in the
-// order pi's loadContextFileFromDir tries them (resource-loader.ts).
+// order they are tried.
 var contextFileNames = []string{"AGENTS.override.md", "AGENTS.md", "AGENTS.MD", "CLAUDE.md", "CLAUDE.MD"}
 
 // LoadContextFile is dir's instructions file, the first of

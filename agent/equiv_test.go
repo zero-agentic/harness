@@ -11,11 +11,8 @@ import (
 	"github.com/zero-agentic/harness/ai"
 )
 
-// refConv is conversation.send of internal/operator (conversation.go) as it
-// was when the agent core was added, with the request's destination as a
-// parameter instead of Models.Stream. The agent core must send what it sends:
-// that is what keeps the recorded requests of the harness (step 5) as they
-// are. The package cannot import the harness, so the code is copied.
+// refConv is a conversation kept as one plain slice, the reference the
+// agent's wire is compared with: the agent must send what it sends.
 type refConv struct {
 	model   ai.Model
 	system  string
@@ -171,7 +168,7 @@ func (sc *scen) playAgent(model ai.Model) []request {
 	return s.requests()
 }
 
-// playReference runs it on the conversation of the harness.
+// playReference runs it on the plain conversation.
 func (sc *scen) playReference(model ai.Model) []request {
 	sc.ag = nil
 	s := newScript(sc.steps()...)
@@ -187,7 +184,7 @@ func (sc *scen) playReference(model ai.Model) []request {
 		if len(t.Message.ToolCalls()) == 0 {
 			break
 		}
-		results, text = nil, ""
+		results = nil
 		var guides []string
 		for _, c := range t.Message.ToolCalls() {
 			r, g := sc.lookup(c.ID)
@@ -210,7 +207,7 @@ func (sc *scen) playReference(model ai.Model) []request {
 	return s.requests()
 }
 
-func TestRequestsEqualThoseOfTheHarnessConversation(t *testing.T) {
+func TestRequestsEqualThoseOfAPlainConversation(t *testing.T) {
 	models := map[string]ai.Model{
 		"anthropic":            {API: ai.APIAnthropicMessages, ID: "claude-opus-5-5"},
 		"anthropic-compatible": {API: ai.APIAnthropicMessages, BaseURL: "http://glm.test", ID: "glm-5"},

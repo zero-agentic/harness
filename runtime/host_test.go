@@ -219,3 +219,23 @@ func TestLocalConversationWithUI(t *testing.T) {
 		t.Fatalf("continued = %+v", st)
 	}
 }
+
+func TestTurnEndOfAFailedRequest(t *testing.T) {
+	m := newModel(call("c1", "note"))
+	var turns []extensions.TurnEndEvent
+	f := &fake{ref: "r1", extra: []Extension{{Path: "watch", Extension: func(api *extensions.API) {
+		api.OnTurnEnd(func(_ extensions.Context, e extensions.TurnEndEvent) (*extensions.BoundaryResult, error) {
+			turns = append(turns, e)
+			return nil, nil
+		})
+	}}}}
+	if st := ended(t, start(t, options(t, m), f)); st.End != Error || len(turns) != 2 {
+		t.Fatalf("status %+v after %d turns", st, len(turns))
+	}
+	if e := turns[0]; e.Outcome != extensions.OutcomeCompleted || e.MessageEntryID == "" || len(e.ToolResultEntryIDs) != 1 {
+		t.Errorf("first turn = %+v", e)
+	}
+	if e := turns[1]; e.Outcome != extensions.OutcomeError || e.MessageEntryID != "" || len(e.ToolResultEntryIDs) != 0 {
+		t.Errorf("failed turn = %+v", e)
+	}
+}

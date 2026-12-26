@@ -48,8 +48,7 @@ func TestTruncateTail(t *testing.T) {
 	}
 }
 
-// TestTruncateLine is pi's surrogate test with runes for UTF-16 units: the
-// cut never splits a character.
+// TestTruncateLine: the cut never splits a character.
 func TestTruncateLine(t *testing.T) {
 	const emoji = "\U0001F600"
 	if got, cut := TruncateLine(strings.Repeat("a", 499)+emoji+"tail", 500); got != strings.Repeat("a", 499)+emoji+"... [truncated]" || !cut {

@@ -13,6 +13,7 @@ import (
 	"github.com/zero-agentic/harness/agent"
 	"github.com/zero-agentic/harness/ai"
 	"github.com/zero-agentic/harness/extensions"
+	"github.com/zero-agentic/harness/models"
 	"github.com/zero-agentic/harness/session"
 )
 
@@ -412,7 +413,7 @@ func TestClosing(t *testing.T) {
 func TestNoKey(t *testing.T) {
 	for _, once := range []bool{false, true} {
 		o := options(t, newModel())
-		o.Key = func(context.Context, ai.Model) (string, error) { return "", ErrNoKey }
+		o.Key = func(context.Context, ai.Model) (string, error) { return "", models.ErrNoKey }
 		r := request()
 		r.Once = once
 		f := &fake{ref: "r1"}
@@ -472,9 +473,9 @@ func TestSetModel(t *testing.T) {
 	if len(ol.Switches) != 1 || ol.Switches[0].Model.ID != "two" || ol.Model.ID != "two" {
 		t.Fatalf("outline switches = %+v", ol.Switches)
 	}
-	o.Key = func(context.Context, ai.Model) (string, error) { return "", ErrNoKey }
+	o.Key = func(context.Context, ai.Model) (string, error) { return "", models.ErrNoKey }
 	s.o.Key = o.Key
-	if err := s.SetModel(ai.Model{Provider: "test", ID: "three"}); !errors.Is(err, ErrNoKey) {
+	if err := s.SetModel(ai.Model{Provider: "test", ID: "three"}); !errors.Is(err, models.ErrNoKey) {
 		t.Fatalf("no key: %v", err)
 	}
 }

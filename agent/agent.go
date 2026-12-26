@@ -1,18 +1,13 @@
-// Package agent is the loop of an agent that talks to a model and calls its
-// tools: the model's turns, the tools' results, the person's messages that
-// arrive while it works, and the order in which these reach the model. It knows nothing of phones, MCP, gateways or files: what makes an
-// agent a phone operator (the system prompt, the tools, the guides) is the
-// caller's (internal/operator), and what is kept of a conversation is the
-// caller's too (session, fed by Subscribe). It imports the
-// standard library and ai only.
+// Package agent is the loop of an agent: the model's turns, the calls to its
+// tools, the person's messages that arrive while it works, and the order in
+// which these reach the model. What an agent is for is the caller's, and so
+// is what is kept of a conversation (Subscribe).
 //
-// An Agent keeps two views of one conversation. The log (Messages) is
-// what happened, as the person reads it: every message has an id, a kind
-// and a sender. The wire is what the model is given (ai.Message), in the
-// order the APIs need: the results of the model's calls, then one user
-// message that Config.Compose makes of everything sent with them. The
-// loop owns the wire, so that ai.ClearOld, which marks messages and never
-// takes a mark back, keeps working on one slice for the life of the agent.
+// An Agent keeps two views of one conversation. The log (Messages) is what
+// happened: every message has an id, a kind and a sender. The wire is what
+// the model is given (ai.Message), in the order the APIs need: the results of
+// the model's calls, then one user message that Config.Compose makes of
+// everything sent with them.
 package agent
 
 import (
@@ -67,7 +62,7 @@ type Agent struct {
 	// Tools), until a context update changes them.
 	system string
 	tools  []AgentTool
-	// steering and followUp are pi's queues; tail holds the parts that wait
+	// steering and followUp are the queues; tail holds the parts that wait
 	// for the next send: guides, notes and follow-ups that no send has
 	// carried yet.
 	steering PendingMessageQueue
@@ -121,67 +116,17 @@ func New(c Config) *Agent {
 }
 
 // Run sends first, and whatever else waits to be sent, to the model and goes
-// on until the run ends (End). It blocks. The loop of a turn:
+// on until the run ends. It blocks, reports the end through RunEnd too, and
+// returns End{Failed, ErrRunning} at once while another Run is going.
 //
-//  1. After the first turn, Config.PrepareNextTurn may change the context,
-//     the model and the level, and add messages to send.
-//  2. A done context ends the Run (Aborted, with the context's cause).
-//     Config.Compact may compact the conversation (CompactThreshold).
-//  3. The steering queue is polled (all of it, or one message, as its
-//     QueueMode says), each message with a MessageAdded, before the
-//     request.
-//  4. The send is composed: the results of the last turn's calls (one
-//     ai.ToolResultMessage each, in the model's order), then one
-//     ai.UserMessage, Compose of the parts: first (in the order given; first
-//     turn of the Run only), then the messages Append, PrepareNextTurn
-//     and the follow-up queue left unsent (in the order added; they may
-//     come from an earlier Run that ended before sending them), then the
-//     steering messages taken. A send with no parts
-//     still adds a user message (Compose of none).
-//  5. Config.PrepareRequest may change the request. ai.ClearOld runs on a
-//     copy of the wire; its marks (Cleared, and the freed bytes of Images)
-//     are written back to the wire, and the ids newly cleared are announced
-//     (Cleared) before TurnStart. Config.TransformContext may change the
-//     messages sent.
-//  6. Stream is called with the Run's context, and read up to its
-//     ai.DoneEvent or ai.ErrorEvent: the answer. When the model could not
-//     read the conversation for its length, Config.Compact may compact it
-//     (CompactOverflow), and the request goes again, once.
-//  7. The answer's message is added to the log and the wire when the
-//     request worked, unless the model declined without a word. TurnEnd
-//     follows when the request worked or the message's Usage is not zero.
-//  8. An error of the request ends the Run with Aborted (the context is
-//     done) or Failed. A turn that stopped with ai.StopReasonRefused ends
-//     it with Refused.
-//  9. The calls, in the model's order. A turn that stopped at its length
-//     (ai.StopReasonLength) runs none: each gets an error result. A call
-//     with ArgumentsError set gets "error: invalid_argument\n<ArgumentsError>",
-//     a call to a tool the agent does not have "error: unknown_tool\nTool
-//     <name> not found". The arguments are prepared (PrepareArguments) and
-//     validated, then Config.BeforeToolCall may block the call. Each call
-//     has a ToolExecutionStart first and a ToolExecutionEnd once its result
-//     is final. The tool runs, then Config.AfterToolCall. Every call gets
-//     its result: once the context is done, a call not yet run gets
-//     "error: aborted\nOperation aborted". A turn whose results all say
-//     Terminate makes no more requests for its calls: the Run ends
-//     Terminated unless messages wait.
-//  10. The calls are prepared, run and finished one after the other when
-//     Config.ToolExecution or the tool of any call of the turn is
-//     Sequential. Otherwise they are prepared one after the other, then run
-//     together, each finished as it returns. The results are added in the
-//     model's order either way.
-//  11. Config.FinishTurn is asked: ActionEnd ends the Run with Idle. The
-//     loop goes on when the turn had calls (unless they all said
-//     Terminate) or steering messages wait; otherwise the follow-up queue
-//     is polled, or a request goes once more for ActionContinue, or the Run
-//     ends.
-//  12. A done context ends the Run (Aborted) before the next request. A
-//     declined turn's calls get "error: no_result\nNo result provided", so
-//     that the next request is valid. The messages left unsent and those
-//     still queued stay in the agent and go with the next Run.
-//
-// Run reports the end through RunEnd as well. It returns End{Failed,
-// ErrRunning} at once when another Run is going.
+// A turn: Config.PrepareNextTurn (after the first), Config.Compact, the send
+// composed (first, then the messages that wait, then the steering messages),
+// Config.PrepareRequest, ai.ClearOld, Config.TransformContext, the request,
+// the calls of its answer, Config.FinishTurn. The Run goes on for calls that
+// did not all say Terminate, for steering messages, for follow-ups, and for
+// ActionContinue, in this order. Every call gets a result, also when the
+// context is done, so that the conversation stays valid; what was not sent
+// goes with the next Run.
 func (a *Agent) Run(ctx context.Context, first ...Message) End {
 	a.mu.Lock()
 	if a.running {
@@ -308,6 +253,11 @@ func (a *Agent) CanContinue() bool {
 	}
 	return false
 }
+
+// Append adds messages to the log, each with a MessageAdded, to be sent
+// with the next request after those that wait already. Messages that name no
+// kind are KindCustom. It returns them with their ids.
+func (a *Agent) Append(ms ...Message) []Message { return a.appendTail(ms, KindCustom) }
 
 // SetSystemPrompt makes s the system prompt from the next request on.
 func (a *Agent) SetSystemPrompt(s string) {

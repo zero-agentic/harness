@@ -189,8 +189,7 @@ func TestFormatDimensionNote(t *testing.T) {
 }
 
 // TestReadRefusesBinaryAndSpreadsheets: read refuses a file with a NUL in
-// its first 8 KB and a spreadsheet, and decodes UTF-16 (ours: pi decodes
-// everything as UTF-8).
+// its first 8 KB and a spreadsheet, and decodes UTF-16.
 func TestReadRefusesBinaryAndSpreadsheets(t *testing.T) {
 	dir := tempDir(t)
 	utf16le := func(s string) string {
@@ -248,7 +247,7 @@ func (r *chunkReader) Read(p []byte) (int, error) {
 	return n, nil
 }
 
-// referenceRead is pi's text read before it streamed, which the streamed
+// referenceRead is the text read of a whole file, which the streamed
 // read must match.
 func referenceRead(text, path string, offset, limit *float64) (string, any, error) {
 	all := strings.Split(text, "\n")

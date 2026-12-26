@@ -15,8 +15,8 @@ import (
 // The Responses API (<base>/responses), which OpenAI's newer models need
 // to call tools (GPT-6 Astra, 6.1 Sol and 6.1 Terra). The harness keeps the
 // history itself and sends it whole each time, with store false, as it
-// does on Chat Completions: so old screens can leave it (ClearOld) and
-// nothing stays on the service. Screenshots go in a message of the person's
+// does on Chat Completions: so old results can leave it (ClearOld) and
+// nothing stays on the service. Results' pictures go in a message of the person's
 // after the tool results, as on Chat Completions.
 //
 // A model that thinks is sent the conversation's effort and asked for

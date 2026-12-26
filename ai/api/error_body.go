@@ -104,7 +104,7 @@ func mentionsTools(m string) bool {
 
 // toolsRefused reports whether an error's message is about the request's
 // tools or the model's reasoning, not its pictures: a request with
-// screenshots that failed so is not one to send again without them.
+// pictures that failed so is not one to send again without them.
 func toolsRefused(msg string) bool {
 	m := strings.ToLower(msg)
 	return mentionsTools(m) || strings.Contains(m, "reasoning") || strings.Contains(m, "/responses")

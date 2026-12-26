@@ -116,6 +116,17 @@ func (a *Agent) CompactNext() {
 	a.compactNext = true
 }
 
+// compactReason is why the next request may compact the conversation.
+func (a *Agent) compactReason() CompactReason {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.compactNext {
+		a.compactNext = false
+		return CompactManual
+	}
+	return CompactThreshold
+}
+
 // compact asks Config.Compact to compact the conversation, and applies
 // what it gives. It counts what the summary used, also when it failed.
 func (r *run) compact(reason CompactReason) (bool, error) {

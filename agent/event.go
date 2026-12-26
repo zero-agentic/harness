@@ -1,6 +1,10 @@
 package agent
 
-import "github.com/zero-agentic/harness/ai"
+import (
+	"time"
+
+	"github.com/zero-agentic/harness/ai"
+)
 
 // Event is what Subscribe delivers: one of the types below, by value.
 // Events fire in the order described here, on the goroutine of Run.
@@ -48,8 +52,7 @@ type MessageEnd struct {
 	replace *ai.AssistantMessage
 }
 
-// Replace makes m the answer in Message's place, as pi's session replaces
-// it in place: the log, the wire and the later events have m. A subscriber
+// Replace makes m the answer in Message's place: the log, the wire and the later events have m. A subscriber
 // calls it while it handles the event; the last call wins.
 func (e MessageEnd) Replace(m ai.AssistantMessage) {
 	if e.replace != nil {
@@ -84,6 +87,9 @@ type ToolExecutionEnd struct {
 	Call    ai.ToolCall
 	Result  AgentToolResult
 	IsError bool
+	// Duration is how long the tool ran, without the hooks; 0 when it did
+	// not run.
+	Duration time.Duration
 }
 
 // TurnEnd fires after a request that worked or used tokens. Err is the

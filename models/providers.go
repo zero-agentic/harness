@@ -1,9 +1,7 @@
-// Package models keeps the model providers of Settings › Providers: the
-// services the harness knows (ai/providers.Services) and the ones the person
-// added, each with its address, whether it is on, and its models. Ask
-// The app and the person's agent definitions pick a model of an enabled
-// provider by its Ref. The API keys are not here: they are in auth.json,
-// under each provider's ID (ai/providers.KeyName).
+// Package models keeps the model providers a person set up: the known ones
+// (ai/providers) and those they added, each with its address, whether it is
+// on, and its models. A model is named by its Ref. API keys are the app's to
+// keep, under each provider's KeyName.
 package models
 
 import (
@@ -21,6 +19,13 @@ import (
 
 	"github.com/zero-agentic/harness/ai"
 	"github.com/zero-agentic/harness/ai/providers"
+)
+
+var (
+	// ErrNoModel: there is no model to ask.
+	ErrNoModel = errors.New("models: no model")
+	// ErrNoKey: the model's provider needs an API key and has none.
+	ErrNoKey = errors.New("models: the provider has no API key")
 )
 
 // APIs are the APIs a provider the person added may speak, in the order

@@ -7,10 +7,10 @@ import (
 	"github.com/zero-agentic/harness/ai/api"
 )
 
-// Service is a model service Settings offers: the API it speaks, its
+// Service is a model service an app can offer: the API it speaks, its
 // address, the models it suggests and the models the harness knows of it.
 // Every address and API here was checked against the service's own
-// documentation (docs/notes/model-services.md).
+// documentation.
 type Service struct {
 	// ID names the service in settings and in usage. Its API key is saved
 	// under it (KeyName), except for the custom entries.

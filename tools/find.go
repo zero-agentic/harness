@@ -154,7 +154,7 @@ func findResult(t TruncationResult, limit int, limitReached bool, more string) a
 
 var leadingDotSlash = regexp.MustCompile(`^(?:\./)+`)
 
-// localFind searches the folder as pi's fd search does: the pattern
+// localFind searches the folder as fd does: the pattern
 // matches a name, or with a slash the path below searchPath (or the
 // absolute path for an absolute pattern); an all-lowercase pattern
 // ignores case; folders end with a slash; .gitignore rules apply.

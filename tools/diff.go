@@ -160,7 +160,7 @@ func buildValues(lastComponent *component, newTokens, oldTokens []string) []chan
 	return changes
 }
 
-// hunk and patch are jsdiff's StructuredPatchHunk and StructuredPatch, with no headers (pi passes none).
+// hunk and patch are jsdiff's StructuredPatchHunk and StructuredPatch, without headers.
 type hunk struct {
 	oldStart, oldLines, newStart, newLines int
 	lines                                  []string

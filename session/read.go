@@ -50,53 +50,65 @@ type Info struct {
 // Stat reads the header and the entries of the transcript at path, and
 // parses only what Info needs of them. It reads the whole file, line by
 // line.
-func Stat(path string) (Info, error) {
+func Stat(path string) (Info, error) { return scanFile(path, nil) }
+
+// LoadEntries reads the entries of the transcript at path, after its
+// header, as they are.
+func LoadEntries(path string) ([]Entry, error) {
+	var out []Entry
+	_, err := readEntries(path, func(_ *Info, e Entry) error {
+		out = append(out, e)
+		return nil
+	})
+	return out, err
+}
+
+// readEntries reads the transcript at path and gives entry each entry after
+// the header, with the Info as far as it came.
+func readEntries(path string, entry func(so *Info, e Entry) error) (Info, error) {
+	return scanFile(path, func(so *Info, line []byte) error {
+		var e Entry
+		if err := json.Unmarshal(line, &e); err != nil {
+			return err
+		}
+		return entry(so, e)
+	})
+}
+
+// scanFile reads the transcript at path, the whole file line by line, and
+// gives entry, when there is one, each line after the header.
+func scanFile(path string, entry func(so *Info, line []byte) error) (Info, error) {
 	f, err := os.Open(path)
 	if err != nil {
 		return Info{}, err
 	}
 	defer f.Close()
-	s := &infoScan{}
-	if _, err := scan(f, s.line); err != nil {
-		return Info{}, fmt.Errorf("transcript: %s: %w", filepath.Base(path), err)
-	}
-	info, err := s.done()
-	if err != nil {
-		return Info{}, fmt.Errorf("transcript: %s: %w", filepath.Base(path), err)
-	}
-	info.Path = path
-	return info, nil
-}
-
-// LoadEntries reads the entries of the transcript at path, after its
-// header, as they are (pi's loadEntriesFromFile).
-func LoadEntries(path string) ([]Entry, error) {
-	f, err := os.Open(path)
-	if err != nil {
-		return nil, err
-	}
-	defer f.Close()
-	var out []Entry
-	n := 0
+	s := &infoScan{info: Info{Path: path}}
 	_, err = scan(f, func(line []byte) error {
-		n++
-		if n == 1 {
-			if entryType(line) != TypeHeader {
-				return ErrNoHeader
-			}
+		if err := s.line(line); err != nil {
+			return err
+		}
+		if s.n == 1 || entry == nil {
 			return nil
 		}
-		var e Entry
-		if err := json.Unmarshal(line, &e); err != nil {
-			return fmt.Errorf("line %d: %w", n, err)
+		if err := entry(&s.info, line); err != nil {
+			return fmt.Errorf("line %d: %w", s.n, err)
 		}
-		out = append(out, e)
 		return nil
 	})
 	if err != nil {
-		return nil, fmt.Errorf("transcript: %s: %w", filepath.Base(path), err)
+		return Info{}, inFile(path, err)
 	}
-	return out, nil
+	info, err := s.done()
+	if err != nil {
+		return Info{}, inFile(path, err)
+	}
+	return info, nil
+}
+
+// inFile is err with the name of the transcript it is about.
+func inFile(path string, err error) error {
+	return fmt.Errorf("transcript: %s: %w", filepath.Base(path), err)
 }
 
 // scan calls fn with each line of r that is whole: it ends with a newline
@@ -136,10 +148,9 @@ func scan(r io.Reader, fn func(line []byte) error) (kept int64, err error) {
 
 // infoScan builds an Info from the lines of a file.
 type infoScan struct {
-	info    Info
-	n       int
-	last    []byte
-	lastEnd string
+	info Info
+	n    int
+	last []byte
 }
 
 // entryType is the type of a line, read from its first bytes.
