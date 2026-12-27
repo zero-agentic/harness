@@ -2,6 +2,7 @@ package ai
 
 import (
 	"context"
+	"errors"
 	"iter"
 	"slices"
 	"testing"
@@ -37,6 +38,31 @@ func TestModelsStreamThroughTheProvider(t *testing.T) {
 	}
 	if _, err := ms.Complete(context.Background(), Model{Provider: "a"}, Context{}, Options{}); err == nil {
 		t.Error("a deleted provider answered")
+	}
+}
+
+type choicesFunc func(Choice) Chosen
+
+func (f choicesFunc) Choose(_ context.Context, _ Model, c Choice, _ Options) (Chosen, error) {
+	return f(c), nil
+}
+
+// A provider converses, chooses, or fails with words for a person.
+func TestModelsChoose(t *testing.T) {
+	first := CreateProvider(CreateProviderOptions{ID: "c", Name: "C", Choices: choicesFunc(func(c Choice) Chosen { return Chosen{Name: c.Options[0].Name} })})
+	ms := CreateModels(answering("a", "from a"), first)
+	c := Choice{Options: []ChoiceOption{{Name: "x"}, {Name: "y"}}}
+	if got, err := ms.Choose(t.Context(), Model{Provider: "c"}, c, Options{}); err != nil || got.Name != "x" {
+		t.Errorf("%+v, %v", got, err)
+	}
+	if _, err := ms.Choose(t.Context(), Model{Provider: "a"}, c, Options{}); !errors.Is(err, ErrRejected) {
+		t.Errorf("a provider that converses: %v", err)
+	}
+	if _, err := ms.Choose(t.Context(), Model{Provider: "none"}, c, Options{}); err == nil {
+		t.Error("a provider nobody knows chose")
+	}
+	if _, err := ms.Complete(t.Context(), Model{Provider: "c"}, Context{}, Options{}); !errors.Is(err, ErrRejected) {
+		t.Errorf("a conversation with one that chooses: %v", err)
 	}
 }
 

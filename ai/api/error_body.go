@@ -10,13 +10,15 @@ import (
 	"github.com/zero-agentic/harness/ai"
 )
 
-// errorMessage is the message of an error's body: error.message, the
+// errorMessage is the message of an error's body: error.message,
+// detail.message (TypeSafe's, whose type alone says an overflow), the
 // title of a web page, or the start of the body. A firewall in front of
 // the API, such as Cloudflare's, answers with a web page whose start is
 // only markup and whose title says what happened.
 func errorMessage(data []byte) string {
 	var e struct {
-		Error json.RawMessage `json:"error"`
+		Error  json.RawMessage `json:"error"`
+		Detail json.RawMessage `json:"detail"`
 	}
 	if json.Unmarshal(data, &e) == nil && len(e.Error) > 0 {
 		var m struct {
@@ -29,6 +31,16 @@ func errorMessage(data []byte) string {
 		if json.Unmarshal(e.Error, &s) == nil && s != "" {
 			return s
 		}
+	}
+	var d struct {
+		Type    string `json:"error_type"`
+		Message string `json:"message"`
+	}
+	if json.Unmarshal(e.Detail, &d) == nil && d.Message != "" {
+		if ai.OverflowMessage(d.Type) {
+			return d.Type + ": " + d.Message
+		}
+		return d.Message
 	}
 	s := strings.TrimSpace(string(data))
 	if t := pageTitle(s); t != "" {

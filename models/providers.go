@@ -235,12 +235,13 @@ func (l List) Describe(m ai.Model) ai.Model {
 	return m
 }
 
-// Enabled are the models that may be picked: the ones that are on, of the
-// providers that are on, by provider.
+// Enabled are the models that may be picked for a conversation: the ones
+// that are on, of the providers that are on, by provider. A provider whose
+// models only choose is not among them.
 func (l List) Enabled() []Provider {
 	var out []Provider
 	for _, p := range l {
-		if !p.On {
+		if !p.On || p.APIOf() == ai.APISystemOne {
 			continue
 		}
 		q := p

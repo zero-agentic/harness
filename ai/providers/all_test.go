@@ -24,7 +24,7 @@ func TestServices(t *testing.T) {
 		} else {
 			names[n] = true
 		}
-		if s.API != ai.APIAnthropicMessages && s.API != ai.APIOpenAICompletions {
+		if s.API != ai.APIAnthropicMessages && s.API != ai.APIOpenAICompletions && s.API != ai.APISystemOne {
 			t.Errorf("%s: API %q", s.ID, s.API)
 		}
 		switch {
@@ -177,6 +177,11 @@ func TestCatalogPrices(t *testing.T) {
 	if a, b := cost(gc, geminiWrites.Add(-time.Second), ai.Usage{CacheWrite: 1_000_000}), cost(gc, geminiWrites, ai.Usage{CacheWrite: 1_000_000}); a != 4 || b != 5 {
 		t.Errorf("Gemini 4 Carbon's cache writes: %v, then %v", a, b)
 	}
+	// Jev 1.16 costs half until 2027, and its answers nothing.
+	jev, used := ai.Model{Provider: TypeSafe}, ai.Usage{Input: 1_000_000, Output: 1_000_000}
+	if a, b := cost(jev, jevFullPrice.Add(-time.Second), used), cost(jev, jevFullPrice, used); !near(a, 0.021) || !near(b, 0.042) {
+		t.Errorf("Jev 1.16: %v, then %v", a, b)
+	}
 	// The longest start wins.
 	if got := cost(ai.Model{Provider: "glm-intl", ID: "glm-5.3-flash"}, wed, ai.Usage{Input: 1_000_000}); !near(got, 0.15) {
 		t.Errorf("GLM-5.3-Flash: %v", got)
@@ -231,7 +236,7 @@ func TestCatalogLimits(t *testing.T) {
 	for _, s := range Services() {
 		for _, sm := range s.Models {
 			m := Normalize(ai.Model{Provider: s.ID, ID: sm.ID})
-			known := m.ContextWindow > 0 && m.MaxTokens > 0 && len(m.Input) > 0
+			known := m.ContextWindow > 0 && (m.MaxTokens > 0 || m.API == ai.APISystemOne) && len(m.Input) > 0
 			if known == unknown[s.ID] {
 				t.Errorf("%s on %s: window %d, max %d, input %v", m.ID, s.ID, m.ContextWindow, m.MaxTokens, m.Input)
 			}

@@ -1,6 +1,7 @@
 // Package api speaks the APIs of the models: Anthropic's Messages API and
-// OpenAI's Chat Completions and Responses APIs, each an ai.ProviderStreams.
-// Every request streams its answer as server-sent events.
+// OpenAI's Chat Completions and Responses APIs, each an ai.ProviderStreams
+// whose every request streams its answer as server-sent events, and
+// TypeSafe's System One API, an ai.ProviderChoices.
 package api
 
 import (

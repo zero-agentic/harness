@@ -13,6 +13,9 @@ const (
 	APIAnthropicMessages API = "anthropic-messages"
 	APIOpenAICompletions API = "openai-completions"
 	APIOpenAIResponses   API = "openai-responses"
+	// APISystemOne is TypeSafe's: its models choose (Models.Choose) and
+	// hold no conversation.
+	APISystemOne API = "systemone"
 )
 
 // ThinkingLevel is how much a model thinks before it answers.

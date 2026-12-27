@@ -25,11 +25,17 @@ var errIdle = errors.New("the API sent nothing for too long")
 // or a connection that failed before the answer began. The stream fails
 // when no byte of it comes for idleTimeout.
 func openStream(ctx context.Context, hc *http.Client, url string, header http.Header, body []byte) (io.ReadCloser, error) {
+	return retried(ctx, func() (io.ReadCloser, bool, error) { return openOnce(ctx, hc, url, header, body) })
+}
+
+// retried is what send returns, sent twice more while it reports that its
+// failure is worth trying again.
+func retried[T any](ctx context.Context, send func() (T, bool, error)) (T, error) {
 	wait := time.Second
 	for try := 0; ; try++ {
-		rc, retry, err := openOnce(ctx, hc, url, header, body)
+		got, retry, err := send()
 		if err == nil || !retry || try == 2 {
-			return rc, err
+			return got, err
 		}
 		var ae *ai.APIError
 		if errors.As(err, &ae) && ae.RetryAfter > 0 && ae.RetryAfter <= 30*time.Second {
@@ -37,7 +43,7 @@ func openStream(ctx context.Context, hc *http.Client, url string, header http.He
 		}
 		select {
 		case <-ctx.Done():
-			return nil, ctx.Err()
+			return got, ctx.Err()
 		case <-time.After(wait):
 		}
 		wait *= 3
@@ -131,10 +137,9 @@ func (b *streamBody) Close() error {
 	return nil
 }
 
-// requestOnce sends one request whose answer is JSON (ListModels).
+// requestOnce sends one request whose answer is JSON, and reports whether a
+// failure is worth trying again.
 func requestOnce(ctx context.Context, hc *http.Client, method, url string, header http.Header, body []byte) ([]byte, bool, error) {
-	ctx, cancel := context.WithTimeout(ctx, 5*time.Minute)
-	defer cancel()
 	var rd io.Reader
 	if body != nil {
 		rd = bytes.NewReader(body)

@@ -24,6 +24,7 @@ type Provider struct {
 	id, name, baseURL string
 	models            []Model
 	api               ProviderStreams
+	choices           ProviderChoices
 }
 
 // CreateProviderOptions are the parts of a Provider.
@@ -34,20 +35,24 @@ type CreateProviderOptions struct {
 	BaseURL string
 	// Models are the models the provider is known to serve.
 	Models []Model
-	// API streams every model of the provider.
+	// API streams every model of the provider; nil for one whose models
+	// only choose.
 	API ProviderStreams
+	// Choices asks the provider's models to choose; nil for one whose
+	// models only hold conversations.
+	Choices ProviderChoices
 }
 
 // CreateProvider makes a provider of its parts. It panics without an API.
 func CreateProvider(o CreateProviderOptions) *Provider {
-	if o.API == nil {
+	if o.API == nil && o.Choices == nil {
 		panic("ai: provider " + o.ID + " has no API")
 	}
 	name := o.Name
 	if name == "" {
 		name = o.ID
 	}
-	return &Provider{id: o.ID, name: name, baseURL: o.BaseURL, models: slices.Clone(o.Models), api: o.API}
+	return &Provider{id: o.ID, name: name, baseURL: o.BaseURL, models: slices.Clone(o.Models), api: o.API, choices: o.Choices}
 }
 
 // ID names the provider in a Model.
@@ -62,8 +67,12 @@ func (p *Provider) BaseURL() string { return p.baseURL }
 // GetModels are the models the provider is known to serve.
 func (p *Provider) GetModels() []Model { return slices.Clone(p.models) }
 
-// Stream sends c to the model m of the provider.
+// Stream sends c to the model m of the provider. It fails for a provider
+// whose models only choose.
 func (p *Provider) Stream(ctx context.Context, m Model, c Context, o Options) iter.Seq[AssistantMessageEvent] {
+	if p.api == nil {
+		return failed(ctx, m, &APIError{Kind: ErrRejected, Message: p.name + " holds no conversation"})
+	}
 	return p.api.Stream(ctx, m, c, o)
 }
 
@@ -130,11 +139,17 @@ func (ms *Models) Stream(ctx context.Context, m Model, c Context, o Options) ite
 	if p, ok := ms.GetProvider(m.Provider); ok {
 		s = p.Stream(ctx, m, c, o)
 	} else {
-		msg := AssistantMessage{Provider: m.Provider, Model: m.ID}
-		s = EventsOf(ctx, Answer{Message: msg}, errors.New("ai: no provider "+m.Provider))
+		s = failed(ctx, m, noProvider(m))
 	}
 	return redacted(s, o.APIKey)
 }
+
+// failed are the events of a request to m that err kept from going.
+func failed(ctx context.Context, m Model, err error) iter.Seq[AssistantMessageEvent] {
+	return EventsOf(ctx, Answer{Message: AssistantMessage{Provider: m.Provider, Model: m.ID}}, err)
+}
+
+func noProvider(m Model) error { return errors.New("ai: no provider " + m.Provider) }
 
 // Complete is Stream's answer, whole: the message of its DoneEvent, or of
 // its ErrorEvent with its error.

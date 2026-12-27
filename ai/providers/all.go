@@ -20,7 +20,9 @@ type Service struct {
 	// Region tells two entries of one service apart, empty when it has
 	// one.
 	Region string
-	API    ai.API
+	// API is ai.APISystemOne for a service whose models only choose and
+	// cannot run an agent.
+	API ai.API
 	// BaseURL is the API's address; empty for the custom entries, whose
 	// address the person types, and for Anthropic's own.
 	BaseURL string
@@ -75,6 +77,7 @@ var services = []Service{
 	qwen,
 	siliconflowCN,
 	siliconflow,
+	typesafe,
 	volcengine,
 	zaiCN,
 	zai,
@@ -139,7 +142,13 @@ func NewModels() *ai.Models {
 		for _, m := range s.models {
 			ms = append(ms, Normalize(ai.Model{Provider: s.ID, ID: m.ID}))
 		}
-		ps = append(ps, ai.CreateProvider(ai.CreateProviderOptions{ID: s.ID, Name: s.Name, BaseURL: base, Models: ms, API: streams(s.API)}))
+		o := ai.CreateProviderOptions{ID: s.ID, Name: s.Name, BaseURL: base, Models: ms}
+		if s.API == ai.APISystemOne {
+			o.Choices = api.SystemOne()
+		} else {
+			o.API = streams(s.API)
+		}
+		ps = append(ps, ai.CreateProvider(o))
 	}
 	return ai.CreateModels(ps...)
 }

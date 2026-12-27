@@ -3,6 +3,7 @@
 A Go library for building AI agents. It speaks to the models, runs the loop of answers and tool calls, keeps the conversation in a file, and lets an app add tools and change every step.
 
 - **Models.** Anthropic Messages, OpenAI Responses and Chat Completions, streamed, behind one set of types. A catalog of known services with their context windows, thinking levels and prices.
+- **Choices.** One question with a set of answers, for a model that only decides, such as TypeSafe's Jev: the option it chose and the probability of each.
 - **Agent loop.** Tool calls with validated arguments, run together or one by one. Messages can be sent while it works, and hooks see every request, call and turn.
 - **Conversations.** An append-only JSONL file that survives a crash. A conversation can stop, go on later, and change its model or thinking level on the way.
 - **Long tasks.** Old tool results are cleared and early turns are summarized before the model's window is full.

@@ -30,6 +30,13 @@ func TestDefaults(t *testing.T) {
 	if len(l.Enabled()) != 0 {
 		t.Fatalf("enabled at first: %+v", l.Enabled())
 	}
+	// A provider that only chooses is on, and not for a conversation.
+	i := slices.IndexFunc(l, func(p Provider) bool { return p.ID == providers.TypeSafe })
+	l[i].On = true
+	if _, on := l.Resolve(Ref{Provider: providers.TypeSafe, Model: l[i].Models[0].ID}); !on || len(l.Enabled()) != 0 {
+		t.Fatalf("on %v, enabled %+v", on, l.Enabled())
+	}
+	l[i].On = false
 }
 
 // TestResolve picks a model only of an enabled provider, and only one

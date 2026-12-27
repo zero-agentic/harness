@@ -29,6 +29,7 @@ var overflowPatterns = regexp.MustCompile(`(?i)` + `prompt (?:is )?too long` +
 	`|prompt too long; exceeded (?:max )?context length` +
 	`|range of input length should be` +
 	`|context[_ ]length[_ ]exceeded` +
+	`|\bmax_tokens_exceeded\b` +
 	`|too many tokens` +
 	`|token limit exceeded`)
 

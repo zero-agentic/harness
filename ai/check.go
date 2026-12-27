@@ -10,7 +10,8 @@ import (
 
 // CheckResult is how a model answered Check.
 type CheckResult struct {
-	// OK says the model answered and called the tool it was given.
+	// OK says the model answered and did what it was asked: called the
+	// tool it was given, or chose.
 	OK bool `json:"ok"`
 	// Problem names what went wrong, one of the Check constants, for the
 	// screens to say in the person's language; empty when OK.
@@ -71,10 +72,13 @@ const (
 	checkText   = "Call the ready tool now."
 )
 
+// checkChoice is what a check asks a model that only chooses.
+var checkChoice = Choice{State: "The light is green.", Instructions: "Which color is the light?", Options: []ChoiceOption{{Name: "green"}, {Name: "red"}}}
+
 // Check sends the model m one tiny request with one tool and reports
 // whether it answered and called the tool: what a task needs of it, and
-// the tokens it used. It costs a few hundred tokens. It asks ms with o,
-// whose key is key.
+// the tokens it used. A model that only chooses is asked to choose. It
+// costs a few hundred tokens. It asks ms with o, whose key is key.
 func Check(ctx context.Context, ms *Models, m Model, key string, o Options) (CheckResult, Usage) {
 	start := time.Now()
 	key = strings.TrimSpace(key)
@@ -89,6 +93,13 @@ func Check(ctx context.Context, ms *Models, m Model, key string, o Options) (Che
 	ctx, cancel := context.WithTimeout(ctx, checkWait)
 	defer cancel()
 	o.APIKey, o.SessionID = key, NewSession()
+	if m.API == APISystemOne {
+		chosen, err := ms.Choose(ctx, m, checkChoice, o)
+		if err != nil {
+			return done(ProblemOf(err)), Usage{}
+		}
+		return done(CheckResult{}), chosen.Usage
+	}
 	msg, err := ms.Complete(ctx, m, Context{SystemPrompt: checkSystem, Tools: []Tool{checkTool}, Messages: []Message{UserText(checkText)}}, o)
 	if err != nil {
 		return done(ProblemOf(err)), Usage{}
