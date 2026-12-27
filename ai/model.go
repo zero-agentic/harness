@@ -15,7 +15,12 @@ type Model struct {
 	// BaseURL is the API's address. For the Messages API it is what
 	// ANTHROPIC_BASE_URL is to Claude Code (the path ends before
 	// /v1/messages), empty for Anthropic's own; for the OpenAI APIs, the
-	// address that /chat/completions or /responses is added to.
+	// address that /chat/completions or /responses is added to; for the
+	// Gemini API, the one that /models is added to, empty for Google's own.
+	// Where a request goes within a cloud is part of the address too: the
+	// project and location of Vertex AI (api.VertexURL), the resource and
+	// API version of Azure (api.AzureURL), the region of Bedrock
+	// (api.BedrockURL).
 	BaseURL string
 	// Reasoning says the model thinks before it answers.
 	Reasoning bool
@@ -91,6 +96,9 @@ type OpenAIResponsesCompat struct {
 
 // AnthropicURL is the address of Anthropic's own API; tests change it.
 var AnthropicURL = "https://api.anthropic.com"
+
+// GoogleURL is the address of Google's own Gemini API.
+const GoogleURL = "https://generativelanguage.googleapis.com/v1beta"
 
 // AnthropicOfficial reports whether m is at Anthropic's own address.
 func AnthropicOfficial(m Model) bool {

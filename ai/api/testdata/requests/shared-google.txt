@@ -1,0 +1,437 @@
+# 1 the task with two pictures
+
+=== request 1
+POST /v1beta/models/gemini-4-hydrogen:streamGenerateContent?alt=sse
+Content-Type: application/json
+X-Goog-Api-Key: <KEY 1>
+
+{
+  "systemInstruction": {"parts": [{"text": "You operate a phone.\nBe brief & careful: <task> is the person's."}]},
+  "contents": [
+    {
+      "role": "user",
+      "parts": [
+        {"inlineData": {"mimeType": "image/png", "data": "iVBORwQF"}},
+        {"inlineData": {"mimeType": "image/jpeg", "data": "BwgJ"}},
+        {"text": "<task>Open Settings & read the version.</task>"}
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "functionDeclarations": [
+        {
+          "name": "phone_observe",
+          "description": "Look at the screen.",
+          "parametersJsonSchema": {"properties": {}, "type": "object"}
+        },
+        {
+          "name": "phone_tap",
+          "description": "Tap a thing on the screen.",
+          "parametersJsonSchema": {
+            "properties": {"ref": {"description": "The ref.", "type": "integer"}},
+            "required": ["ref"],
+            "type": "object"
+          }
+        },
+        {
+          "name": "remember",
+          "description": "Keep a note.",
+          "parametersJsonSchema": {"properties": {}, "type": "object"}
+        },
+        {
+          "name": "finish",
+          "description": "End the task.",
+          "parametersJsonSchema": {"properties": {"outcome": {"type": "string"}}, "type": "object"}
+        }
+      ]
+    }
+  ],
+  "generationConfig": {"thinkingConfig": {"includeThoughts": true, "thinkingLevel": "MEDIUM"}}
+}
+
+# 2 a picture, a screenshot and a message
+
+=== request 2
+POST /v1beta/models/gemini-4-hydrogen:streamGenerateContent?alt=sse
+Content-Type: application/json
+X-Goog-Api-Key: <KEY 1>
+
+{
+  "systemInstruction": {"parts": [{"text": "You operate a phone.\nBe brief & careful: <task> is the person's."}]},
+  "contents": [
+    {
+      "role": "user",
+      "parts": [
+        {"inlineData": {"mimeType": "image/png", "data": "iVBORwQF"}},
+        {"inlineData": {"mimeType": "image/jpeg", "data": "BwgJ"}},
+        {"text": "<task>Open Settings & read the version.</task>"}
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_1", "name": "phone_tap", "args": {"ref": 1}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_1",
+            "name": "phone_tap",
+            "response": {"output": "settled"},
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {"inlineData": {"mimeType": "image/png", "data": "iVBORwQF"}},
+        {"text": "Here is another picture."}
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "functionDeclarations": [
+        {
+          "name": "phone_observe",
+          "description": "Look at the screen.",
+          "parametersJsonSchema": {"properties": {}, "type": "object"}
+        },
+        {
+          "name": "phone_tap",
+          "description": "Tap a thing on the screen.",
+          "parametersJsonSchema": {
+            "properties": {"ref": {"description": "The ref.", "type": "integer"}},
+            "required": ["ref"],
+            "type": "object"
+          }
+        },
+        {
+          "name": "remember",
+          "description": "Keep a note.",
+          "parametersJsonSchema": {"properties": {}, "type": "object"}
+        },
+        {
+          "name": "finish",
+          "description": "End the task.",
+          "parametersJsonSchema": {"properties": {"outcome": {"type": "string"}}, "type": "object"}
+        }
+      ]
+    }
+  ],
+  "generationConfig": {"thinkingConfig": {"includeThoughts": true, "thinkingLevel": "MEDIUM"}}
+}
+
+# 3 a picture and a message, no screenshot
+
+=== request 3
+POST /v1beta/models/gemini-4-hydrogen:streamGenerateContent?alt=sse
+Content-Type: application/json
+X-Goog-Api-Key: <KEY 1>
+
+{
+  "systemInstruction": {"parts": [{"text": "You operate a phone.\nBe brief & careful: <task> is the person's."}]},
+  "contents": [
+    {
+      "role": "user",
+      "parts": [
+        {"inlineData": {"mimeType": "image/png", "data": "iVBORwQF"}},
+        {"inlineData": {"mimeType": "image/jpeg", "data": "BwgJ"}},
+        {"text": "<task>Open Settings & read the version.</task>"}
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_1", "name": "phone_tap", "args": {"ref": 1}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_1",
+            "name": "phone_tap",
+            "response": {"output": "settled"},
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {"inlineData": {"mimeType": "image/png", "data": "iVBORwQF"}},
+        {"text": "Here is another picture."}
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_2", "name": "phone_tap", "args": {"ref": 2}}}]
+    },
+    {
+      "role": "user",
+      "parts": [{"functionResponse": {"id": "call_2", "name": "phone_tap", "response": {"output": "settled"}}}]
+    },
+    {
+      "role": "user",
+      "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}, {"text": "And one more."}]
+    }
+  ],
+  "tools": [
+    {
+      "functionDeclarations": [
+        {
+          "name": "phone_observe",
+          "description": "Look at the screen.",
+          "parametersJsonSchema": {"properties": {}, "type": "object"}
+        },
+        {
+          "name": "phone_tap",
+          "description": "Tap a thing on the screen.",
+          "parametersJsonSchema": {
+            "properties": {"ref": {"description": "The ref.", "type": "integer"}},
+            "required": ["ref"],
+            "type": "object"
+          }
+        },
+        {
+          "name": "remember",
+          "description": "Keep a note.",
+          "parametersJsonSchema": {"properties": {}, "type": "object"}
+        },
+        {
+          "name": "finish",
+          "description": "End the task.",
+          "parametersJsonSchema": {"properties": {"outcome": {"type": "string"}}, "type": "object"}
+        }
+      ]
+    }
+  ],
+  "generationConfig": {"thinkingConfig": {"includeThoughts": true, "thinkingLevel": "MEDIUM"}}
+}
+
+# 4 a picture waits: there is no message
+
+=== request 4
+POST /v1beta/models/gemini-4-hydrogen:streamGenerateContent?alt=sse
+Content-Type: application/json
+X-Goog-Api-Key: <KEY 1>
+
+{
+  "systemInstruction": {"parts": [{"text": "You operate a phone.\nBe brief & careful: <task> is the person's."}]},
+  "contents": [
+    {
+      "role": "user",
+      "parts": [
+        {"inlineData": {"mimeType": "image/png", "data": "iVBORwQF"}},
+        {"inlineData": {"mimeType": "image/jpeg", "data": "BwgJ"}},
+        {"text": "<task>Open Settings & read the version.</task>"}
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_1", "name": "phone_tap", "args": {"ref": 1}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_1",
+            "name": "phone_tap",
+            "response": {"output": "settled"},
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {"inlineData": {"mimeType": "image/png", "data": "iVBORwQF"}},
+        {"text": "Here is another picture."}
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_2", "name": "phone_tap", "args": {"ref": 2}}}]
+    },
+    {
+      "role": "user",
+      "parts": [{"functionResponse": {"id": "call_2", "name": "phone_tap", "response": {"output": "settled"}}}]
+    },
+    {
+      "role": "user",
+      "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}, {"text": "And one more."}]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_3", "name": "phone_tap", "args": {"ref": 3}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_3",
+            "name": "phone_tap",
+            "response": {"output": "settled"},
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "functionDeclarations": [
+        {
+          "name": "phone_observe",
+          "description": "Look at the screen.",
+          "parametersJsonSchema": {"properties": {}, "type": "object"}
+        },
+        {
+          "name": "phone_tap",
+          "description": "Tap a thing on the screen.",
+          "parametersJsonSchema": {
+            "properties": {"ref": {"description": "The ref.", "type": "integer"}},
+            "required": ["ref"],
+            "type": "object"
+          }
+        },
+        {
+          "name": "remember",
+          "description": "Keep a note.",
+          "parametersJsonSchema": {"properties": {}, "type": "object"}
+        },
+        {
+          "name": "finish",
+          "description": "End the task.",
+          "parametersJsonSchema": {"properties": {"outcome": {"type": "string"}}, "type": "object"}
+        }
+      ]
+    }
+  ],
+  "generationConfig": {"thinkingConfig": {"includeThoughts": true, "thinkingLevel": "MEDIUM"}}
+}
+
+# 5 the picture goes with the next message
+
+=== request 5
+POST /v1beta/models/gemini-4-hydrogen:streamGenerateContent?alt=sse
+Content-Type: application/json
+X-Goog-Api-Key: <KEY 1>
+
+{
+  "systemInstruction": {"parts": [{"text": "You operate a phone.\nBe brief & careful: <task> is the person's."}]},
+  "contents": [
+    {
+      "role": "user",
+      "parts": [
+        {"inlineData": {"mimeType": "image/png", "data": "iVBORwQF"}},
+        {"inlineData": {"mimeType": "image/jpeg", "data": "BwgJ"}},
+        {"text": "<task>Open Settings & read the version.</task>"}
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_1", "name": "phone_tap", "args": {"ref": 1}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_1",
+            "name": "phone_tap",
+            "response": {"output": "settled"},
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {"inlineData": {"mimeType": "image/png", "data": "iVBORwQF"}},
+        {"text": "Here is another picture."}
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_2", "name": "phone_tap", "args": {"ref": 2}}}]
+    },
+    {
+      "role": "user",
+      "parts": [{"functionResponse": {"id": "call_2", "name": "phone_tap", "response": {"output": "settled"}}}]
+    },
+    {
+      "role": "user",
+      "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}, {"text": "And one more."}]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_3", "name": "phone_tap", "args": {"ref": 3}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_3",
+            "name": "phone_tap",
+            "response": {"output": "settled"},
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_4", "name": "phone_tap", "args": {"ref": 4}}}]
+    },
+    {
+      "role": "user",
+      "parts": [{"functionResponse": {"id": "call_4", "name": "phone_tap", "response": {"output": "settled"}}}]
+    },
+    {
+      "role": "user",
+      "parts": [{"inlineData": {"mimeType": "image/png", "data": "iVBORwQF"}}, {"text": "The one from before."}]
+    }
+  ],
+  "tools": [
+    {
+      "functionDeclarations": [
+        {
+          "name": "phone_observe",
+          "description": "Look at the screen.",
+          "parametersJsonSchema": {"properties": {}, "type": "object"}
+        },
+        {
+          "name": "phone_tap",
+          "description": "Tap a thing on the screen.",
+          "parametersJsonSchema": {
+            "properties": {"ref": {"description": "The ref.", "type": "integer"}},
+            "required": ["ref"],
+            "type": "object"
+          }
+        },
+        {
+          "name": "remember",
+          "description": "Keep a note.",
+          "parametersJsonSchema": {"properties": {}, "type": "object"}
+        },
+        {
+          "name": "finish",
+          "description": "End the task.",
+          "parametersJsonSchema": {"properties": {"outcome": {"type": "string"}}, "type": "object"}
+        }
+      ]
+    }
+  ],
+  "generationConfig": {"thinkingConfig": {"includeThoughts": true, "thinkingLevel": "MEDIUM"}}
+}

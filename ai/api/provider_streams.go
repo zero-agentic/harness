@@ -1,7 +1,9 @@
-// Package api speaks the APIs of the models: Anthropic's Messages API and
-// OpenAI's Chat Completions and Responses APIs, each an ai.ProviderStreams
-// whose every request streams its answer as server-sent events, and
-// TypeSafe's System One API, an ai.ProviderChoices.
+// Package api speaks the APIs of the models: Anthropic's Messages API,
+// OpenAI's Chat Completions and Responses APIs, Azure's Responses API,
+// Google's Gemini API, there and on Vertex AI, and Amazon Bedrock's
+// ConverseStream, each an ai.ProviderStreams whose every request streams
+// its answer as events, and TypeSafe's System One API, an
+// ai.ProviderChoices.
 package api
 
 import (
@@ -21,6 +23,28 @@ func OpenAICompletions() ai.ProviderStreams { return streamOf(ai.APIOpenAIComple
 
 // OpenAIResponses streams over OpenAI's Responses API.
 func OpenAIResponses() ai.ProviderStreams { return streamOf(ai.APIOpenAIResponses, sendResponses) }
+
+// AzureOpenAIResponses streams over Azure's Responses API.
+func AzureOpenAIResponses() ai.ProviderStreams {
+	return streamOf(ai.APIAzureOpenAIResponses, sendAzureResponses)
+}
+
+// GoogleGenerativeAI streams over Google's Gemini API.
+func GoogleGenerativeAI() ai.ProviderStreams {
+	return streamOf(ai.APIGoogleGenerativeAI, sendGoogleGenerativeAI)
+}
+
+// GoogleVertex streams over the Gemini API of Vertex AI. It keeps the
+// access tokens it gets for a Google credentials file until they expire.
+func GoogleVertex() ai.ProviderStreams {
+	tokens := &googleTokens{}
+	return streamOf(ai.APIGoogleVertex, func(ctx context.Context, r request, o *out) error { return sendGoogleVertex(ctx, tokens, r, o) })
+}
+
+// BedrockConverseStream streams over Amazon Bedrock's ConverseStream.
+func BedrockConverseStream() ai.ProviderStreams {
+	return streamOf(ai.APIBedrockConverseStream, sendBedrock)
+}
 
 // request is a request to an API: the model, the conversation and the
 // options, and whether pictures go as a note that they could not be sent

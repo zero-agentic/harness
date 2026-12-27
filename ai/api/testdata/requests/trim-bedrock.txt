@@ -1,0 +1,1351 @@
+# 1 the task
+
+=== request 1
+POST /model/global.anthropic.claude-opus-5-6-v1%3A0/converse-stream
+Authorization: Bearer <KEY 1>
+Content-Type: application/json
+
+{
+  "system": [
+    {"text": "You operate a phone.\nBe brief & careful: <task> is the person's."},
+    {"cachePoint": {"type": "default"}}
+  ],
+  "messages": [
+    {
+      "role": "user",
+      "content": [{"text": "<task>Open Settings & read the version.</task>"}, {"cachePoint": {"type": "default"}}]
+    }
+  ],
+  "toolConfig": {
+    "tools": [
+      {
+        "toolSpec": {
+          "name": "phone_observe",
+          "description": "Look at the screen.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "phone_tap",
+          "description": "Tap a thing on the screen.",
+          "inputSchema": {
+            "json": {
+              "properties": {"ref": {"description": "The ref.", "type": "integer"}},
+              "required": ["ref"],
+              "type": "object"
+            }
+          }
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "remember",
+          "description": "Keep a note.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "finish",
+          "description": "End the task.",
+          "inputSchema": {"json": {"properties": {"outcome": {"type": "string"}}, "type": "object"}}
+        }
+      }
+    ]
+  },
+  "inferenceConfig": {"maxTokens": 16000},
+  "additionalModelRequestFields": {
+    "anthropic_beta": ["thinking-binding-controls-2026-08-01"],
+    "output_config": {"effort": "medium"},
+    "thinking": {
+      "block_binding": {"prefix_mismatch_behavior": "drop_block"},
+      "display": "summarized",
+      "type": "adaptive"
+    }
+  }
+}
+
+# 2 a result of 39209 characters and a screenshot
+
+=== request 2
+POST /model/global.anthropic.claude-opus-5-6-v1%3A0/converse-stream
+Authorization: Bearer <KEY 1>
+Content-Type: application/json
+
+{
+  "system": [
+    {"text": "You operate a phone.\nBe brief & careful: <task> is the person's."},
+    {"cachePoint": {"type": "default"}}
+  ],
+  "messages": [
+    {"role": "user", "content": [{"text": "<task>Open Settings & read the version.</task>"}]},
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_1", "name": "phone_tap", "input": {"ref": 1}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_1",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 1\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 2ba50129d9af>"
+              }
+            ],
+            "status": "success"
+          }
+        },
+        {"cachePoint": {"type": "default"}}
+      ]
+    }
+  ],
+  "toolConfig": {
+    "tools": [
+      {
+        "toolSpec": {
+          "name": "phone_observe",
+          "description": "Look at the screen.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "phone_tap",
+          "description": "Tap a thing on the screen.",
+          "inputSchema": {
+            "json": {
+              "properties": {"ref": {"description": "The ref.", "type": "integer"}},
+              "required": ["ref"],
+              "type": "object"
+            }
+          }
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "remember",
+          "description": "Keep a note.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "finish",
+          "description": "End the task.",
+          "inputSchema": {"json": {"properties": {"outcome": {"type": "string"}}, "type": "object"}}
+        }
+      }
+    ]
+  },
+  "inferenceConfig": {"maxTokens": 16000},
+  "additionalModelRequestFields": {
+    "anthropic_beta": ["thinking-binding-controls-2026-08-01"],
+    "output_config": {"effort": "medium"},
+    "thinking": {
+      "block_binding": {"prefix_mismatch_behavior": "drop_block"},
+      "display": "summarized",
+      "type": "adaptive"
+    }
+  }
+}
+
+# 3 a result of 39209 characters and a screenshot
+
+=== request 3
+POST /model/global.anthropic.claude-opus-5-6-v1%3A0/converse-stream
+Authorization: Bearer <KEY 1>
+Content-Type: application/json
+
+{
+  "system": [
+    {"text": "You operate a phone.\nBe brief & careful: <task> is the person's."},
+    {"cachePoint": {"type": "default"}}
+  ],
+  "messages": [
+    {"role": "user", "content": [{"text": "<task>Open Settings & read the version.</task>"}]},
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_1", "name": "phone_tap", "input": {"ref": 1}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_1",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 1\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 2ba50129d9af>"
+              }
+            ],
+            "status": "success"
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_2", "name": "phone_tap", "input": {"ref": 2}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_2",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 2\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 8ae76d9594d0>"
+              }
+            ],
+            "status": "success"
+          }
+        },
+        {"cachePoint": {"type": "default"}}
+      ]
+    }
+  ],
+  "toolConfig": {
+    "tools": [
+      {
+        "toolSpec": {
+          "name": "phone_observe",
+          "description": "Look at the screen.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "phone_tap",
+          "description": "Tap a thing on the screen.",
+          "inputSchema": {
+            "json": {
+              "properties": {"ref": {"description": "The ref.", "type": "integer"}},
+              "required": ["ref"],
+              "type": "object"
+            }
+          }
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "remember",
+          "description": "Keep a note.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "finish",
+          "description": "End the task.",
+          "inputSchema": {"json": {"properties": {"outcome": {"type": "string"}}, "type": "object"}}
+        }
+      }
+    ]
+  },
+  "inferenceConfig": {"maxTokens": 16000},
+  "additionalModelRequestFields": {
+    "anthropic_beta": ["thinking-binding-controls-2026-08-01"],
+    "output_config": {"effort": "medium"},
+    "thinking": {
+      "block_binding": {"prefix_mismatch_behavior": "drop_block"},
+      "display": "summarized",
+      "type": "adaptive"
+    }
+  }
+}
+
+# 4 a result of 39209 characters and a screenshot
+
+=== request 4
+POST /model/global.anthropic.claude-opus-5-6-v1%3A0/converse-stream
+Authorization: Bearer <KEY 1>
+Content-Type: application/json
+
+{
+  "system": [
+    {"text": "You operate a phone.\nBe brief & careful: <task> is the person's."},
+    {"cachePoint": {"type": "default"}}
+  ],
+  "messages": [
+    {"role": "user", "content": [{"text": "<task>Open Settings & read the version.</task>"}]},
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_1", "name": "phone_tap", "input": {"ref": 1}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_1",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 1\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 2ba50129d9af>"
+              }
+            ],
+            "status": "success"
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_2", "name": "phone_tap", "input": {"ref": 2}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_2",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 2\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 8ae76d9594d0>"
+              }
+            ],
+            "status": "success"
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_3", "name": "phone_tap", "input": {"ref": 3}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_3",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 3\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 ce166a9ca892>"
+              }
+            ],
+            "status": "success"
+          }
+        },
+        {"cachePoint": {"type": "default"}}
+      ]
+    }
+  ],
+  "toolConfig": {
+    "tools": [
+      {
+        "toolSpec": {
+          "name": "phone_observe",
+          "description": "Look at the screen.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "phone_tap",
+          "description": "Tap a thing on the screen.",
+          "inputSchema": {
+            "json": {
+              "properties": {"ref": {"description": "The ref.", "type": "integer"}},
+              "required": ["ref"],
+              "type": "object"
+            }
+          }
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "remember",
+          "description": "Keep a note.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "finish",
+          "description": "End the task.",
+          "inputSchema": {"json": {"properties": {"outcome": {"type": "string"}}, "type": "object"}}
+        }
+      }
+    ]
+  },
+  "inferenceConfig": {"maxTokens": 16000},
+  "additionalModelRequestFields": {
+    "anthropic_beta": ["thinking-binding-controls-2026-08-01"],
+    "output_config": {"effort": "medium"},
+    "thinking": {
+      "block_binding": {"prefix_mismatch_behavior": "drop_block"},
+      "display": "summarized",
+      "type": "adaptive"
+    }
+  }
+}
+
+# 5 a result of 39209 characters and a screenshot
+
+=== request 5
+POST /model/global.anthropic.claude-opus-5-6-v1%3A0/converse-stream
+Authorization: Bearer <KEY 1>
+Content-Type: application/json
+
+{
+  "system": [
+    {"text": "You operate a phone.\nBe brief & careful: <task> is the person's."},
+    {"cachePoint": {"type": "default"}}
+  ],
+  "messages": [
+    {"role": "user", "content": [{"text": "<task>Open Settings & read the version.</task>"}]},
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_1", "name": "phone_tap", "input": {"ref": 1}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_1",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 1\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 2ba50129d9af>"
+              }
+            ],
+            "status": "success"
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_2", "name": "phone_tap", "input": {"ref": 2}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_2",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 2\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 8ae76d9594d0>"
+              }
+            ],
+            "status": "success"
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_3", "name": "phone_tap", "input": {"ref": 3}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_3",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 3\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 ce166a9ca892>"
+              }
+            ],
+            "status": "success"
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_4", "name": "phone_tap", "input": {"ref": 4}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_4",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 4\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c36a20dced67>"
+              }
+            ],
+            "status": "success"
+          }
+        },
+        {"cachePoint": {"type": "default"}}
+      ]
+    }
+  ],
+  "toolConfig": {
+    "tools": [
+      {
+        "toolSpec": {
+          "name": "phone_observe",
+          "description": "Look at the screen.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "phone_tap",
+          "description": "Tap a thing on the screen.",
+          "inputSchema": {
+            "json": {
+              "properties": {"ref": {"description": "The ref.", "type": "integer"}},
+              "required": ["ref"],
+              "type": "object"
+            }
+          }
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "remember",
+          "description": "Keep a note.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "finish",
+          "description": "End the task.",
+          "inputSchema": {"json": {"properties": {"outcome": {"type": "string"}}, "type": "object"}}
+        }
+      }
+    ]
+  },
+  "inferenceConfig": {"maxTokens": 16000},
+  "additionalModelRequestFields": {
+    "anthropic_beta": ["thinking-binding-controls-2026-08-01"],
+    "output_config": {"effort": "medium"},
+    "thinking": {
+      "block_binding": {"prefix_mismatch_behavior": "drop_block"},
+      "display": "summarized",
+      "type": "adaptive"
+    }
+  }
+}
+
+# 6 a result of 39209 characters and a screenshot
+
+=== request 6
+POST /model/global.anthropic.claude-opus-5-6-v1%3A0/converse-stream
+Authorization: Bearer <KEY 1>
+Content-Type: application/json
+
+{
+  "system": [
+    {"text": "You operate a phone.\nBe brief & careful: <task> is the person's."},
+    {"cachePoint": {"type": "default"}}
+  ],
+  "messages": [
+    {"role": "user", "content": [{"text": "<task>Open Settings & read the version.</task>"}]},
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_1", "name": "phone_tap", "input": {"ref": 1}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_1",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 1\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 2ba50129d9af>"
+              }
+            ],
+            "status": "success"
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_2", "name": "phone_tap", "input": {"ref": 2}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_2",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 2\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 8ae76d9594d0>"
+              }
+            ],
+            "status": "success"
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_3", "name": "phone_tap", "input": {"ref": 3}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_3",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 3\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 ce166a9ca892>"
+              }
+            ],
+            "status": "success"
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_4", "name": "phone_tap", "input": {"ref": 4}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_4",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 4\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c36a20dced67>"
+              }
+            ],
+            "status": "success"
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_5", "name": "phone_tap", "input": {"ref": 5}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_5",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 5\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 4edf8d4351bf>"
+              }
+            ],
+            "status": "success"
+          }
+        },
+        {"cachePoint": {"type": "default"}}
+      ]
+    }
+  ],
+  "toolConfig": {
+    "tools": [
+      {
+        "toolSpec": {
+          "name": "phone_observe",
+          "description": "Look at the screen.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "phone_tap",
+          "description": "Tap a thing on the screen.",
+          "inputSchema": {
+            "json": {
+              "properties": {"ref": {"description": "The ref.", "type": "integer"}},
+              "required": ["ref"],
+              "type": "object"
+            }
+          }
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "remember",
+          "description": "Keep a note.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "finish",
+          "description": "End the task.",
+          "inputSchema": {"json": {"properties": {"outcome": {"type": "string"}}, "type": "object"}}
+        }
+      }
+    ]
+  },
+  "inferenceConfig": {"maxTokens": 16000},
+  "additionalModelRequestFields": {
+    "anthropic_beta": ["thinking-binding-controls-2026-08-01"],
+    "output_config": {"effort": "medium"},
+    "thinking": {
+      "block_binding": {"prefix_mismatch_behavior": "drop_block"},
+      "display": "summarized",
+      "type": "adaptive"
+    }
+  }
+}
+
+# 7 a result of 39209 characters and a screenshot
+
+=== request 7
+POST /model/global.anthropic.claude-opus-5-6-v1%3A0/converse-stream
+Authorization: Bearer <KEY 1>
+Content-Type: application/json
+
+{
+  "system": [
+    {"text": "You operate a phone.\nBe brief & careful: <task> is the person's."},
+    {"cachePoint": {"type": "default"}}
+  ],
+  "messages": [
+    {"role": "user", "content": [{"text": "<task>Open Settings & read the version.</task>"}]},
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_1", "name": "phone_tap", "input": {"ref": 1}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_1",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 1\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 2ba50129d9af>"
+              }
+            ],
+            "status": "success"
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_2", "name": "phone_tap", "input": {"ref": 2}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_2",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 2\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 8ae76d9594d0>"
+              }
+            ],
+            "status": "success"
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_3", "name": "phone_tap", "input": {"ref": 3}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_3",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 3\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 ce166a9ca892>"
+              }
+            ],
+            "status": "success"
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_4", "name": "phone_tap", "input": {"ref": 4}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_4",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 4\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c36a20dced67>"
+              }
+            ],
+            "status": "success"
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_5", "name": "phone_tap", "input": {"ref": 5}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_5",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 5\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 4edf8d4351bf>"
+              }
+            ],
+            "status": "success"
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_6", "name": "phone_tap", "input": {"ref": 6}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_6",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 6\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c97baaf24c92>"
+              }
+            ],
+            "status": "success"
+          }
+        },
+        {"cachePoint": {"type": "default"}}
+      ]
+    }
+  ],
+  "toolConfig": {
+    "tools": [
+      {
+        "toolSpec": {
+          "name": "phone_observe",
+          "description": "Look at the screen.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "phone_tap",
+          "description": "Tap a thing on the screen.",
+          "inputSchema": {
+            "json": {
+              "properties": {"ref": {"description": "The ref.", "type": "integer"}},
+              "required": ["ref"],
+              "type": "object"
+            }
+          }
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "remember",
+          "description": "Keep a note.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "finish",
+          "description": "End the task.",
+          "inputSchema": {"json": {"properties": {"outcome": {"type": "string"}}, "type": "object"}}
+        }
+      }
+    ]
+  },
+  "inferenceConfig": {"maxTokens": 16000},
+  "additionalModelRequestFields": {
+    "anthropic_beta": ["thinking-binding-controls-2026-08-01"],
+    "output_config": {"effort": "medium"},
+    "thinking": {
+      "block_binding": {"prefix_mismatch_behavior": "drop_block"},
+      "display": "summarized",
+      "type": "adaptive"
+    }
+  }
+}
+
+# 8 a result of 39209 characters and a screenshot
+
+=== request 8
+POST /model/global.anthropic.claude-opus-5-6-v1%3A0/converse-stream
+Authorization: Bearer <KEY 1>
+Content-Type: application/json
+
+{
+  "system": [
+    {"text": "You operate a phone.\nBe brief & careful: <task> is the person's."},
+    {"cachePoint": {"type": "default"}}
+  ],
+  "messages": [
+    {"role": "user", "content": [{"text": "<task>Open Settings & read the version.</task>"}]},
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_1", "name": "phone_tap", "input": {"ref": 1}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_1",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 1\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 2ba50129d9af>"
+              }
+            ],
+            "status": "success"
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_2", "name": "phone_tap", "input": {"ref": 2}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_2",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 2\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 8ae76d9594d0>"
+              }
+            ],
+            "status": "success"
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_3", "name": "phone_tap", "input": {"ref": 3}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_3",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 3\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 ce166a9ca892>"
+              }
+            ],
+            "status": "success"
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_4", "name": "phone_tap", "input": {"ref": 4}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_4",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 4\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c36a20dced67>"
+              }
+            ],
+            "status": "success"
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_5", "name": "phone_tap", "input": {"ref": 5}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_5",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 5\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 4edf8d4351bf>"
+              }
+            ],
+            "status": "success"
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_6", "name": "phone_tap", "input": {"ref": 6}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_6",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 6\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c97baaf24c92>"
+              }
+            ],
+            "status": "success"
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_7", "name": "phone_tap", "input": {"ref": 7}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_7",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 7\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 902db4b565c3>"
+              }
+            ],
+            "status": "success"
+          }
+        },
+        {"cachePoint": {"type": "default"}}
+      ]
+    }
+  ],
+  "toolConfig": {
+    "tools": [
+      {
+        "toolSpec": {
+          "name": "phone_observe",
+          "description": "Look at the screen.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "phone_tap",
+          "description": "Tap a thing on the screen.",
+          "inputSchema": {
+            "json": {
+              "properties": {"ref": {"description": "The ref.", "type": "integer"}},
+              "required": ["ref"],
+              "type": "object"
+            }
+          }
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "remember",
+          "description": "Keep a note.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "finish",
+          "description": "End the task.",
+          "inputSchema": {"json": {"properties": {"outcome": {"type": "string"}}, "type": "object"}}
+        }
+      }
+    ]
+  },
+  "inferenceConfig": {"maxTokens": 16000},
+  "additionalModelRequestFields": {
+    "anthropic_beta": ["thinking-binding-controls-2026-08-01"],
+    "output_config": {"effort": "medium"},
+    "thinking": {
+      "block_binding": {"prefix_mismatch_behavior": "drop_block"},
+      "display": "summarized",
+      "type": "adaptive"
+    }
+  }
+}
+
+# 9 a result of 39209 characters and a screenshot
+
+=== request 9
+POST /model/global.anthropic.claude-opus-5-6-v1%3A0/converse-stream
+Authorization: Bearer <KEY 1>
+Content-Type: application/json
+
+{
+  "system": [
+    {"text": "You operate a phone.\nBe brief & careful: <task> is the person's."},
+    {"cachePoint": {"type": "default"}}
+  ],
+  "messages": [
+    {"role": "user", "content": [{"text": "<task>Open Settings & read the version.</task>"}]},
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_1", "name": "phone_tap", "input": {"ref": 1}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_1",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 1\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 2ba50129d9af>"
+              }
+            ],
+            "status": "success"
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_2", "name": "phone_tap", "input": {"ref": 2}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_2",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 2\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 8ae76d9594d0>"
+              }
+            ],
+            "status": "success"
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_3", "name": "phone_tap", "input": {"ref": 3}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_3",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 3\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 ce166a9ca892>"
+              }
+            ],
+            "status": "success"
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_4", "name": "phone_tap", "input": {"ref": 4}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_4",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 4\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c36a20dced67>"
+              }
+            ],
+            "status": "success"
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_5", "name": "phone_tap", "input": {"ref": 5}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_5",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 5\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 4edf8d4351bf>"
+              }
+            ],
+            "status": "success"
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_6", "name": "phone_tap", "input": {"ref": 6}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_6",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 6\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c97baaf24c92>"
+              }
+            ],
+            "status": "success"
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_7", "name": "phone_tap", "input": {"ref": 7}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_7",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 7\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 902db4b565c3>"
+              }
+            ],
+            "status": "success"
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_8", "name": "phone_tap", "input": {"ref": 8}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_8",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {
+                "text": "screen 8\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 696a914df1c3>"
+              }
+            ],
+            "status": "success"
+          }
+        },
+        {"cachePoint": {"type": "default"}}
+      ]
+    }
+  ],
+  "toolConfig": {
+    "tools": [
+      {
+        "toolSpec": {
+          "name": "phone_observe",
+          "description": "Look at the screen.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "phone_tap",
+          "description": "Tap a thing on the screen.",
+          "inputSchema": {
+            "json": {
+              "properties": {"ref": {"description": "The ref.", "type": "integer"}},
+              "required": ["ref"],
+              "type": "object"
+            }
+          }
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "remember",
+          "description": "Keep a note.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "finish",
+          "description": "End the task.",
+          "inputSchema": {"json": {"properties": {"outcome": {"type": "string"}}, "type": "object"}}
+        }
+      }
+    ]
+  },
+  "inferenceConfig": {"maxTokens": 16000},
+  "additionalModelRequestFields": {
+    "anthropic_beta": ["thinking-binding-controls-2026-08-01"],
+    "output_config": {"effort": "medium"},
+    "thinking": {
+      "block_binding": {"prefix_mismatch_behavior": "drop_block"},
+      "display": "summarized",
+      "type": "adaptive"
+    }
+  }
+}

@@ -332,7 +332,7 @@ func openChat(ctx context.Context, r request) (rc io.ReadCloser, pictures bool, 
 		return nil, pictures, err
 	}
 	base := r.Model.BaseURL
-	rc, err = openStream(ctx, r.client(), base+"/chat/completions", openAIHeader(r.APIKey, r.SessionID, base), body)
+	rc, err = openStream(ctx, r.client(), base+"/chat/completions", openAIHeader(r.APIKey, r.SessionID, base), body, serverSentEvents)
 	return rc, pictures, err
 }
 

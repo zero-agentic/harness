@@ -1,0 +1,4 @@
+data: {"candidates":[{"content":{"role":"model","parts":[{"text":"To do"}]}}]}
+
+data: {"candidates":[{"finishReason":"SAFETY"}],"usageMetadata":{"promptTokenCount":10}}
+

@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"net/http"
 	"strings"
 
 	"github.com/zero-agentic/harness/ai"
@@ -76,17 +77,32 @@ func rImageParts(images []ai.ImageContent) []rPart {
 	return out
 }
 
-// sendResponses sends the conversation over the Responses API and reads
-// its answer.
+// responsesEndpoint is where the Responses API is spoken: the API the
+// model's turns are of, the URL a request goes to and its headers.
+type responsesEndpoint struct {
+	api    ai.API
+	url    string
+	header http.Header
+}
+
+// sendResponses sends the conversation over OpenAI's Responses API and
+// reads its answer.
 func sendResponses(ctx context.Context, r request, o *out) error {
+	base := r.Model.BaseURL
+	return sendResponsesTo(ctx, responsesEndpoint{ai.APIOpenAIResponses, base + "/responses", openAIHeader(r.APIKey, r.SessionID, base)}, r, o)
+}
+
+// sendResponsesTo sends the conversation to an endpoint of the Responses
+// API and reads its answer.
+func sendResponsesTo(ctx context.Context, to responsesEndpoint, r request, o *out) error {
 	reasoning, effort := responsesReasoning(r)
 	rc, err := openWithoutPictures(r, func(r request) (io.ReadCloser, bool, error) {
-		return openResponses(ctx, r, reasoning, effort)
+		return openResponses(ctx, to, r, reasoning, effort)
 	})
 	if err != nil {
 		return err
 	}
-	o.msg.API, o.msg.Effort = ai.APIOpenAIResponses, effort
+	o.msg.API, o.msg.Effort = to.api, effort
 	return read(o, rc, readResponses)
 }
 
@@ -407,8 +423,8 @@ type rConfigurationUpdate struct {
 
 // openResponses opens the stream of the conversation of r with its
 // reasoning and the effort set within it; pictures says it carried some.
-func openResponses(ctx context.Context, r request, reasoning *rReasoning, effort string) (rc io.ReadCloser, pictures bool, err error) {
-	input, pictures := responsesInput(r, effort)
+func openResponses(ctx context.Context, to responsesEndpoint, r request, reasoning *rReasoning, effort string) (rc io.ReadCloser, pictures bool, err error) {
+	input, pictures := responsesInput(r, to.api, effort)
 	var tools []rTool
 	for _, t := range r.Tools {
 		tools = append(tools, rTool{Type: "function", Name: t.Name, Description: t.Description, Parameters: parameters(t.Parameters)})
@@ -432,24 +448,23 @@ func openResponses(ctx context.Context, r request, reasoning *rReasoning, effort
 	if err != nil {
 		return nil, pictures, err
 	}
-	base := r.Model.BaseURL
-	rc, err = openStream(ctx, r.client(), base+"/responses", openAIHeader(r.APIKey, r.SessionID, base), body)
+	rc, err = openStream(ctx, r.client(), to.url, to.header, body, serverSentEvents)
 	return rc, pictures, err
 }
 
-// responsesInput is the input of a request; pictures says whether it sends
-// any of this send's. With an effort, each turn of the model's that set
+// responsesInput is the input of a request over api; pictures says whether
+// it sends any of this send's. With an effort, each turn of the model's that set
 // one has it set again before it, and the effort is set last.
-func responsesInput(r request, effort string) (out []any, pictures bool) {
-	msgs := transformMessages(r.Messages, r.Model, ai.APIOpenAIResponses)
+func responsesInput(r request, api ai.API, effort string) (out []any, pictures bool) {
+	msgs := transformMessages(r.Messages, r.Model, api)
 	last := lastAssistant(msgs)
 	for _, u := range ai.WireUnits(msgs) {
 		switch u.Role {
 		case ai.RoleAssistant:
 			m := msgs[u.I].(ai.AssistantMessage)
-			same := sameModel(m, r.Model, ai.APIOpenAIResponses)
+			same := sameModel(m, r.Model, api)
 			items := responsesAssistant(m, same)
-			if effort != "" && same && len(items) > 0 && effortTurn(m, r.Model, ai.APIOpenAIResponses) {
+			if effort != "" && same && len(items) > 0 && effortTurn(m, r.Model, api) {
 				out = append(out, rConfigurationUpdate{Type: "configuration_update", Reasoning: rReasoning{Effort: m.Effort}})
 			}
 			out = append(out, items...)

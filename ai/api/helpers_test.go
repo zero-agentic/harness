@@ -19,7 +19,7 @@ import (
 // models.
 var testModels = func() *ai.Models {
 	var ps []*ai.Provider
-	for _, id := range []string{"anthropic", "anthropic-compatible", "openai", "openai-compatible", "openrouter", "deepseek", "ollama"} {
+	for _, id := range []string{"anthropic", "anthropic-compatible", "openai", "openai-compatible", "openrouter", "deepseek", "ollama", "custom-1"} {
 		ps = append(ps, ai.CreateProvider(ai.CreateProviderOptions{ID: id, API: byAPI{}}))
 	}
 	return ai.CreateModels(ps...)
@@ -29,10 +29,20 @@ var testModels = func() *ai.Models {
 type byAPI struct{}
 
 func (byAPI) Stream(ctx context.Context, m ai.Model, c ai.Context, o ai.Options) iter.Seq[ai.AssistantMessageEvent] {
-	if m.API == ai.APIAnthropicMessages {
-		return AnthropicMessages().Stream(ctx, m, c, o)
+	s := OpenAI()
+	switch m.API {
+	case ai.APIAnthropicMessages:
+		s = AnthropicMessages()
+	case ai.APIGoogleGenerativeAI:
+		s = GoogleGenerativeAI()
+	case ai.APIGoogleVertex:
+		s = GoogleVertex()
+	case ai.APIAzureOpenAIResponses:
+		s = AzureOpenAIResponses()
+	case ai.APIBedrockConverseStream:
+		s = BedrockConverseStream()
 	}
-	return OpenAI().Stream(ctx, m, c, o)
+	return s.Stream(ctx, m, c, o)
 }
 
 // testConv is a conversation for tests that sends the way the harness's

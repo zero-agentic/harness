@@ -134,11 +134,15 @@ func WireUserOf(msgs []Message, u WireUnit, noImages bool) (w WireUser, ok bool)
 // l is what was learned of m's pictures (ReadsImages).
 func ClearOld(m Model, msgs []Message, l *Learned) {
 	noImages := !ReadsImages(m, l)
-	switch {
-	case m.API != APIAnthropicMessages:
-		clearOldWire(msgs, OwnAPI(m, msgs), noImages)
-	case !AnthropicOfficial(m) && !claudeWrites(m, msgs):
+	switch m.API {
+	case APIAnthropicMessages, APIBedrockConverseStream:
+		if (m.API == APIBedrockConverseStream || !AnthropicOfficial(m)) && !claudeWrites(m, msgs) {
+			clearOldMessages(msgs, noImages)
+		}
+	case APIGoogleGenerativeAI, APIGoogleVertex:
 		clearOldMessages(msgs, noImages)
+	default:
+		clearOldWire(msgs, OwnAPI(m, msgs), noImages)
 	}
 }
 
@@ -154,7 +158,7 @@ func clearOldWire(msgs []Message, api API, noImages bool) {
 		case RoleTool:
 			tools = append(tools, u.I)
 			m := msgs[u.I].(ToolResultMessage)
-			if api == APIOpenAIResponses {
+			if api == APIOpenAIResponses || api == APIAzureOpenAIResponses {
 				size += len(ToolOutput(m))
 				break
 			}
@@ -231,10 +235,11 @@ func forgetPictures(content []Content) []Content {
 
 // claudeWrites reports whether m is a Claude model, whose thinking belongs
 // to the history as it was: by its name, as Anthropic or another service
-// writes it (anthropic/claude-opus-5.6, global.anthropic.claude-opus-5-6),
-// or by what its answers name, for a deployment with a name of its own.
+// writes it (anthropic/claude-opus-5.6, global.anthropic.claude-opus-5-6)
+// or as the person does, or by what its answers name, for a deployment with
+// a name of its own.
 func claudeWrites(m Model, msgs []Message) bool {
-	return isClaude(m.ID) || slices.ContainsFunc(msgs, func(msg Message) bool {
+	return isClaude(m.ID) || isClaude(m.Name) || slices.ContainsFunc(msgs, func(msg Message) bool {
 		a, ok := msg.(AssistantMessage)
 		return ok && a.Provider == m.Provider && a.Model == m.ID && isClaude(a.ResponseModel)
 	})

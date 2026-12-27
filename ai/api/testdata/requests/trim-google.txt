@@ -1,0 +1,1068 @@
+# 1 the task
+
+=== request 1
+POST /v1beta/models/gemini-4-hydrogen:streamGenerateContent?alt=sse
+Content-Type: application/json
+X-Goog-Api-Key: <KEY 1>
+
+{
+  "systemInstruction": {"parts": [{"text": "You operate a phone.\nBe brief & careful: <task> is the person's."}]},
+  "contents": [{"role": "user", "parts": [{"text": "<task>Open Settings & read the version.</task>"}]}],
+  "tools": [
+    {
+      "functionDeclarations": [
+        {
+          "name": "phone_observe",
+          "description": "Look at the screen.",
+          "parametersJsonSchema": {"properties": {}, "type": "object"}
+        },
+        {
+          "name": "phone_tap",
+          "description": "Tap a thing on the screen.",
+          "parametersJsonSchema": {
+            "properties": {"ref": {"description": "The ref.", "type": "integer"}},
+            "required": ["ref"],
+            "type": "object"
+          }
+        },
+        {
+          "name": "remember",
+          "description": "Keep a note.",
+          "parametersJsonSchema": {"properties": {}, "type": "object"}
+        },
+        {
+          "name": "finish",
+          "description": "End the task.",
+          "parametersJsonSchema": {"properties": {"outcome": {"type": "string"}}, "type": "object"}
+        }
+      ]
+    }
+  ],
+  "generationConfig": {"thinkingConfig": {"includeThoughts": true, "thinkingLevel": "MEDIUM"}}
+}
+
+# 2 a result of 39209 characters and a screenshot
+
+=== request 2
+POST /v1beta/models/gemini-4-hydrogen:streamGenerateContent?alt=sse
+Content-Type: application/json
+X-Goog-Api-Key: <KEY 1>
+
+{
+  "systemInstruction": {"parts": [{"text": "You operate a phone.\nBe brief & careful: <task> is the person's."}]},
+  "contents": [
+    {"role": "user", "parts": [{"text": "<task>Open Settings & read the version.</task>"}]},
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_1", "name": "phone_tap", "args": {"ref": 1}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_1",
+            "name": "phone_tap",
+            "response": {
+              "output": "screen 1\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 2ba50129d9af>"
+            },
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "functionDeclarations": [
+        {
+          "name": "phone_observe",
+          "description": "Look at the screen.",
+          "parametersJsonSchema": {"properties": {}, "type": "object"}
+        },
+        {
+          "name": "phone_tap",
+          "description": "Tap a thing on the screen.",
+          "parametersJsonSchema": {
+            "properties": {"ref": {"description": "The ref.", "type": "integer"}},
+            "required": ["ref"],
+            "type": "object"
+          }
+        },
+        {
+          "name": "remember",
+          "description": "Keep a note.",
+          "parametersJsonSchema": {"properties": {}, "type": "object"}
+        },
+        {
+          "name": "finish",
+          "description": "End the task.",
+          "parametersJsonSchema": {"properties": {"outcome": {"type": "string"}}, "type": "object"}
+        }
+      ]
+    }
+  ],
+  "generationConfig": {"thinkingConfig": {"includeThoughts": true, "thinkingLevel": "MEDIUM"}}
+}
+
+# 3 a result of 39209 characters and a screenshot
+
+=== request 3
+POST /v1beta/models/gemini-4-hydrogen:streamGenerateContent?alt=sse
+Content-Type: application/json
+X-Goog-Api-Key: <KEY 1>
+
+{
+  "systemInstruction": {"parts": [{"text": "You operate a phone.\nBe brief & careful: <task> is the person's."}]},
+  "contents": [
+    {"role": "user", "parts": [{"text": "<task>Open Settings & read the version.</task>"}]},
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_1", "name": "phone_tap", "args": {"ref": 1}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_1",
+            "name": "phone_tap",
+            "response": {
+              "output": "screen 1\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 2ba50129d9af>"
+            },
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_2", "name": "phone_tap", "args": {"ref": 2}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_2",
+            "name": "phone_tap",
+            "response": {
+              "output": "screen 2\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 8ae76d9594d0>"
+            },
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "functionDeclarations": [
+        {
+          "name": "phone_observe",
+          "description": "Look at the screen.",
+          "parametersJsonSchema": {"properties": {}, "type": "object"}
+        },
+        {
+          "name": "phone_tap",
+          "description": "Tap a thing on the screen.",
+          "parametersJsonSchema": {
+            "properties": {"ref": {"description": "The ref.", "type": "integer"}},
+            "required": ["ref"],
+            "type": "object"
+          }
+        },
+        {
+          "name": "remember",
+          "description": "Keep a note.",
+          "parametersJsonSchema": {"properties": {}, "type": "object"}
+        },
+        {
+          "name": "finish",
+          "description": "End the task.",
+          "parametersJsonSchema": {"properties": {"outcome": {"type": "string"}}, "type": "object"}
+        }
+      ]
+    }
+  ],
+  "generationConfig": {"thinkingConfig": {"includeThoughts": true, "thinkingLevel": "MEDIUM"}}
+}
+
+# 4 a result of 39209 characters and a screenshot
+
+=== request 4
+POST /v1beta/models/gemini-4-hydrogen:streamGenerateContent?alt=sse
+Content-Type: application/json
+X-Goog-Api-Key: <KEY 1>
+
+{
+  "systemInstruction": {"parts": [{"text": "You operate a phone.\nBe brief & careful: <task> is the person's."}]},
+  "contents": [
+    {"role": "user", "parts": [{"text": "<task>Open Settings & read the version.</task>"}]},
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_1", "name": "phone_tap", "args": {"ref": 1}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_1",
+            "name": "phone_tap",
+            "response": {
+              "output": "screen 1\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 2ba50129d9af>"
+            },
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_2", "name": "phone_tap", "args": {"ref": 2}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_2",
+            "name": "phone_tap",
+            "response": {
+              "output": "screen 2\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 8ae76d9594d0>"
+            },
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_3", "name": "phone_tap", "args": {"ref": 3}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_3",
+            "name": "phone_tap",
+            "response": {
+              "output": "screen 3\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 ce166a9ca892>"
+            },
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "functionDeclarations": [
+        {
+          "name": "phone_observe",
+          "description": "Look at the screen.",
+          "parametersJsonSchema": {"properties": {}, "type": "object"}
+        },
+        {
+          "name": "phone_tap",
+          "description": "Tap a thing on the screen.",
+          "parametersJsonSchema": {
+            "properties": {"ref": {"description": "The ref.", "type": "integer"}},
+            "required": ["ref"],
+            "type": "object"
+          }
+        },
+        {
+          "name": "remember",
+          "description": "Keep a note.",
+          "parametersJsonSchema": {"properties": {}, "type": "object"}
+        },
+        {
+          "name": "finish",
+          "description": "End the task.",
+          "parametersJsonSchema": {"properties": {"outcome": {"type": "string"}}, "type": "object"}
+        }
+      ]
+    }
+  ],
+  "generationConfig": {"thinkingConfig": {"includeThoughts": true, "thinkingLevel": "MEDIUM"}}
+}
+
+# 5 a result of 39209 characters and a screenshot
+
+=== request 5
+POST /v1beta/models/gemini-4-hydrogen:streamGenerateContent?alt=sse
+Content-Type: application/json
+X-Goog-Api-Key: <KEY 1>
+
+{
+  "systemInstruction": {"parts": [{"text": "You operate a phone.\nBe brief & careful: <task> is the person's."}]},
+  "contents": [
+    {"role": "user", "parts": [{"text": "<task>Open Settings & read the version.</task>"}]},
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_1", "name": "phone_tap", "args": {"ref": 1}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_1",
+            "name": "phone_tap",
+            "response": {
+              "output": "screen 1\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 2ba50129d9af>"
+            },
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_2", "name": "phone_tap", "args": {"ref": 2}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_2",
+            "name": "phone_tap",
+            "response": {
+              "output": "screen 2\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 8ae76d9594d0>"
+            },
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_3", "name": "phone_tap", "args": {"ref": 3}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_3",
+            "name": "phone_tap",
+            "response": {
+              "output": "screen 3\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 ce166a9ca892>"
+            },
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_4", "name": "phone_tap", "args": {"ref": 4}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_4",
+            "name": "phone_tap",
+            "response": {
+              "output": "screen 4\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c36a20dced67>"
+            },
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "functionDeclarations": [
+        {
+          "name": "phone_observe",
+          "description": "Look at the screen.",
+          "parametersJsonSchema": {"properties": {}, "type": "object"}
+        },
+        {
+          "name": "phone_tap",
+          "description": "Tap a thing on the screen.",
+          "parametersJsonSchema": {
+            "properties": {"ref": {"description": "The ref.", "type": "integer"}},
+            "required": ["ref"],
+            "type": "object"
+          }
+        },
+        {
+          "name": "remember",
+          "description": "Keep a note.",
+          "parametersJsonSchema": {"properties": {}, "type": "object"}
+        },
+        {
+          "name": "finish",
+          "description": "End the task.",
+          "parametersJsonSchema": {"properties": {"outcome": {"type": "string"}}, "type": "object"}
+        }
+      ]
+    }
+  ],
+  "generationConfig": {"thinkingConfig": {"includeThoughts": true, "thinkingLevel": "MEDIUM"}}
+}
+
+# 6 a result of 39209 characters and a screenshot
+
+=== request 6
+POST /v1beta/models/gemini-4-hydrogen:streamGenerateContent?alt=sse
+Content-Type: application/json
+X-Goog-Api-Key: <KEY 1>
+
+{
+  "systemInstruction": {"parts": [{"text": "You operate a phone.\nBe brief & careful: <task> is the person's."}]},
+  "contents": [
+    {"role": "user", "parts": [{"text": "<task>Open Settings & read the version.</task>"}]},
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_1", "name": "phone_tap", "args": {"ref": 1}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_1",
+            "name": "phone_tap",
+            "response": {
+              "output": "screen 1\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 2ba50129d9af>"
+            },
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_2", "name": "phone_tap", "args": {"ref": 2}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_2",
+            "name": "phone_tap",
+            "response": {
+              "output": "screen 2\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 8ae76d9594d0>"
+            },
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_3", "name": "phone_tap", "args": {"ref": 3}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_3",
+            "name": "phone_tap",
+            "response": {
+              "output": "screen 3\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 ce166a9ca892>"
+            },
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_4", "name": "phone_tap", "args": {"ref": 4}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_4",
+            "name": "phone_tap",
+            "response": {
+              "output": "screen 4\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c36a20dced67>"
+            },
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_5", "name": "phone_tap", "args": {"ref": 5}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_5",
+            "name": "phone_tap",
+            "response": {
+              "output": "screen 5\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 4edf8d4351bf>"
+            },
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "functionDeclarations": [
+        {
+          "name": "phone_observe",
+          "description": "Look at the screen.",
+          "parametersJsonSchema": {"properties": {}, "type": "object"}
+        },
+        {
+          "name": "phone_tap",
+          "description": "Tap a thing on the screen.",
+          "parametersJsonSchema": {
+            "properties": {"ref": {"description": "The ref.", "type": "integer"}},
+            "required": ["ref"],
+            "type": "object"
+          }
+        },
+        {
+          "name": "remember",
+          "description": "Keep a note.",
+          "parametersJsonSchema": {"properties": {}, "type": "object"}
+        },
+        {
+          "name": "finish",
+          "description": "End the task.",
+          "parametersJsonSchema": {"properties": {"outcome": {"type": "string"}}, "type": "object"}
+        }
+      ]
+    }
+  ],
+  "generationConfig": {"thinkingConfig": {"includeThoughts": true, "thinkingLevel": "MEDIUM"}}
+}
+
+# 7 a result of 39209 characters and a screenshot
+
+=== request 7
+POST /v1beta/models/gemini-4-hydrogen:streamGenerateContent?alt=sse
+Content-Type: application/json
+X-Goog-Api-Key: <KEY 1>
+
+{
+  "systemInstruction": {"parts": [{"text": "You operate a phone.\nBe brief & careful: <task> is the person's."}]},
+  "contents": [
+    {"role": "user", "parts": [{"text": "<task>Open Settings & read the version.</task>"}]},
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_1", "name": "phone_tap", "args": {"ref": 1}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_1",
+            "name": "phone_tap",
+            "response": {"output": "[Removed to save space. Call the tool again if you need it.]"}
+          }
+        }
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_2", "name": "phone_tap", "args": {"ref": 2}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_2",
+            "name": "phone_tap",
+            "response": {
+              "output": "screen 2\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 8ae76d9594d0>"
+            },
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_3", "name": "phone_tap", "args": {"ref": 3}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_3",
+            "name": "phone_tap",
+            "response": {
+              "output": "screen 3\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 ce166a9ca892>"
+            },
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_4", "name": "phone_tap", "args": {"ref": 4}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_4",
+            "name": "phone_tap",
+            "response": {
+              "output": "screen 4\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c36a20dced67>"
+            },
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_5", "name": "phone_tap", "args": {"ref": 5}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_5",
+            "name": "phone_tap",
+            "response": {
+              "output": "screen 5\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 4edf8d4351bf>"
+            },
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_6", "name": "phone_tap", "args": {"ref": 6}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_6",
+            "name": "phone_tap",
+            "response": {
+              "output": "screen 6\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c97baaf24c92>"
+            },
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "functionDeclarations": [
+        {
+          "name": "phone_observe",
+          "description": "Look at the screen.",
+          "parametersJsonSchema": {"properties": {}, "type": "object"}
+        },
+        {
+          "name": "phone_tap",
+          "description": "Tap a thing on the screen.",
+          "parametersJsonSchema": {
+            "properties": {"ref": {"description": "The ref.", "type": "integer"}},
+            "required": ["ref"],
+            "type": "object"
+          }
+        },
+        {
+          "name": "remember",
+          "description": "Keep a note.",
+          "parametersJsonSchema": {"properties": {}, "type": "object"}
+        },
+        {
+          "name": "finish",
+          "description": "End the task.",
+          "parametersJsonSchema": {"properties": {"outcome": {"type": "string"}}, "type": "object"}
+        }
+      ]
+    }
+  ],
+  "generationConfig": {"thinkingConfig": {"includeThoughts": true, "thinkingLevel": "MEDIUM"}}
+}
+
+# 8 a result of 39209 characters and a screenshot
+
+=== request 8
+POST /v1beta/models/gemini-4-hydrogen:streamGenerateContent?alt=sse
+Content-Type: application/json
+X-Goog-Api-Key: <KEY 1>
+
+{
+  "systemInstruction": {"parts": [{"text": "You operate a phone.\nBe brief & careful: <task> is the person's."}]},
+  "contents": [
+    {"role": "user", "parts": [{"text": "<task>Open Settings & read the version.</task>"}]},
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_1", "name": "phone_tap", "args": {"ref": 1}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_1",
+            "name": "phone_tap",
+            "response": {"output": "[Removed to save space. Call the tool again if you need it.]"}
+          }
+        }
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_2", "name": "phone_tap", "args": {"ref": 2}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_2",
+            "name": "phone_tap",
+            "response": {"output": "[Removed to save space. Call the tool again if you need it.]"}
+          }
+        }
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_3", "name": "phone_tap", "args": {"ref": 3}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_3",
+            "name": "phone_tap",
+            "response": {
+              "output": "screen 3\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 ce166a9ca892>"
+            },
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_4", "name": "phone_tap", "args": {"ref": 4}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_4",
+            "name": "phone_tap",
+            "response": {
+              "output": "screen 4\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c36a20dced67>"
+            },
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_5", "name": "phone_tap", "args": {"ref": 5}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_5",
+            "name": "phone_tap",
+            "response": {
+              "output": "screen 5\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 4edf8d4351bf>"
+            },
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_6", "name": "phone_tap", "args": {"ref": 6}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_6",
+            "name": "phone_tap",
+            "response": {
+              "output": "screen 6\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c97baaf24c92>"
+            },
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_7", "name": "phone_tap", "args": {"ref": 7}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_7",
+            "name": "phone_tap",
+            "response": {
+              "output": "screen 7\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 902db4b565c3>"
+            },
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "functionDeclarations": [
+        {
+          "name": "phone_observe",
+          "description": "Look at the screen.",
+          "parametersJsonSchema": {"properties": {}, "type": "object"}
+        },
+        {
+          "name": "phone_tap",
+          "description": "Tap a thing on the screen.",
+          "parametersJsonSchema": {
+            "properties": {"ref": {"description": "The ref.", "type": "integer"}},
+            "required": ["ref"],
+            "type": "object"
+          }
+        },
+        {
+          "name": "remember",
+          "description": "Keep a note.",
+          "parametersJsonSchema": {"properties": {}, "type": "object"}
+        },
+        {
+          "name": "finish",
+          "description": "End the task.",
+          "parametersJsonSchema": {"properties": {"outcome": {"type": "string"}}, "type": "object"}
+        }
+      ]
+    }
+  ],
+  "generationConfig": {"thinkingConfig": {"includeThoughts": true, "thinkingLevel": "MEDIUM"}}
+}
+
+# 9 a result of 39209 characters and a screenshot
+
+=== request 9
+POST /v1beta/models/gemini-4-hydrogen:streamGenerateContent?alt=sse
+Content-Type: application/json
+X-Goog-Api-Key: <KEY 1>
+
+{
+  "systemInstruction": {"parts": [{"text": "You operate a phone.\nBe brief & careful: <task> is the person's."}]},
+  "contents": [
+    {"role": "user", "parts": [{"text": "<task>Open Settings & read the version.</task>"}]},
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_1", "name": "phone_tap", "args": {"ref": 1}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_1",
+            "name": "phone_tap",
+            "response": {"output": "[Removed to save space. Call the tool again if you need it.]"}
+          }
+        }
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_2", "name": "phone_tap", "args": {"ref": 2}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_2",
+            "name": "phone_tap",
+            "response": {"output": "[Removed to save space. Call the tool again if you need it.]"}
+          }
+        }
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_3", "name": "phone_tap", "args": {"ref": 3}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_3",
+            "name": "phone_tap",
+            "response": {"output": "[Removed to save space. Call the tool again if you need it.]"}
+          }
+        }
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_4", "name": "phone_tap", "args": {"ref": 4}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_4",
+            "name": "phone_tap",
+            "response": {
+              "output": "screen 4\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c36a20dced67>"
+            },
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_5", "name": "phone_tap", "args": {"ref": 5}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_5",
+            "name": "phone_tap",
+            "response": {
+              "output": "screen 5\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 4edf8d4351bf>"
+            },
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_6", "name": "phone_tap", "args": {"ref": 6}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_6",
+            "name": "phone_tap",
+            "response": {
+              "output": "screen 6\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 c97baaf24c92>"
+            },
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_7", "name": "phone_tap", "args": {"ref": 7}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_7",
+            "name": "phone_tap",
+            "response": {
+              "output": "screen 7\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 902db4b565c3>"
+            },
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_8", "name": "phone_tap", "args": {"ref": 8}}}]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "functionResponse": {
+            "id": "call_8",
+            "name": "phone_tap",
+            "response": {
+              "output": "screen 8\nrow of a long list of items\nrow of a long list o…<40612 bytes, sha256 696a914df1c3>"
+            },
+            "parts": [{"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AECAw=="}}]
+          }
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "functionDeclarations": [
+        {
+          "name": "phone_observe",
+          "description": "Look at the screen.",
+          "parametersJsonSchema": {"properties": {}, "type": "object"}
+        },
+        {
+          "name": "phone_tap",
+          "description": "Tap a thing on the screen.",
+          "parametersJsonSchema": {
+            "properties": {"ref": {"description": "The ref.", "type": "integer"}},
+            "required": ["ref"],
+            "type": "object"
+          }
+        },
+        {
+          "name": "remember",
+          "description": "Keep a note.",
+          "parametersJsonSchema": {"properties": {}, "type": "object"}
+        },
+        {
+          "name": "finish",
+          "description": "End the task.",
+          "parametersJsonSchema": {"properties": {"outcome": {"type": "string"}}, "type": "object"}
+        }
+      ]
+    }
+  ],
+  "generationConfig": {"thinkingConfig": {"includeThoughts": true, "thinkingLevel": "MEDIUM"}}
+}

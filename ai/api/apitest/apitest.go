@@ -5,8 +5,10 @@ package apitest
 
 import (
 	"bytes"
+	"encoding/binary"
 	"encoding/json"
 	"fmt"
+	"hash/crc32"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -14,12 +16,13 @@ import (
 )
 
 // Write answers r with status and body. A 200 body is a whole answer of
-// the API r went to, Anthropic's Messages, Chat Completions or Responses,
-// and goes out as that API's stream; any other body goes out as it is.
+// the API r went to, Anthropic's Messages, Chat Completions, Responses,
+// Gemini's generateContent or Bedrock's Converse, and goes out as that
+// API's stream; any other body goes out as it is.
 func Write(w http.ResponseWriter, r *http.Request, status int, body string) {
 	if status == http.StatusOK {
 		if b, err := Stream(r.URL.Path, []byte(body)); err == nil && b != nil {
-			w.Header().Set("Content-Type", "text/event-stream")
+			w.Header().Set("Content-Type", mediaType(r.URL.Path))
 			w.WriteHeader(status)
 			w.Write(b)
 			return
@@ -49,6 +52,14 @@ func Response(r *http.Request, status int, body string) *http.Response {
 	return resp
 }
 
+// mediaType is the type of the stream of the API at path.
+func mediaType(path string) string {
+	if strings.HasSuffix(path, "/converse-stream") {
+		return "application/vnd.amazon.eventstream"
+	}
+	return "text/event-stream"
+}
+
 // Stream is the stream of events of body, a whole answer of the API at
 // path; nil when path is none of the APIs.
 func Stream(path string, body []byte) ([]byte, error) {
@@ -61,6 +72,10 @@ func Stream(path string, body []byte) ([]byte, error) {
 		err = s.chat(body)
 	case strings.HasSuffix(path, "/responses"):
 		err = s.responses(body)
+	case strings.HasSuffix(path, ":streamGenerateContent"):
+		err = s.google(body)
+	case strings.HasSuffix(path, "/converse-stream"):
+		err = s.bedrock(body)
 	default:
 		return nil, nil
 	}
@@ -338,4 +353,136 @@ func (s *stream) responses(body []byte) error {
 	}
 	ev(end, map[string]any{"response": json.RawMessage(body)})
 	return nil
+}
+
+func (s *stream) google(body []byte) error {
+	var resp struct {
+		Candidates []struct {
+			Content struct {
+				Parts []map[string]any `json:"parts"`
+			} `json:"content"`
+			FinishReason string `json:"finishReason"`
+		} `json:"candidates"`
+		UsageMetadata json.RawMessage `json:"usageMetadata"`
+	}
+	if err := json.Unmarshal(body, &resp); err != nil {
+		return err
+	}
+	if len(resp.Candidates) == 0 {
+		var v map[string]any
+		json.Unmarshal(body, &v)
+		s.data(v)
+		return nil
+	}
+	c := resp.Candidates[0]
+	part := func(p map[string]any) {
+		s.data(map[string]any{"candidates": []any{map[string]any{"content": map[string]any{"role": "model", "parts": []any{p}}}}})
+	}
+	for _, p := range c.Content.Parts {
+		text, ok := p["text"].(string)
+		if !ok {
+			part(p)
+			continue
+		}
+		hs := append(halves(text), "")
+		for i, h := range hs {
+			d := map[string]any{"text": h}
+			if p["thought"] != nil {
+				d["thought"] = p["thought"]
+			}
+			if i == len(hs)-1 && p["thoughtSignature"] != nil {
+				d["thoughtSignature"] = p["thoughtSignature"]
+			}
+			part(d)
+		}
+	}
+	end := map[string]any{"candidates": []any{map[string]any{
+		"content": map[string]any{"role": "model", "parts": []any{map[string]any{"text": ""}}}, "finishReason": c.FinishReason,
+	}}}
+	if resp.UsageMetadata != nil {
+		end["usageMetadata"] = resp.UsageMetadata
+	}
+	s.data(end)
+	return nil
+}
+
+func (s *stream) bedrock(body []byte) error {
+	var resp struct {
+		Output struct {
+			Message struct {
+				Content []struct {
+					Text    *string `json:"text"`
+					ToolUse *struct {
+						ToolUseID string          `json:"toolUseId"`
+						Name      string          `json:"name"`
+						Input     json.RawMessage `json:"input"`
+					} `json:"toolUse"`
+					Reasoning *struct {
+						Text *struct {
+							Text      string `json:"text"`
+							Signature string `json:"signature"`
+						} `json:"reasoningText"`
+						Redacted []byte `json:"redactedContent"`
+					} `json:"reasoningContent"`
+				} `json:"content"`
+			} `json:"message"`
+		} `json:"output"`
+		StopReason string          `json:"stopReason"`
+		Usage      json.RawMessage `json:"usage"`
+	}
+	if err := json.Unmarshal(body, &resp); err != nil {
+		return err
+	}
+	s.aws("messageStart", map[string]any{"role": "assistant"})
+	for i, b := range resp.Output.Message.Content {
+		delta := func(d map[string]any) {
+			s.aws("contentBlockDelta", map[string]any{"contentBlockIndex": i, "delta": d})
+		}
+		switch {
+		case b.Text != nil:
+			for _, h := range halves(*b.Text) {
+				delta(map[string]any{"text": h})
+			}
+		case b.ToolUse != nil:
+			s.aws("contentBlockStart", map[string]any{"contentBlockIndex": i, "start": map[string]any{
+				"toolUse": map[string]any{"toolUseId": b.ToolUse.ToolUseID, "name": b.ToolUse.Name}}})
+			for _, h := range halves(string(b.ToolUse.Input)) {
+				delta(map[string]any{"toolUse": map[string]any{"input": h}})
+			}
+		case b.Reasoning != nil && b.Reasoning.Text != nil:
+			for _, h := range halves(b.Reasoning.Text.Text) {
+				delta(map[string]any{"reasoningContent": map[string]any{"text": h}})
+			}
+			delta(map[string]any{"reasoningContent": map[string]any{"signature": b.Reasoning.Text.Signature}})
+		case b.Reasoning != nil:
+			data := b.Reasoning.Redacted
+			for _, h := range [][]byte{data[:len(data)/2], data[len(data)/2:]} {
+				delta(map[string]any{"reasoningContent": map[string]any{"redactedContent": h}})
+			}
+		}
+		s.aws("contentBlockStop", map[string]any{"contentBlockIndex": i})
+	}
+	s.aws("messageStop", map[string]any{"stopReason": resp.StopReason})
+	s.aws("metadata", map[string]any{"usage": resp.Usage, "metrics": map[string]any{"latencyMs": 1}})
+	return nil
+}
+
+func (s *stream) aws(typ string, payload map[string]any) {
+	b, _ := json.Marshal(payload)
+	s.b.Write(AWSMessage(map[string]string{":message-type": "event", ":event-type": typ, ":content-type": "application/json"}, b))
+}
+
+// AWSMessage is a message of AWS's event stream with headers, all strings,
+// and a payload.
+func AWSMessage(headers map[string]string, payload []byte) []byte {
+	var hs []byte
+	for name, v := range headers {
+		hs = append(append(hs, byte(len(name))), name...)
+		hs = append(binary.BigEndian.AppendUint16(append(hs, 7), uint16(len(v))), v...)
+	}
+	b := binary.BigEndian.AppendUint32(nil, uint32(16+len(hs)+len(payload)))
+	b = binary.BigEndian.AppendUint32(b, uint32(len(hs)))
+	b = binary.BigEndian.AppendUint32(b, crc32.ChecksumIEEE(b))
+	b = append(append(b, hs...), payload...)
+	return binary.BigEndian.AppendUint32(b, crc32.ChecksumIEEE(b))
 }

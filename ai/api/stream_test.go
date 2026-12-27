@@ -159,6 +159,12 @@ func TestStreamErrorKinds(t *testing.T) {
 		{"messages, too long", readMessages,
 			"event: error\ndata: " + `{"type":"error","error":{"type":"invalid_request_error","message":"prompt is too long: 1000001 tokens"}}` + "\n\n",
 			ai.ErrOverflow},
+		{"gemini, overloaded", readGoogle,
+			`data: {"error":{"code":503,"message":"The model is overloaded.","status":"UNAVAILABLE"}}` + "\n\n", ai.ErrServer},
+		{"gemini, a call it could not write", readGoogle,
+			`data: {"candidates":[{"finishReason":"MALFORMED_FUNCTION_CALL"}]}` + "\n\n", ai.ErrServer},
+		{"gemini, cut off", readGoogle,
+			`data: {"candidates":[{"content":{"parts":[{"text":"Tap"}]}}]}` + "\n\n", ai.ErrUnreachable},
 	} {
 		_, err := readSSE(tt.rd, tt.body)
 		var ae *ai.APIError
@@ -233,7 +239,7 @@ func TestStreamCutOff(t *testing.T) {
 // TestStreamFixtures reads each recorded stream at every split into the
 // same events and message, the ones in its .txt file.
 func TestStreamFixtures(t *testing.T) {
-	readers := map[string]func(io.Reader, *out) error{"anthropic": readMessages, "chat": readChat, "responses": readResponses}
+	readers := map[string]func(io.Reader, *out) error{"anthropic": readMessages, "chat": readChat, "responses": readResponses, "google": readGoogle}
 	files, err := filepath.Glob("testdata/sse/*.sse")
 	if err != nil {
 		t.Fatal(err)

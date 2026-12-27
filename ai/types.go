@@ -10,9 +10,13 @@ import (
 type API string
 
 const (
-	APIAnthropicMessages API = "anthropic-messages"
-	APIOpenAICompletions API = "openai-completions"
-	APIOpenAIResponses   API = "openai-responses"
+	APIAnthropicMessages     API = "anthropic-messages"
+	APIOpenAICompletions     API = "openai-completions"
+	APIOpenAIResponses       API = "openai-responses"
+	APIAzureOpenAIResponses  API = "azure-openai-responses"
+	APIGoogleGenerativeAI    API = "google-generative-ai"
+	APIGoogleVertex          API = "google-vertex"
+	APIBedrockConverseStream API = "bedrock-converse-stream"
 	// APISystemOne is TypeSafe's: its models choose (Models.Choose) and
 	// hold no conversation.
 	APISystemOne API = "systemone"
@@ -52,6 +56,10 @@ type Context struct {
 
 // Options are what a request needs besides the conversation.
 type Options struct {
+	// APIKey is the secret that says whose the request is, in the form the
+	// service gives it out: an API key; for Vertex AI also the JSON of a
+	// Google credentials file, a service account's or a person's; for
+	// Bedrock also AWS access keys (api.AWSKeys).
 	APIKey string
 	// SessionID names the conversation to a service that asks for it
 	// (x-opencode-session).

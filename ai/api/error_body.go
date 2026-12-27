@@ -10,15 +10,21 @@ import (
 	"github.com/zero-agentic/harness/ai"
 )
 
-// errorMessage is the message of an error's body: error.message,
-// detail.message (TypeSafe's, whose type alone says an overflow), the
-// title of a web page, or the start of the body. A firewall in front of
-// the API, such as Cloudflare's, answers with a web page whose start is
-// only markup and whose title says what happened.
+// errorMessage is the message of an error's body: error.message, which
+// Vertex AI may answer in a list of one, message (AWS's), detail.message
+// (TypeSafe's, whose type alone says an overflow), the title of a web
+// page, or the start of the body. A firewall in front of the API, such as
+// Cloudflare's, answers with a web page whose start is only markup and
+// whose title says what happened.
 func errorMessage(data []byte) string {
+	var list []json.RawMessage
+	if json.Unmarshal(data, &list) == nil && len(list) == 1 {
+		data = list[0]
+	}
 	var e struct {
-		Error  json.RawMessage `json:"error"`
-		Detail json.RawMessage `json:"detail"`
+		Error   json.RawMessage `json:"error"`
+		Detail  json.RawMessage `json:"detail"`
+		Message json.RawMessage `json:"message"`
 	}
 	if json.Unmarshal(data, &e) == nil && len(e.Error) > 0 {
 		var m struct {
@@ -42,7 +48,11 @@ func errorMessage(data []byte) string {
 		}
 		return d.Message
 	}
-	s := strings.TrimSpace(string(data))
+	var s string
+	if json.Unmarshal(e.Message, &s) == nil && s != "" {
+		return s
+	}
+	s = strings.TrimSpace(string(data))
 	if t := pageTitle(s); t != "" {
 		s = t
 	}
@@ -72,7 +82,7 @@ func pageTitle(s string) string {
 func kindOf(status int, message string) ai.ErrorKind {
 	m := strings.ToLower(message)
 	switch {
-	case status == http.StatusUnauthorized:
+	case status == http.StatusUnauthorized || (status == http.StatusBadRequest || status == http.StatusForbidden) && keyRefused(m):
 		return ai.ErrAuth
 	case status == http.StatusForbidden:
 		return ai.ErrForbidden
@@ -96,6 +106,20 @@ func kindOf(status int, message string) ai.ErrorKind {
 		return ai.ErrNoTools
 	}
 	return ai.ErrRejected
+}
+
+// keyRefused reports whether a service's message, lowercase, says the key
+// is wrong: Google answers it with 400 and AWS with 403.
+func keyRefused(m string) bool {
+	for _, s := range []string{
+		"api key not valid", "api key expired", "make sure your api key is valid",
+		"the security token included in the request is", "the request signature we calculated does not match",
+	} {
+		if strings.Contains(m, s) {
+			return true
+		}
+	}
+	return false
 }
 
 // pointsAtResponses reports whether a service's message, lowercase, says

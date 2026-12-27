@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"regexp"
+	"slices"
 
 	"github.com/zero-agentic/harness/ai"
 )
@@ -116,4 +117,38 @@ func transformMessages(msgs []ai.Message, m ai.Model, api ai.API) []ai.Message {
 	}
 	closePending()
 	return out
+}
+
+// The APIs whose results carry their own pictures (Gemini's, Bedrock's)
+// send of a message its text and its pictures. Pictures that are cleared,
+// whose bytes the harness may have let go, or that the model does not read
+// (noImages) are a note in the text.
+
+// userSays is what a message of the person's says.
+func userSays(m ai.UserMessage, noImages bool) (string, []ai.ImageContent) {
+	return says(m.Text(), m.Images(), m.Cleared, noImages, ai.NoImagesText)
+}
+
+// resultSays is what a tool's result says.
+func resultSays(m ai.ToolResultMessage, noImages bool) (string, []ai.ImageContent) {
+	if m.Cleared {
+		return ai.ClearedText, nil
+	}
+	return says(m.Text(), m.Images(), false, noImages, ai.NoImageText)
+}
+
+func says(text string, images []ai.ImageContent, cleared, noImages bool, note string) (string, []ai.ImageContent) {
+	forgotten := func(im ai.ImageContent) bool { return len(im.Data) == 0 }
+	switch {
+	case len(images) == 0:
+		return text, nil
+	case cleared || slices.ContainsFunc(images, forgotten):
+		note = ai.ClearedText
+	case !noImages:
+		return text, images
+	}
+	if text != "" {
+		note = text + "\n" + note
+	}
+	return note, nil
 }

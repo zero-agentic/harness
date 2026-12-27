@@ -24,7 +24,9 @@ func TestServices(t *testing.T) {
 		} else {
 			names[n] = true
 		}
-		if s.API != ai.APIAnthropicMessages && s.API != ai.APIOpenAICompletions && s.API != ai.APISystemOne {
+		switch s.API {
+		case ai.APIAnthropicMessages, ai.APIOpenAICompletions, ai.APIGoogleGenerativeAI, ai.APISystemOne:
+		default:
 			t.Errorf("%s: API %q", s.ID, s.API)
 		}
 		switch {
@@ -111,6 +113,25 @@ func TestNormalize(t *testing.T) {
 	// A dated name is its model, and keeps its name.
 	if m = Normalize(ai.Model{ID: "claude-sonnet-5-5-20261001"}); m.Cost == nil || m.Name != "" {
 		t.Fatalf("%+v", m)
+	}
+	// Another cloud's model is what the catalog knows of its vendor's.
+	for _, c := range []struct {
+		api    ai.API
+		id     string
+		priced bool
+	}{
+		{ai.APIGoogleGenerativeAI, "gemini-4-hydrogen", true},
+		{ai.APIGoogleVertex, "gemini-4-hydrogen-001", true},
+		{ai.APIAzureOpenAIResponses, "gpt-6.1-terra", true},
+		{ai.APIBedrockConverseStream, "global.anthropic.claude-opus-5-6-v1:0", false},
+	} {
+		m := Normalize(ai.Model{Provider: "custom-1", API: c.api, ID: c.id})
+		if m.API != c.api || m.ID != c.id || !m.Reasoning || m.ContextWindow == 0 || (m.Cost != nil) != c.priced || m.ResponsesCompat != nil {
+			t.Errorf("%s: %+v", c.id, m)
+		}
+	}
+	if m = Normalize(ai.Model{Provider: "custom-1", API: ai.APIBedrockConverseStream, ID: "amazon.nova-pro-v1:0"}); m.Reasoning || m.ContextWindow != 0 {
+		t.Errorf("%+v", m)
 	}
 	// Normalizing twice changes nothing.
 	for _, m := range []ai.Model{{}, {Provider: "deepseek"}, {Provider: CustomOpenAI, ID: "x", BaseURL: "https://a/b/"}, {Provider: "kimi-cn"}} {

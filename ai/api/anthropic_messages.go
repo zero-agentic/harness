@@ -122,6 +122,9 @@ type (
 	}
 )
 
+// redactedThinking stands for thinking the service sends only encrypted.
+const redactedThinking = "[Reasoning redacted]"
+
 var ephemeral = &anCache{Type: "ephemeral"}
 
 // sendMessages sends the conversation over the Messages API and reads its
@@ -171,7 +174,7 @@ func sendMessages(ctx context.Context, r request, o *out) error {
 	if err != nil {
 		return err
 	}
-	rc, err := openStream(ctx, r.client(), strings.TrimRight(base, "/")+"/v1/messages", anHeader(r.APIKey, official, betas), body)
+	rc, err := openStream(ctx, r.client(), strings.TrimRight(base, "/")+"/v1/messages", anHeader(r.APIKey, official, betas), body, serverSentEvents)
 	if err != nil {
 		return err
 	}
@@ -270,7 +273,7 @@ func readMessages(body io.Reader, o *out) error {
 			case "thinking":
 				c = ai.ThinkingContent{Thinking: b.Thinking, ThinkingSignature: b.Signature}
 			case "redacted_thinking":
-				c = ai.ThinkingContent{Thinking: "[Reasoning redacted]", ThinkingSignature: b.Data, Redacted: true}
+				c = ai.ThinkingContent{Thinking: redactedThinking, ThinkingSignature: b.Data, Redacted: true}
 			case "tool_use":
 				c = ai.ToolCall{ID: b.ID, Name: b.Name}
 			case "fallback":

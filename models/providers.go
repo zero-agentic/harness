@@ -30,7 +30,10 @@ var (
 
 // APIs are the APIs a provider the person added may speak, in the order
 // Settings offers them.
-var APIs = []ai.API{ai.APIOpenAICompletions, ai.APIOpenAIResponses, ai.APIAnthropicMessages}
+var APIs = []ai.API{
+	ai.APIOpenAICompletions, ai.APIOpenAIResponses, ai.APIAnthropicMessages, ai.APIGoogleGenerativeAI,
+	ai.APIGoogleVertex, ai.APIAzureOpenAIResponses, ai.APIBedrockConverseStream,
+}
 
 // customPrefix starts the ID of a provider the person added.
 const customPrefix = "custom-"
@@ -142,7 +145,7 @@ func (p Provider) KeyName() string { return providers.KeyName(p.ID) }
 // LLM is the model m of the provider as a task names it: its Cost is the
 // person's price, and Describe resolves the rest.
 func (p Provider) LLM(m Model) ai.Model {
-	return ai.Model{Provider: p.ID, API: p.APIOf(), ID: m.ID, BaseURL: p.BaseURL, Cost: m.Price}
+	return ai.Model{Provider: p.ID, API: p.APIOf(), ID: m.ID, Name: m.Name, BaseURL: p.BaseURL, Cost: m.Price}
 }
 
 // Model returns the provider's model of an ID.

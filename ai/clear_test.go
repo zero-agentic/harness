@@ -80,11 +80,35 @@ func TestClearOldLeavesClaude(t *testing.T) {
 			}
 		}
 	}
+	for _, m := range []Model{
+		{API: APIBedrockConverseStream, ID: "global.anthropic.claude-opus-5-6-v1:0"},
+		{API: APIBedrockConverseStream, ID: "arn:aws:bedrock:us-east-1:1:application-inference-profile/a", Name: "Claude Opus 5.6"},
+	} {
+		msgs := toolRuns(slices.Repeat([]int{KeepChars}, 7)...)
+		ClearOld(m, msgs, nil)
+		if got := clearedAt(msgs); len(got) != 0 {
+			t.Errorf("%s: %v", m.ID, got)
+		}
+	}
 	// A deployment with a name of its own, whose answers name the model.
 	msgs := append(toolRuns(slices.Repeat([]int{KeepChars}, 7)...), AssistantMessage{Provider: "custom-1", Model: "prod", ResponseModel: "claude-opus-5-6"})
 	ClearOld(Model{Provider: "custom-1", API: APIAnthropicMessages, ID: "prod", BaseURL: custom.BaseURL}, msgs, nil)
 	if got := clearedAt(msgs); len(got) != 0 {
 		t.Errorf("a deployment: %v", got)
+	}
+}
+
+// Google's and Amazon's other models keep only the last results.
+func TestClearOldElsewhere(t *testing.T) {
+	for _, m := range []Model{
+		{API: APIGoogleGenerativeAI, ID: "gemini-4-hydrogen"}, {API: APIGoogleVertex, ID: "gemini-4-hydrogen"},
+		{API: APIBedrockConverseStream, ID: "amazon.nova-pro-v1:0"}, {API: APIAzureOpenAIResponses, ID: "gpt-6.1-terra"},
+	} {
+		msgs := toolRuns(slices.Repeat([]int{KeepChars}, 7)...)
+		ClearOld(m, msgs, nil)
+		if got := clearedAt(msgs); len(got) != 7-KeepResults {
+			t.Errorf("%s: %v", m.API, got)
+		}
 	}
 }
 

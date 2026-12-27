@@ -191,6 +191,64 @@ func responsesReply(a answer) reply {
 	})}
 }
 
+func googleReply(a answer) reply {
+	parts := []any{}
+	if a.think != "" {
+		parts = append(parts, map[string]any{"text": a.think, "thought": true})
+	}
+	sign := func(p map[string]any) map[string]any {
+		if a.think != "" {
+			p["thoughtSignature"] = "c2ln"
+		}
+		return p
+	}
+	if a.text != "" {
+		p := map[string]any{"text": a.text}
+		if len(a.calls) == 0 {
+			p = sign(p)
+		}
+		parts = append(parts, p)
+	}
+	for i, c := range a.calls {
+		p := map[string]any{"functionCall": map[string]any{"id": c.id, "name": c.name, "args": json.RawMessage(c.arguments())}}
+		if i == 0 {
+			p = sign(p)
+		}
+		parts = append(parts, p)
+	}
+	finish := "STOP"
+	if a.refuse {
+		finish = "SAFETY"
+	}
+	return reply{200, mustJSON(map[string]any{
+		"candidates":    []any{map[string]any{"content": map[string]any{"role": "model", "parts": parts}, "finishReason": finish}},
+		"usageMetadata": map[string]any{"promptTokenCount": 10, "candidatesTokenCount": 5},
+	})}
+}
+
+func bedrockReply(a answer) reply {
+	content := []any{}
+	if a.think != "" {
+		content = append(content, map[string]any{"reasoningContent": map[string]any{
+			"reasoningText": map[string]any{"text": a.think, "signature": "sig-" + a.think}}})
+	}
+	if a.text != "" {
+		content = append(content, map[string]any{"text": a.text})
+	}
+	stop := "end_turn"
+	for _, c := range a.calls {
+		content = append(content, map[string]any{"toolUse": map[string]any{"toolUseId": c.id, "name": c.name, "input": json.RawMessage(c.arguments())}})
+		stop = "tool_use"
+	}
+	if a.refuse {
+		stop = "content_filtered"
+	}
+	return reply{200, mustJSON(map[string]any{
+		"output":     map[string]any{"message": map[string]any{"role": "assistant", "content": content}},
+		"stopReason": stop, "usage": map[string]any{"inputTokens": 10, "outputTokens": 5, "totalTokens": 15},
+	})}
+}
+
 // kind is one way a conversation reaches a service.
 type kind struct {
 	name  string
@@ -235,6 +293,24 @@ var kinds = []kind{
 	{name: "responses", reply: responsesReply, responses: true,
 		cfg: func(base string) ai.Model {
 			return ai.Model{Provider: "openai-compatible", API: ai.APIOpenAICompletions, ID: "gpt-6.1-terra", BaseURL: base + "/v1"}
+		}},
+	{name: "azure", reply: responsesReply,
+		cfg: func(base string) ai.Model {
+			return ai.Model{Provider: "custom-1", API: ai.APIAzureOpenAIResponses, ID: "terra-deployment", BaseURL: base + "/openai?api-version=2025-04-01-preview"}
+		}},
+	{name: "google", reply: googleReply,
+		cfg: func(base string) ai.Model {
+			return ai.Model{Provider: "custom-1", API: ai.APIGoogleGenerativeAI, ID: "gemini-4-hydrogen", BaseURL: base + "/v1beta", Reasoning: true}
+		}},
+	{name: "vertex", reply: googleReply,
+		cfg: func(base string) ai.Model {
+			return ai.Model{Provider: "custom-1", API: ai.APIGoogleVertex, ID: "gemini-2.5-flash", BaseURL: base + "/v1/projects/p/locations/global", Reasoning: true}
+		}},
+	{name: "bedrock", reply: bedrockReply,
+		cfg: func(base string) ai.Model {
+			m := claude55("global.anthropic.claude-opus-5-6-v1:0", nil)
+			m.Provider, m.API, m.BaseURL = "custom-1", ai.APIBedrockConverseStream, base
+			return m
 		}},
 }
 
@@ -844,9 +920,11 @@ func scenarioNoTools(e *env) {
 
 // switchFrom is, for each kind, the kind a conversation switches to it
 // from: Messages to Chat Completions, Chat Completions with its reasoning to
-// Messages, Chat Completions to Responses, and Anthropic's own API to
-// another service that speaks Messages.
-var switchFrom = map[string]string{"chat": "anthropic", "anthropic": "chat", "responses": "chat", "anthropic-custom": "anthropic"}
+// Messages, Chat Completions to Responses, to Azure and to Gemini, and
+// Anthropic's own API to another service that speaks Messages, to Vertex AI
+// and to Bedrock.
+var switchFrom = map[string]string{"chat": "anthropic", "anthropic": "chat", "responses": "chat", "anthropic-custom": "anthropic",
+	"azure": "chat", "google": "chat", "vertex": "anthropic", "bedrock": "anthropic"}
 
 func kindNamed(name string) kind {
 	for _, k := range kinds {
@@ -1049,15 +1127,15 @@ var recordedScenarios = []struct {
 }{
 	{"steps", scenarioSteps, nil},
 	{"trim", scenarioTrim, nil},
-	{"noimages", scenarioNoImages, []string{"chat", "responses"}},
+	{"noimages", scenarioNoImages, []string{"chat", "responses", "azure"}},
 	{"failure", scenarioFailure, nil},
 	{"fallback", scenarioFallback, []string{"anthropic"}},
 	{"chatfirst", scenarioChatFirst, []string{"chat"}},
 	{"shared", scenarioShared, nil},
 	{"opencode", scenarioOpenCode, []string{"chat", "responses"}},
 	{"nokey", scenarioNoKey, nil},
-	{"trimstraddle", scenarioTrimStraddle, []string{"anthropic-custom", "chat", "responses"}},
-	{"trimshared", scenarioTrimShared, []string{"anthropic-custom", "chat", "responses"}},
+	{"trimstraddle", scenarioTrimStraddle, []string{"anthropic-custom", "chat", "responses", "google"}},
+	{"trimshared", scenarioTrimShared, []string{"anthropic-custom", "chat", "responses", "google"}},
 	{"trimdropped", scenarioTrimDropped, []string{"chat", "responses"}},
 	{"failtrim", scenarioFailTrim, []string{"anthropic-custom", "chat", "responses"}},
 	{"refusal", scenarioRefusal, nil},

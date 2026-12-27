@@ -20,12 +20,18 @@ var idleTimeout = 2 * time.Minute
 // errIdle cuts off a request whose answer stopped coming.
 var errIdle = errors.New("the API sent nothing for too long")
 
+// The media types of an answer's stream of events.
+const (
+	serverSentEvents = "text/event-stream"
+	awsEventStream   = "application/vnd.amazon.eventstream"
+)
+
 // openStream sends a request's body to an API and returns the answer's
-// stream of events, trying twice more after a rate limit, a server's error
-// or a connection that failed before the answer began. The stream fails
-// when no byte of it comes for idleTimeout.
-func openStream(ctx context.Context, hc *http.Client, url string, header http.Header, body []byte) (io.ReadCloser, error) {
-	return retried(ctx, func() (io.ReadCloser, bool, error) { return openOnce(ctx, hc, url, header, body) })
+// stream of events, of the media type events, trying twice more after a
+// rate limit, a server's error or a connection that failed before the
+// answer began. The stream fails when no byte of it comes for idleTimeout.
+func openStream(ctx context.Context, hc *http.Client, url string, header http.Header, body []byte, events string) (io.ReadCloser, error) {
+	return retried(ctx, func() (io.ReadCloser, bool, error) { return openOnce(ctx, hc, url, header, body, events) })
 }
 
 // retried is what send returns, sent twice more while it reports that its
@@ -52,7 +58,7 @@ func retried[T any](ctx context.Context, send func() (T, bool, error)) (T, error
 
 // openOnce sends one request, and reports whether a failure is worth
 // trying again. A 2xx answer must be a stream of events.
-func openOnce(parent context.Context, hc *http.Client, url string, header http.Header, body []byte) (io.ReadCloser, bool, error) {
+func openOnce(parent context.Context, hc *http.Client, url string, header http.Header, body []byte, events string) (io.ReadCloser, bool, error) {
 	ctx, cancel := context.WithCancelCause(parent)
 	idle := time.AfterFunc(idleTimeout, func() { cancel(errIdle) })
 	fail := func(retry bool, err error) (io.ReadCloser, bool, error) {
@@ -78,7 +84,7 @@ func openOnce(parent context.Context, hc *http.Client, url string, header http.H
 		resp.Body.Close()
 		return fail(resp.StatusCode == http.StatusTooManyRequests || resp.StatusCode >= 500, answerError(resp, data))
 	}
-	if mt, _, _ := mime.ParseMediaType(resp.Header.Get("Content-Type")); mt != "text/event-stream" {
+	if mt, _, _ := mime.ParseMediaType(resp.Header.Get("Content-Type")); mt != events {
 		resp.Body.Close()
 		return fail(false, &ai.APIError{Kind: ai.ErrBadAnswer, Message: "the API answered without a stream of events"})
 	}
@@ -138,7 +144,8 @@ func (b *streamBody) Close() error {
 }
 
 // requestOnce sends one request whose answer is JSON, and reports whether a
-// failure is worth trying again.
+// failure is worth trying again. A body is JSON unless header says what it
+// is.
 func requestOnce(ctx context.Context, hc *http.Client, method, url string, header http.Header, body []byte) ([]byte, bool, error) {
 	var rd io.Reader
 	if body != nil {
@@ -149,7 +156,7 @@ func requestOnce(ctx context.Context, hc *http.Client, method, url string, heade
 		return nil, false, err
 	}
 	req.Header = header.Clone()
-	if body != nil {
+	if body != nil && req.Header.Get("Content-Type") == "" {
 		req.Header.Set("Content-Type", "application/json")
 	}
 	resp, err := hc.Do(req)

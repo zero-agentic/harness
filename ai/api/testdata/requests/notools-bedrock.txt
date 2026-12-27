@@ -1,0 +1,58 @@
+# 1 the task
+
+=== request 1
+POST /model/global.anthropic.claude-opus-5-6-v1%3A0/converse-stream
+Authorization: Bearer <KEY 1>
+Content-Type: application/json
+
+{
+  "system": [
+    {"text": "You operate a phone.\nBe brief & careful: <task> is the person's."},
+    {"cachePoint": {"type": "default"}}
+  ],
+  "messages": [
+    {
+      "role": "user",
+      "content": [{"text": "<task>Open Settings & read the version.</task>"}, {"cachePoint": {"type": "default"}}]
+    }
+  ],
+  "inferenceConfig": {"maxTokens": 16000},
+  "additionalModelRequestFields": {
+    "anthropic_beta": ["thinking-binding-controls-2026-08-01"],
+    "output_config": {"effort": "medium"},
+    "thinking": {
+      "block_binding": {"prefix_mismatch_behavior": "drop_block"},
+      "display": "summarized",
+      "type": "adaptive"
+    }
+  }
+}
+
+# 2 another message
+
+=== request 2
+POST /model/global.anthropic.claude-opus-5-6-v1%3A0/converse-stream
+Authorization: Bearer <KEY 1>
+Content-Type: application/json
+
+{
+  "system": [
+    {"text": "You operate a phone.\nBe brief & careful: <task> is the person's."},
+    {"cachePoint": {"type": "default"}}
+  ],
+  "messages": [
+    {"role": "user", "content": [{"text": "<task>Open Settings & read the version.</task>"}]},
+    {"role": "assistant", "content": [{"text": "Hello."}]},
+    {"role": "user", "content": [{"text": "And?"}, {"cachePoint": {"type": "default"}}]}
+  ],
+  "inferenceConfig": {"maxTokens": 16000},
+  "additionalModelRequestFields": {
+    "anthropic_beta": ["thinking-binding-controls-2026-08-01"],
+    "output_config": {"effort": "medium"},
+    "thinking": {
+      "block_binding": {"prefix_mismatch_behavior": "drop_block"},
+      "display": "summarized",
+      "type": "adaptive"
+    }
+  }
+}

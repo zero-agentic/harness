@@ -1,0 +1,29 @@
+# 1 the task
+
+=== request 1
+POST /v1/projects/p/locations/global/publishers/google/models/gemini-2.5-flash:streamGenerateContent?alt=sse
+Content-Type: application/json
+X-Goog-Api-Key: <KEY 1>
+
+{
+  "systemInstruction": {"parts": [{"text": "You operate a phone.\nBe brief & careful: <task> is the person's."}]},
+  "contents": [{"role": "user", "parts": [{"text": "<task>Open Settings & read the version.</task>"}]}],
+  "generationConfig": {"thinkingConfig": {"includeThoughts": true, "thinkingBudget": 8192}}
+}
+
+# 2 another message
+
+=== request 2
+POST /v1/projects/p/locations/global/publishers/google/models/gemini-2.5-flash:streamGenerateContent?alt=sse
+Content-Type: application/json
+X-Goog-Api-Key: <KEY 1>
+
+{
+  "systemInstruction": {"parts": [{"text": "You operate a phone.\nBe brief & careful: <task> is the person's."}]},
+  "contents": [
+    {"role": "user", "parts": [{"text": "<task>Open Settings & read the version.</task>"}]},
+    {"role": "model", "parts": [{"text": "Hello."}]},
+    {"role": "user", "parts": [{"text": "And?"}]}
+  ],
+  "generationConfig": {"thinkingConfig": {"includeThoughts": true, "thinkingBudget": 8192}}
+}

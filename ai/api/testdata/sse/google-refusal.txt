@@ -1,0 +1,23 @@
+start
+text_start 0 1
+text_delta 0 To do
+text 0
+done refused
+
+{
+  "API": "",
+  "Provider": "",
+  "Model": "m",
+  "ResponseModel": "",
+  "Usage": {
+    "Input": 10,
+    "Output": 0,
+    "CacheRead": 0,
+    "CacheWrite": 0,
+    "TotalTokens": 10
+  },
+  "StopReason": "refused",
+  "ErrorMessage": "",
+  "Effort": "",
+  "Content": []
+}

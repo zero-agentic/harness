@@ -1,0 +1,56 @@
+start
+thinking_start 0 1
+thinking_delta 0 **Look** 
+thinking_delta 0 first.
+thinking 0
+text_start 1 2
+text_delta 1 Tapping.
+text 1
+toolcall_start 2 3
+toolcall_delta 2 {"ref":3}
+toolcall 2 tap
+toolcall_start 3 4
+toolcall 3 observe
+done toolUse
+
+{
+  "API": "",
+  "Provider": "",
+  "Model": "m",
+  "ResponseModel": "",
+  "Usage": {
+    "Input": 60,
+    "Output": 27,
+    "CacheRead": 40,
+    "CacheWrite": 0,
+    "TotalTokens": 127
+  },
+  "StopReason": "toolUse",
+  "ErrorMessage": "",
+  "Effort": "",
+  "Content": [
+    {
+      "type": "thinking",
+      "thinking": "**Look** first."
+    },
+    {
+      "type": "text",
+      "text": "Tapping."
+    },
+    {
+      "type": "toolCall",
+      "id": "fc1",
+      "name": "tap",
+      "arguments": {
+        "ref": 3
+      },
+      "thoughtSignature": "c2ln"
+    },
+    {
+      "type": "toolCall",
+      "id": "fc2",
+      "name": "observe",
+      "arguments": {}
+    }
+  ]
+}

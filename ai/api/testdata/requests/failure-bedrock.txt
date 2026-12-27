@@ -1,0 +1,763 @@
+# 1 the task
+
+=== request 1
+POST /model/global.anthropic.claude-opus-5-6-v1%3A0/converse-stream
+Authorization: Bearer <KEY 1>
+Content-Type: application/json
+
+{
+  "system": [
+    {"text": "You operate a phone.\nBe brief & careful: <task> is the person's."},
+    {"cachePoint": {"type": "default"}}
+  ],
+  "messages": [
+    {
+      "role": "user",
+      "content": [{"text": "<task>Open Settings & read the version.</task>"}, {"cachePoint": {"type": "default"}}]
+    }
+  ],
+  "toolConfig": {
+    "tools": [
+      {
+        "toolSpec": {
+          "name": "phone_observe",
+          "description": "Look at the screen.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "phone_tap",
+          "description": "Tap a thing on the screen.",
+          "inputSchema": {
+            "json": {
+              "properties": {"ref": {"description": "The ref.", "type": "integer"}},
+              "required": ["ref"],
+              "type": "object"
+            }
+          }
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "remember",
+          "description": "Keep a note.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "finish",
+          "description": "End the task.",
+          "inputSchema": {"json": {"properties": {"outcome": {"type": "string"}}, "type": "object"}}
+        }
+      }
+    ]
+  },
+  "inferenceConfig": {"maxTokens": 16000},
+  "additionalModelRequestFields": {
+    "anthropic_beta": ["thinking-binding-controls-2026-08-01"],
+    "output_config": {"effort": "medium"},
+    "thinking": {
+      "block_binding": {"prefix_mismatch_behavior": "drop_block"},
+      "display": "summarized",
+      "type": "adaptive"
+    }
+  }
+}
+
+# 2 a result
+
+=== request 2
+POST /model/global.anthropic.claude-opus-5-6-v1%3A0/converse-stream
+Authorization: Bearer <KEY 1>
+Content-Type: application/json
+
+{
+  "system": [
+    {"text": "You operate a phone.\nBe brief & careful: <task> is the person's."},
+    {"cachePoint": {"type": "default"}}
+  ],
+  "messages": [
+    {"role": "user", "content": [{"text": "<task>Open Settings & read the version.</task>"}]},
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_1", "name": "phone_tap", "input": {"ref": 1}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_1",
+            "content": [{"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}}, {"text": "settled"}],
+            "status": "success"
+          }
+        },
+        {"cachePoint": {"type": "default"}}
+      ]
+    }
+  ],
+  "toolConfig": {
+    "tools": [
+      {
+        "toolSpec": {
+          "name": "phone_observe",
+          "description": "Look at the screen.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "phone_tap",
+          "description": "Tap a thing on the screen.",
+          "inputSchema": {
+            "json": {
+              "properties": {"ref": {"description": "The ref.", "type": "integer"}},
+              "required": ["ref"],
+              "type": "object"
+            }
+          }
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "remember",
+          "description": "Keep a note.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "finish",
+          "description": "End the task.",
+          "inputSchema": {"json": {"properties": {"outcome": {"type": "string"}}, "type": "object"}}
+        }
+      }
+    ]
+  },
+  "inferenceConfig": {"maxTokens": 16000},
+  "additionalModelRequestFields": {
+    "anthropic_beta": ["thinking-binding-controls-2026-08-01"],
+    "output_config": {"effort": "medium"},
+    "thinking": {
+      "block_binding": {"prefix_mismatch_behavior": "drop_block"},
+      "display": "summarized",
+      "type": "adaptive"
+    }
+  }
+}
+
+# 3 results with a screenshot, the request fails
+
+=== request 3
+POST /model/global.anthropic.claude-opus-5-6-v1%3A0/converse-stream
+Authorization: Bearer <KEY 1>
+Content-Type: application/json
+
+{
+  "system": [
+    {"text": "You operate a phone.\nBe brief & careful: <task> is the person's."},
+    {"cachePoint": {"type": "default"}}
+  ],
+  "messages": [
+    {"role": "user", "content": [{"text": "<task>Open Settings & read the version.</task>"}]},
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_1", "name": "phone_tap", "input": {"ref": 1}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_1",
+            "content": [{"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}}, {"text": "settled"}],
+            "status": "success"
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_2", "name": "phone_tap", "input": {"ref": 2}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_2",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {"text": "settled\nVersion 12"}
+            ],
+            "status": "success"
+          }
+        },
+        {"toolResult": {"toolUseId": "call_2b", "content": [{"text": "stale"}], "status": "error"}},
+        {"cachePoint": {"type": "default"}}
+      ]
+    }
+  ],
+  "toolConfig": {
+    "tools": [
+      {
+        "toolSpec": {
+          "name": "phone_observe",
+          "description": "Look at the screen.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "phone_tap",
+          "description": "Tap a thing on the screen.",
+          "inputSchema": {
+            "json": {
+              "properties": {"ref": {"description": "The ref.", "type": "integer"}},
+              "required": ["ref"],
+              "type": "object"
+            }
+          }
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "remember",
+          "description": "Keep a note.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "finish",
+          "description": "End the task.",
+          "inputSchema": {"json": {"properties": {"outcome": {"type": "string"}}, "type": "object"}}
+        }
+      }
+    ]
+  },
+  "inferenceConfig": {"maxTokens": 16000},
+  "additionalModelRequestFields": {
+    "anthropic_beta": ["thinking-binding-controls-2026-08-01"],
+    "output_config": {"effort": "medium"},
+    "thinking": {
+      "block_binding": {"prefix_mismatch_behavior": "drop_block"},
+      "display": "summarized",
+      "type": "adaptive"
+    }
+  }
+}
+
+# 4 the task is continued with a new key
+
+=== request 4
+POST /model/global.anthropic.claude-opus-5-6-v1%3A0/converse-stream
+Authorization: Bearer <KEY 2>
+Content-Type: application/json
+
+{
+  "system": [
+    {"text": "You operate a phone.\nBe brief & careful: <task> is the person's."},
+    {"cachePoint": {"type": "default"}}
+  ],
+  "messages": [
+    {"role": "user", "content": [{"text": "<task>Open Settings & read the version.</task>"}]},
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_1", "name": "phone_tap", "input": {"ref": 1}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_1",
+            "content": [{"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}}, {"text": "settled"}],
+            "status": "success"
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_2", "name": "phone_tap", "input": {"ref": 2}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_2",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {"text": "settled\nVersion 12"}
+            ],
+            "status": "success"
+          }
+        },
+        {"toolResult": {"toolUseId": "call_2b", "content": [{"text": "stale"}], "status": "error"}},
+        {"text": "<task>Continue.</task>"},
+        {"cachePoint": {"type": "default"}}
+      ]
+    }
+  ],
+  "toolConfig": {
+    "tools": [
+      {
+        "toolSpec": {
+          "name": "phone_observe",
+          "description": "Look at the screen.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "phone_tap",
+          "description": "Tap a thing on the screen.",
+          "inputSchema": {
+            "json": {
+              "properties": {"ref": {"description": "The ref.", "type": "integer"}},
+              "required": ["ref"],
+              "type": "object"
+            }
+          }
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "remember",
+          "description": "Keep a note.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "finish",
+          "description": "End the task.",
+          "inputSchema": {"json": {"properties": {"outcome": {"type": "string"}}, "type": "object"}}
+        }
+      }
+    ]
+  },
+  "inferenceConfig": {"maxTokens": 16000},
+  "additionalModelRequestFields": {
+    "anthropic_beta": ["thinking-binding-controls-2026-08-01"],
+    "output_config": {"effort": "medium"},
+    "thinking": {
+      "block_binding": {"prefix_mismatch_behavior": "drop_block"},
+      "display": "summarized",
+      "type": "adaptive"
+    }
+  }
+}
+
+# 5 a result
+
+=== request 5
+POST /model/global.anthropic.claude-opus-5-6-v1%3A0/converse-stream
+Authorization: Bearer <KEY 2>
+Content-Type: application/json
+
+{
+  "system": [
+    {"text": "You operate a phone.\nBe brief & careful: <task> is the person's."},
+    {"cachePoint": {"type": "default"}}
+  ],
+  "messages": [
+    {"role": "user", "content": [{"text": "<task>Open Settings & read the version.</task>"}]},
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_1", "name": "phone_tap", "input": {"ref": 1}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_1",
+            "content": [{"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}}, {"text": "settled"}],
+            "status": "success"
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_2", "name": "phone_tap", "input": {"ref": 2}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "toolUseId": "call_2",
+            "content": [
+              {"image": {"format": "jpeg", "source": {"bytes": "/9j/4AECAw=="}}},
+              {"text": "settled\nVersion 12"}
+            ],
+            "status": "success"
+          }
+        },
+        {"toolResult": {"toolUseId": "call_2b", "content": [{"text": "stale"}], "status": "error"}},
+        {"text": "<task>Continue.</task>"}
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_3", "name": "phone_tap", "input": {"ref": 3}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {"toolResult": {"toolUseId": "call_3", "content": [{"text": "settled"}], "status": "success"}},
+        {"cachePoint": {"type": "default"}}
+      ]
+    }
+  ],
+  "toolConfig": {
+    "tools": [
+      {
+        "toolSpec": {
+          "name": "phone_observe",
+          "description": "Look at the screen.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "phone_tap",
+          "description": "Tap a thing on the screen.",
+          "inputSchema": {
+            "json": {
+              "properties": {"ref": {"description": "The ref.", "type": "integer"}},
+              "required": ["ref"],
+              "type": "object"
+            }
+          }
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "remember",
+          "description": "Keep a note.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "finish",
+          "description": "End the task.",
+          "inputSchema": {"json": {"properties": {"outcome": {"type": "string"}}, "type": "object"}}
+        }
+      }
+    ]
+  },
+  "inferenceConfig": {"maxTokens": 16000},
+  "additionalModelRequestFields": {
+    "anthropic_beta": ["thinking-binding-controls-2026-08-01"],
+    "output_config": {"effort": "medium"},
+    "thinking": {
+      "block_binding": {"prefix_mismatch_behavior": "drop_block"},
+      "display": "summarized",
+      "type": "adaptive"
+    }
+  }
+}
+
+# 6 a second conversation, its first request fails
+
+=== request 6
+POST /model/global.anthropic.claude-opus-5-6-v1%3A0/converse-stream
+Authorization: Bearer <KEY 1>
+Content-Type: application/json
+
+{
+  "system": [
+    {"text": "You operate a phone.\nBe brief & careful: <task> is the person's."},
+    {"cachePoint": {"type": "default"}}
+  ],
+  "messages": [
+    {
+      "role": "user",
+      "content": [{"text": "<task>Open Settings & read the version.</task>"}, {"cachePoint": {"type": "default"}}]
+    }
+  ],
+  "toolConfig": {
+    "tools": [
+      {
+        "toolSpec": {
+          "name": "phone_observe",
+          "description": "Look at the screen.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "phone_tap",
+          "description": "Tap a thing on the screen.",
+          "inputSchema": {
+            "json": {
+              "properties": {"ref": {"description": "The ref.", "type": "integer"}},
+              "required": ["ref"],
+              "type": "object"
+            }
+          }
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "remember",
+          "description": "Keep a note.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "finish",
+          "description": "End the task.",
+          "inputSchema": {"json": {"properties": {"outcome": {"type": "string"}}, "type": "object"}}
+        }
+      }
+    ]
+  },
+  "inferenceConfig": {"maxTokens": 16000},
+  "additionalModelRequestFields": {
+    "anthropic_beta": ["thinking-binding-controls-2026-08-01"],
+    "output_config": {"effort": "medium"},
+    "thinking": {
+      "block_binding": {"prefix_mismatch_behavior": "drop_block"},
+      "display": "summarized",
+      "type": "adaptive"
+    }
+  }
+}
+
+# 7 continued, fails again
+
+=== request 7
+POST /model/global.anthropic.claude-opus-5-6-v1%3A0/converse-stream
+Authorization: Bearer <KEY 1>
+Content-Type: application/json
+
+{
+  "system": [
+    {"text": "You operate a phone.\nBe brief & careful: <task> is the person's."},
+    {"cachePoint": {"type": "default"}}
+  ],
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        {"text": "<task>Open Settings & read the version.</task>"},
+        {"text": "<task>Continue.</task>"},
+        {"cachePoint": {"type": "default"}}
+      ]
+    }
+  ],
+  "toolConfig": {
+    "tools": [
+      {
+        "toolSpec": {
+          "name": "phone_observe",
+          "description": "Look at the screen.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "phone_tap",
+          "description": "Tap a thing on the screen.",
+          "inputSchema": {
+            "json": {
+              "properties": {"ref": {"description": "The ref.", "type": "integer"}},
+              "required": ["ref"],
+              "type": "object"
+            }
+          }
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "remember",
+          "description": "Keep a note.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "finish",
+          "description": "End the task.",
+          "inputSchema": {"json": {"properties": {"outcome": {"type": "string"}}, "type": "object"}}
+        }
+      }
+    ]
+  },
+  "inferenceConfig": {"maxTokens": 16000},
+  "additionalModelRequestFields": {
+    "anthropic_beta": ["thinking-binding-controls-2026-08-01"],
+    "output_config": {"effort": "medium"},
+    "thinking": {
+      "block_binding": {"prefix_mismatch_behavior": "drop_block"},
+      "display": "summarized",
+      "type": "adaptive"
+    }
+  }
+}
+
+# 8 continued, answered
+
+=== request 8
+POST /model/global.anthropic.claude-opus-5-6-v1%3A0/converse-stream
+Authorization: Bearer <KEY 1>
+Content-Type: application/json
+
+{
+  "system": [
+    {"text": "You operate a phone.\nBe brief & careful: <task> is the person's."},
+    {"cachePoint": {"type": "default"}}
+  ],
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        {"text": "<task>Open Settings & read the version.</task>"},
+        {"text": "<task>Continue.</task>"},
+        {"text": "<task>Once more.</task>"},
+        {"cachePoint": {"type": "default"}}
+      ]
+    }
+  ],
+  "toolConfig": {
+    "tools": [
+      {
+        "toolSpec": {
+          "name": "phone_observe",
+          "description": "Look at the screen.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "phone_tap",
+          "description": "Tap a thing on the screen.",
+          "inputSchema": {
+            "json": {
+              "properties": {"ref": {"description": "The ref.", "type": "integer"}},
+              "required": ["ref"],
+              "type": "object"
+            }
+          }
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "remember",
+          "description": "Keep a note.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "finish",
+          "description": "End the task.",
+          "inputSchema": {"json": {"properties": {"outcome": {"type": "string"}}, "type": "object"}}
+        }
+      }
+    ]
+  },
+  "inferenceConfig": {"maxTokens": 16000},
+  "additionalModelRequestFields": {
+    "anthropic_beta": ["thinking-binding-controls-2026-08-01"],
+    "output_config": {"effort": "medium"},
+    "thinking": {
+      "block_binding": {"prefix_mismatch_behavior": "drop_block"},
+      "display": "summarized",
+      "type": "adaptive"
+    }
+  }
+}
+
+# 9 a result
+
+=== request 9
+POST /model/global.anthropic.claude-opus-5-6-v1%3A0/converse-stream
+Authorization: Bearer <KEY 1>
+Content-Type: application/json
+
+{
+  "system": [
+    {"text": "You operate a phone.\nBe brief & careful: <task> is the person's."},
+    {"cachePoint": {"type": "default"}}
+  ],
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        {"text": "<task>Open Settings & read the version.</task>"},
+        {"text": "<task>Continue.</task>"},
+        {"text": "<task>Once more.</task>"}
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [{"toolUse": {"toolUseId": "call_1", "name": "phone_tap", "input": {"ref": 1}}}]
+    },
+    {
+      "role": "user",
+      "content": [
+        {"toolResult": {"toolUseId": "call_1", "content": [{"text": "settled"}], "status": "success"}},
+        {"cachePoint": {"type": "default"}}
+      ]
+    }
+  ],
+  "toolConfig": {
+    "tools": [
+      {
+        "toolSpec": {
+          "name": "phone_observe",
+          "description": "Look at the screen.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "phone_tap",
+          "description": "Tap a thing on the screen.",
+          "inputSchema": {
+            "json": {
+              "properties": {"ref": {"description": "The ref.", "type": "integer"}},
+              "required": ["ref"],
+              "type": "object"
+            }
+          }
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "remember",
+          "description": "Keep a note.",
+          "inputSchema": {"json": {"properties": {}, "type": "object"}}
+        }
+      },
+      {
+        "toolSpec": {
+          "name": "finish",
+          "description": "End the task.",
+          "inputSchema": {"json": {"properties": {"outcome": {"type": "string"}}, "type": "object"}}
+        }
+      }
+    ]
+  },
+  "inferenceConfig": {"maxTokens": 16000},
+  "additionalModelRequestFields": {
+    "anthropic_beta": ["thinking-binding-controls-2026-08-01"],
+    "output_config": {"effort": "medium"},
+    "thinking": {
+      "block_binding": {"prefix_mismatch_behavior": "drop_block"},
+      "display": "summarized",
+      "type": "adaptive"
+    }
+  }
+}

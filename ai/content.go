@@ -16,7 +16,8 @@ type Content interface{ isContent() }
 type TextContent struct {
 	Text string `json:"text"`
 	// TextSignature is the API's own data of the text: the Responses API's
-	// message item id and phase ({"v":1,"id":…,"phase":…}).
+	// message item id and phase ({"v":1,"id":…,"phase":…}), Gemini's
+	// thoughtSignature.
 	TextSignature string `json:"textSignature,omitempty"`
 }
 
@@ -26,7 +27,7 @@ type ThinkingContent struct {
 	// ThinkingSignature is what the API needs to take the reasoning back:
 	// the Messages API's signature (or the data of redacted thinking), the
 	// name of Chat Completions' reasoning field, the Responses API's
-	// reasoning item.
+	// reasoning item, Gemini's thoughtSignature.
 	ThinkingSignature string `json:"thinkingSignature,omitempty"`
 	// Redacted is thinking the safety filters hid: ThinkingSignature holds
 	// it, encrypted.
@@ -45,7 +46,7 @@ type ToolCall struct {
 	Name      string         `json:"name"`
 	Arguments map[string]any `json:"arguments"`
 	// ThoughtSignature is what Gemini adds to the call and wants back as
-	// it was: Chat Completions' extra_content.
+	// it was: its thoughtSignature, or Chat Completions' extra_content.
 	ThoughtSignature string `json:"thoughtSignature,omitempty"`
 	// ArgumentsError says why the arguments could not be read; the call
 	// then goes back to the model as an error.

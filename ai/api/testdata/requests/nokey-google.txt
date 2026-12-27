@@ -1,0 +1,93 @@
+# 1 the task
+
+=== request 1
+POST /v1beta/models/gemini-4-hydrogen:streamGenerateContent?alt=sse
+Content-Type: application/json
+
+{
+  "systemInstruction": {"parts": [{"text": "You operate a phone.\nBe brief & careful: <task> is the person's."}]},
+  "contents": [{"role": "user", "parts": [{"text": "<task>Open Settings & read the version.</task>"}]}],
+  "tools": [
+    {
+      "functionDeclarations": [
+        {
+          "name": "phone_observe",
+          "description": "Look at the screen.",
+          "parametersJsonSchema": {"properties": {}, "type": "object"}
+        },
+        {
+          "name": "phone_tap",
+          "description": "Tap a thing on the screen.",
+          "parametersJsonSchema": {
+            "properties": {"ref": {"description": "The ref.", "type": "integer"}},
+            "required": ["ref"],
+            "type": "object"
+          }
+        },
+        {
+          "name": "remember",
+          "description": "Keep a note.",
+          "parametersJsonSchema": {"properties": {}, "type": "object"}
+        },
+        {
+          "name": "finish",
+          "description": "End the task.",
+          "parametersJsonSchema": {"properties": {"outcome": {"type": "string"}}, "type": "object"}
+        }
+      ]
+    }
+  ],
+  "generationConfig": {"thinkingConfig": {"includeThoughts": true, "thinkingLevel": "MEDIUM"}}
+}
+
+# 2 a result
+
+=== request 2
+POST /v1beta/models/gemini-4-hydrogen:streamGenerateContent?alt=sse
+Content-Type: application/json
+
+{
+  "systemInstruction": {"parts": [{"text": "You operate a phone.\nBe brief & careful: <task> is the person's."}]},
+  "contents": [
+    {"role": "user", "parts": [{"text": "<task>Open Settings & read the version.</task>"}]},
+    {
+      "role": "model",
+      "parts": [{"functionCall": {"id": "call_1", "name": "phone_tap", "args": {"ref": 1}}}]
+    },
+    {
+      "role": "user",
+      "parts": [{"functionResponse": {"id": "call_1", "name": "phone_tap", "response": {"output": "settled"}}}]
+    }
+  ],
+  "tools": [
+    {
+      "functionDeclarations": [
+        {
+          "name": "phone_observe",
+          "description": "Look at the screen.",
+          "parametersJsonSchema": {"properties": {}, "type": "object"}
+        },
+        {
+          "name": "phone_tap",
+          "description": "Tap a thing on the screen.",
+          "parametersJsonSchema": {
+            "properties": {"ref": {"description": "The ref.", "type": "integer"}},
+            "required": ["ref"],
+            "type": "object"
+          }
+        },
+        {
+          "name": "remember",
+          "description": "Keep a note.",
+          "parametersJsonSchema": {"properties": {}, "type": "object"}
+        },
+        {
+          "name": "finish",
+          "description": "End the task.",
+          "parametersJsonSchema": {"properties": {"outcome": {"type": "string"}}, "type": "object"}
+        }
+      ]
+    }
+  ],
+  "generationConfig": {"thinkingConfig": {"includeThoughts": true, "thinkingLevel": "MEDIUM"}}
+}

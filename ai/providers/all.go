@@ -158,11 +158,20 @@ func Custom(id, name string, a ai.API) *ai.Provider {
 	return ai.CreateProvider(ai.CreateProviderOptions{ID: id, Name: name, API: streams(a)})
 }
 
-// streams is the implementation of a: the Messages API, or the OpenAI
-// APIs, between which api.OpenAI picks for each request.
+// streams is the implementation of a; the OpenAI APIs have one, which picks
+// between them for each request (api.OpenAI).
 func streams(a ai.API) ai.ProviderStreams {
-	if a == ai.APIAnthropicMessages {
+	switch a {
+	case ai.APIAnthropicMessages:
 		return api.AnthropicMessages()
+	case ai.APIGoogleGenerativeAI:
+		return api.GoogleGenerativeAI()
+	case ai.APIGoogleVertex:
+		return api.GoogleVertex()
+	case ai.APIAzureOpenAIResponses:
+		return api.AzureOpenAIResponses()
+	case ai.APIBedrockConverseStream:
+		return api.BedrockConverseStream()
 	}
 	return api.OpenAI()
 }
