@@ -17,6 +17,7 @@ func TestIsContextOverflow(t *testing.T) {
 	}{
 		{"anthropic", failed("prompt is too long: 1000123 tokens > 1000000 maximum"), 0, true},
 		{"anthropic size", failed(`{"type":"error","error":{"type":"request_too_large"}}`), 0, true},
+		{"anthropic with its answer", failed("input length and `max_tokens` exceed context limit: 188240 + 21333 > 200000, decrease input length or `max_tokens` and try again"), 0, true},
 		{"openai", failed("Your input exceeds the context window of this model."), 0, true},
 		{"openai-compatible", failed("This model's maximum context length is 131072 tokens. However, you requested 140000 tokens."), 0, true},
 		{"kimi", failed("Invalid request: exceeded model token limit: 262144"), 0, true},
@@ -39,6 +40,29 @@ func TestIsContextOverflow(t *testing.T) {
 		{"a call", answered(StopReasonToolUse, 200_000, 0, 5), 131_072, false},
 	} {
 		if got := IsContextOverflow(c.m, c.window); got != c.want {
+			t.Errorf("%s: %v, want %v", c.name, got, c.want)
+		}
+	}
+}
+
+func TestCutByWindow(t *testing.T) {
+	model := Model{ContextWindow: 32_000, MaxTokens: 8_000}
+	for _, c := range []struct {
+		name   string
+		stop   StopReason
+		input  int64
+		output int64
+		model  Model
+		want   bool
+	}{
+		{"the window ended", StopReasonLength, 27_000, 3_000, model, true},
+		{"the model's longest answer", StopReasonLength, 23_000, 8_000, model, false},
+		{"the room AnswerRoom gave", StopReasonLength, 850_000, 32_768, Model{ContextWindow: 1_000_000, MaxTokens: 128_000}, true},
+		{"a limit of the service's", StopReasonLength, 2_000, 4_096, model, false},
+		{"a whole answer", StopReasonStop, 27_000, 3_000, model, false},
+		{"unknown window", StopReasonLength, 27_000, 3_000, Model{}, false},
+	} {
+		if got := CutByWindow(AssistantMessage{StopReason: c.stop, Usage: Usage{Input: c.input, Output: c.output}}, c.model); got != c.want {
 			t.Errorf("%s: %v, want %v", c.name, got, c.want)
 		}
 	}

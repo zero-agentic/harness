@@ -8,6 +8,7 @@ import (
 
 	"github.com/zero-agentic/harness/agent"
 	"github.com/zero-agentic/harness/ai"
+	"github.com/zero-agentic/harness/extensions"
 	"github.com/zero-agentic/harness/session"
 )
 
@@ -65,10 +66,12 @@ type AgentSession[A any] struct {
 	streaming  *ai.AssistantMessage
 	streamedAt time.Time
 	due        *time.Timer
-	// compactNext says the next stretch's agent compacts first (Compact);
+	// asked are the calls of Compact no summary answered yet; summary is
+	// the one being made, which only the stretch's goroutine reads;
 	// instructions are the custom instructions of the latest stretch's
 	// summaries.
-	compactNext  bool
+	asked        []extensions.CompactOptions
+	summary      summary
 	instructions string
 	// host is the extension runner of the stretch that runs; nextTurn are
 	// the extensions' messages for the next stretch's first request.
@@ -285,9 +288,8 @@ func (s *AgentSession[A]) load() error {
 	snap := l.Snapshot
 	s.agent = s.newAgent(&snap)
 	s.restored, s.fresh, s.loaded = false, true, snap.Messages
-	if s.compactNext {
+	if len(s.asked) > 0 {
 		s.agent.CompactNext()
-		s.compactNext = false
 	}
 	return nil
 }

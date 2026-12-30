@@ -136,16 +136,20 @@ func sendMessages(ctx context.Context, r request, o *out) error {
 	if base == "" {
 		base = ai.AnthropicURL
 	}
+	cache := ephemeral
+	if r.Uncached {
+		cache = nil
+	}
 	req := anRequest{
 		Model:     m.ID,
-		MaxTokens: anMaxTokens(m),
+		MaxTokens: ai.AnswerRoom(m, r.Context),
 		Stream:    true,
-		System:    []anText{{Type: "text", Text: r.SystemPrompt, CacheControl: ephemeral}},
+		System:    []anText{{Type: "text", Text: r.SystemPrompt, CacheControl: cache}},
 	}
 	for i, t := range r.Tools {
 		at := anTool{Name: t.Name, Description: t.Description, InputSchema: parameters(t.Parameters)}
 		if i == len(r.Tools)-1 {
-			at.CacheControl = ephemeral
+			at.CacheControl = cache
 		}
 		req.Tools = append(req.Tools, at)
 	}
@@ -153,7 +157,7 @@ func sendMessages(ctx context.Context, r request, o *out) error {
 	effort, off := setThinking(&req, r, official)
 	if official {
 		// The conversation itself: the cache moves to its last block.
-		req.CacheControl = ephemeral
+		req.CacheControl = cache
 		req.ContextManagement = &anContext{Edits: []anEdit{{
 			Type:         "clear_tool_uses_20250919",
 			Trigger:      anAmount{Type: "input_tokens", Value: ai.KeepChars / 4},
@@ -386,16 +390,6 @@ func setThinking(req *anRequest, r request, official bool) (effort string, off b
 	req.Thinking = &anThink{Type: "adaptive", Display: "summarized"}
 	req.OutputConfig = &anOutput{Effort: e}
 	return "", false
-}
-
-// anMaxTokens is the longest answer a request to m allows, thinking
-// included: the model's longest, at most 64,000, which leaves the highest
-// efforts room to think; 16,000 when the model's is unknown.
-func anMaxTokens(m ai.Model) int {
-	if m.MaxTokens <= 0 {
-		return 16000
-	}
-	return min(m.MaxTokens, 64000)
 }
 
 // anEffort is the Messages API's effort for level l of m.

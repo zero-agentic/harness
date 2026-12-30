@@ -620,7 +620,7 @@ func TestContext(t *testing.T) {
 		t.Fatalf("after an answer: %+v", st.Context)
 	}
 	small := func(window int) ai.Model { return ai.Model{Provider: "test", ID: "small", ContextWindow: window} }
-	if err := s.SetModel(small(16_500)); !errors.Is(err, ErrTooLong) {
+	if err := s.SetModel(small(500)); !errors.Is(err, ErrTooLong) {
 		t.Fatalf("a model that cannot read the summary's request: %v", err)
 	}
 	if err := s.SetModel(small(40_000)); err != nil {

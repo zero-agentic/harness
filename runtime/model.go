@@ -53,8 +53,8 @@ func (s *AgentSession[A]) emit(e any) {
 // m's reserve free, or a request that summarizes it whole does
 // (ErrTooLong when not). A window that is not known fits.
 func (s *AgentSession[A]) fits(m ai.Model) error {
-	window := int64(s.resolve(m).ContextWindow)
-	cs := compaction.DefaultSettings
+	m = s.resolve(m)
+	window, cs := int64(m.ContextWindow), s.compactionSettings(m)
 	s.mu.Lock()
 	tokens, a, path := s.st.Context.Tokens, s.agent, s.path
 	s.mu.Unlock()

@@ -197,6 +197,15 @@ func (a *Agent) options() ai.Options {
 	return ai.Options{APIKey: a.key, SessionID: a.session, Learned: a.cfg.Learned, Thinking: a.thinking}
 }
 
+// offered are the tools as the model is offered them. The caller holds a.mu.
+func (a *Agent) offered() []ai.Tool {
+	var out []ai.Tool
+	for _, t := range a.tools {
+		out = append(out, t.Tool)
+	}
+	return out
+}
+
 // context is the agent's context now.
 func (a *Agent) context() AgentContext {
 	a.mu.Lock()

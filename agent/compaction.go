@@ -16,8 +16,8 @@ const (
 	// CompactThreshold: before a request, for a context near the model's
 	// window.
 	CompactThreshold CompactReason = "threshold"
-	// CompactOverflow: the model could not read the conversation; the
-	// request goes again after.
+	// CompactOverflow: the model could not read the conversation, or had no
+	// room to answer it whole; the request goes again after.
 	CompactOverflow CompactReason = "overflow"
 	// CompactManual: the app asked (Agent.CompactNext).
 	CompactManual CompactReason = "manual"
@@ -38,6 +38,9 @@ type CompactRequest struct {
 	IDs      []string
 	Messages []Message
 	Sends    map[string][]string
+	// SystemPrompt and Tools go with every request.
+	SystemPrompt string
+	Tools        []ai.Tool
 	// Previous is the latest compaction, whose summary is Wire[0]; nil is
 	// none.
 	Previous *Compaction
@@ -58,9 +61,9 @@ type Compaction struct {
 	Details json.RawMessage
 }
 
-// errNoFirstKept: a compaction keeps the wire from a message it does not
+// ErrNoFirstKept: a compaction keeps the wire from a message it does not
 // have.
-var errNoFirstKept = errors.New("agent: the compaction keeps a message the conversation does not have")
+var ErrNoFirstKept = errors.New("agent: the compaction keeps a message the conversation does not have")
 
 const (
 	summaryPrefix = "The conversation history before this point was compacted into the following summary:\n\n<summary>\n"
@@ -120,7 +123,7 @@ func (a *Agent) CompactNext() {
 func (a *Agent) compactReason() CompactReason {
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	if a.compactNext {
+	if a.compactNext && len(a.wire) > 0 {
 		a.compactNext = false
 		return CompactManual
 	}
@@ -140,7 +143,7 @@ func (r *run) compact(reason CompactReason) (bool, error) {
 		return false, nil
 	}
 	req := CompactRequest{Reason: reason, Model: a.model, Options: a.options(), Wire: slices.Clone(a.wire), IDs: slices.Clone(a.ids),
-		Messages: slices.Clone(a.log), Sends: maps.Clone(a.sends), Previous: a.compaction}
+		Messages: slices.Clone(a.log), Sends: maps.Clone(a.sends), SystemPrompt: a.system, Tools: a.offered(), Previous: a.compaction}
 	a.mu.Unlock()
 	c, err := a.cfg.Compact(r.ctx, req)
 	if err != nil || c == nil {
@@ -151,7 +154,7 @@ func (r *run) compact(reason CompactReason) (bool, error) {
 	wire, ids, ok := ApplyCompaction(a.wire, a.ids, m.ID, *c)
 	if !ok {
 		a.mu.Unlock()
-		return false, errNoFirstKept
+		return false, ErrNoFirstKept
 	}
 	a.byID[m.ID] = len(a.log)
 	a.log = append(a.log, m)

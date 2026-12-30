@@ -2,30 +2,27 @@ package runtime
 
 import (
 	"context"
+	"iter"
 	"path/filepath"
+	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/zero-agentic/harness/agent"
 	"github.com/zero-agentic/harness/ai"
+	"github.com/zero-agentic/harness/compaction"
+	"github.com/zero-agentic/harness/extensions"
 	"github.com/zero-agentic/harness/session"
 	"github.com/zero-agentic/harness/usage"
 )
 
 // screenHooks are a fake app whose screen tool returns 30,000 characters,
 // so that old results are cleared and a summary has something to take.
-func screenHooks() Hooks[app] {
-	h := (&fake{}).hooks()
-	stretch := h.Stretch
-	h.Stretch = func(ctx context.Context, st StretchStart) (StretchHooks, error) {
-		sh, err := stretch(ctx, st)
-		sh.Extensions = append(sh.Extensions, toolsExtension(tool("screen", func() agent.AgentToolResult {
-			return agent.TextResult(strings.Repeat("a screen ", 3_334))
-		})))
-		return sh, err
-	}
-	return h
+func screenHooks(more ...Extension) Hooks[app] {
+	screen := toolsExtension(tool("screen", func() agent.AgentToolResult { return agent.TextResult(strings.Repeat("a screen ", 3_334)) }))
+	return (&fake{extra: append([]Extension{screen}, more...)}).hooks()
 }
 
 // compactingModel is a model of an 80,000-token window whose seventh answer
@@ -129,24 +126,74 @@ func TestFailedCompactionCounts(t *testing.T) {
 	}
 }
 
-// A window so small that what a summary keeps fills it is not summarized:
-// the stretch goes on until the model cannot read the conversation.
-func TestCompactionThatCannotFit(t *testing.T) {
-	var turns []turn
-	for i := range 7 {
-		turns = append(turns, call("s"+string(rune('1'+i)), "screen"))
-	}
-	turns[6] = withUsage(turns[6], ai.Usage{Input: 30_000})
-	m := newModel(append(turns, call("f", "finish"))...)
-	r := compactingRequest()
-	r.Config.Model.ContextWindow = 40_000
-	s := New(t.Context(), options(t, m), r, screenHooks(), app{})
-	if err := s.Start(); err != nil {
-		t.Fatal(err)
-	}
-	st := ended(t, s)
-	if st.End != Done || len(st.Compactions) != 0 || st.CompactFailed != "" || len(m.sent()) != 8 {
-		t.Fatalf("status %+v after %d requests", st, len(m.sent()))
+// A long conversation goes on in a window of any size, also one that is not
+// known or is smaller than said, and past a result that fills most of it.
+func TestCompactionInEveryWindow(t *testing.T) {
+	const steps = 60
+	for _, tt := range []struct {
+		name         string
+		said, window int
+		// refused is how often the model may refuse a request for its
+		// length, and summaries how many there may be.
+		refused, summaries int
+	}{
+		{"8,000", 8_000, 8_000, 1, 14},
+		{"16,000", 16_000, 16_000, 1, 7},
+		{"32,000", 32_000, 32_000, 1, 4},
+		{"40,000", 40_000, 40_000, 1, 4},
+		{"200,000", 200_000, 200_000, 0, 1},
+		{"unknown", 0, 32_000, 2, 3},
+		{"less than said", 200_000, 32_000, 2, 3},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			var refused, answers int
+			o := options(t, nil)
+			o.Stream = func(ctx context.Context, _ ai.Model, c ai.Context, _ ai.Options) iter.Seq[ai.AssistantMessageEvent] {
+				for i, m := range c.Messages {
+					if a, ok := m.(ai.AssistantMessage); ok {
+						a.Usage = ai.Usage{}
+						c.Messages[i] = a
+					}
+				}
+				input := ai.EstimateContext(c)
+				if input > int64(tt.window) {
+					refused++
+					return ai.EventsOf(ctx, ai.Answer{}, &ai.APIError{Kind: ai.ErrOverflow, Message: "prompt is too long"})
+				}
+				next := say(strings.Repeat("goal", 300))
+				if len(c.Tools) > 0 {
+					answers++
+					name := "page"
+					switch answers {
+					case steps / 2:
+						name = "book"
+					case steps:
+						name = "finish"
+					}
+					next = call("c"+strconv.Itoa(answers), name)
+				}
+				m, err := withUsage(next, ai.Usage{Input: input})(ctx)
+				return ai.EventsOf(ctx, ai.Answer{Message: m}, err)
+			}
+			h := (&fake{extra: []Extension{toolsExtension(
+				tool("page", func() agent.AgentToolResult { return agent.TextResult(strings.Repeat("page", 1_000)) }),
+				tool("book", func() agent.AgentToolResult { return agent.TextResult(strings.Repeat("book", tt.window*3/4)) }),
+			)}}).hooks()
+			r := compactingRequest()
+			r.Config.Model.ContextWindow = tt.said
+			s := New(t.Context(), o, r, h, app{})
+			if err := s.Start(); err != nil {
+				t.Fatal(err)
+			}
+			st := ended(t, s)
+			if st.End != Done || answers != steps {
+				t.Fatalf("ended %s after %d answers: %s", st.End, answers, st.Summary)
+			}
+			if refused > tt.refused || len(st.Compactions) > tt.summaries {
+				t.Errorf("%d summaries, %d requests refused", len(st.Compactions), refused)
+			}
+		})
 	}
 }
 
@@ -207,7 +254,7 @@ func TestManualCompaction(t *testing.T) {
 		t.Fatal(err)
 	}
 	eventually(t, func() bool { return len(m.sent()) == 3 })
-	s.Compact()
+	s.Compact(extensions.CompactOptions{})
 	close(release)
 	eventually(t, func() bool { return len(m.sent()) == 5 })
 	if st := s.Status(); len(st.Compactions) != 1 || st.Compactions[0].Reason != agent.CompactManual ||
@@ -217,5 +264,163 @@ func TestManualCompaction(t *testing.T) {
 	close(finish)
 	if st := ended(t, s); st.End != Done || st.Context.Estimated {
 		t.Fatalf("status %+v", st)
+	}
+}
+
+// The app says for each model when its conversations are compacted.
+func TestCompactionSettings(t *testing.T) {
+	for _, tt := range []struct {
+		name     string
+		settings compaction.Settings
+		want     int
+	}{
+		{"a larger reserve", compaction.Settings{Enabled: true, ReserveTokens: 60_000, KeepRecentTokens: 1_000}, 1},
+		{"turned off", compaction.Settings{ReserveTokens: 60_000, KeepRecentTokens: 1_000}, 0},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			turns := []turn{call("s1", "screen"), withUsage(call("s2", "screen"), ai.Usage{Input: 25_000})}
+			if tt.want > 0 {
+				turns = append(turns, say("## Goal\nLook at screens."))
+			}
+			o := options(t, newModel(append(turns, call("f", "finish"))...))
+			var asked []string
+			o.CompactionSettings = func(m ai.Model) compaction.Settings {
+				asked = append(asked, m.ID)
+				return tt.settings
+			}
+			s := New(t.Context(), o, compactingRequest(), screenHooks(), app{})
+			if err := s.Start(); err != nil {
+				t.Fatal(err)
+			}
+			if st := ended(t, s); st.End != Done || len(st.Compactions) != tt.want || len(asked) == 0 || asked[0] != "one" {
+				t.Fatalf("%d summaries, settings asked for %q, status %+v", len(st.Compactions), asked, st)
+			}
+		})
+	}
+}
+
+// An extension cancels a summary or makes it, and hears how it went.
+func TestExtensionCompacts(t *testing.T) {
+	failed := withUsage(call("x", "screen"), ai.Usage{Input: 100})
+	for _, tt := range []struct {
+		name   string
+		result *extensions.SessionBeforeCompactResult
+		turns  []turn
+		want   []string
+		begins string
+		failed bool
+	}{
+		{"cancelled", &extensions.SessionBeforeCompactResult{Cancel: true}, nil,
+			[]string{"before threshold", "failed threshold, aborted"}, "Begin.", false},
+		{"made", &extensions.SessionBeforeCompactResult{Compaction: &agent.Compaction{Summary: "## Mine", Model: ai.Model{Provider: "test", ID: "cheap"},
+			Usage: ai.Usage{Input: 500}}}, nil, []string{"before threshold", "compacted threshold by an extension"}, "## Mine", false},
+		{"kept from a message there is not", &extensions.SessionBeforeCompactResult{Compaction: &agent.Compaction{Summary: "## Mine", FirstKept: "m999"}}, nil,
+			[]string{"before threshold", "failed threshold: " + agent.ErrNoFirstKept.Error()}, "Begin.", true},
+		{"left to the model", nil, []turn{say("## Goal")}, []string{"before threshold", "compacted threshold"}, "## Goal", false},
+		{"left to a model that fails", nil, []turn{failed},
+			[]string{"before threshold", "failed threshold: compaction: summarization failed: the model called a tool"}, "Begin.", true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			var heard []string
+			hear := Extension{Path: "summaries", Extension: func(api *extensions.API) {
+				api.OnSessionBeforeCompact(func(_ extensions.Context, e extensions.SessionBeforeCompactEvent) (*extensions.SessionBeforeCompactResult, error) {
+					heard = append(heard, "before "+string(e.Request.Reason))
+					if !slices.Contains(e.Request.IDs, e.FirstKept) || e.TokensBefore < 70_000 {
+						t.Errorf("told of a summary up to %q of %d tokens", e.FirstKept, e.TokensBefore)
+					}
+					return tt.result, nil
+				})
+				api.OnSessionCompact(func(_ extensions.Context, e extensions.SessionCompactEvent) error {
+					said := "compacted " + string(e.Reason)
+					if e.FromExtension {
+						said += " by an extension"
+					}
+					heard = append(heard, said)
+					return nil
+				})
+				api.OnSessionCompactFailed(func(_ extensions.Context, e extensions.SessionCompactFailedEvent) error {
+					said := "failed " + string(e.Reason)
+					if e.Aborted {
+						said += ", aborted"
+					} else {
+						said += ": " + e.ErrorMessage
+					}
+					heard = append(heard, said)
+					return nil
+				})
+			}}
+			var turns []turn
+			for i := range 6 {
+				turns = append(turns, call("s"+strconv.Itoa(i), "screen"))
+			}
+			turns = append(turns, withUsage(call("s6", "screen"), ai.Usage{Input: 70_000}))
+			m := newModel(append(append(turns, tt.turns...), call("f", "finish"))...)
+			s := New(t.Context(), options(t, m), compactingRequest(), screenHooks(hear), app{})
+			if err := s.Start(); err != nil {
+				t.Fatal(err)
+			}
+			st := ended(t, s)
+			if st.End != Done || st.Compacting != nil || (st.CompactFailed != "") != tt.failed {
+				t.Fatalf("status %+v", st)
+			}
+			if !slices.Equal(heard, tt.want) {
+				t.Errorf("heard %q, want %q", heard, tt.want)
+			}
+			sent := m.sent()
+			if first := texts(sent[len(sent)-1].Messages)[0]; !strings.Contains(first, tt.begins) {
+				t.Errorf("the last request begins %q, want %q", first, tt.begins)
+			}
+		})
+	}
+}
+
+// Who asks for a summary gives it instructions of its own and hears how it
+// went.
+func TestCompactOptions(t *testing.T) {
+	for _, tt := range []struct {
+		name  string
+		steps int
+		turns []turn
+		want  string
+	}{
+		{"compacted", 3, []turn{say("## Goal")}, "## Goal"},
+		{"nothing to compact", 1, nil, ErrNothingToCompact.Error()},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			var turns []turn
+			release := make(chan struct{})
+			for i := range tt.steps {
+				turns = append(turns, call("s"+strconv.Itoa(i), "screen"))
+			}
+			turns[tt.steps-1] = after(release, turns[tt.steps-1])
+			m := newModel(append(append(turns, tt.turns...), call("f", "finish"))...)
+			h := screenHooks()
+			stretch := h.Stretch
+			h.Stretch = func(ctx context.Context, st StretchStart) (StretchHooks, error) {
+				sh, err := stretch(ctx, st)
+				sh.CompactionInstructions = "What was seen."
+				return sh, err
+			}
+			s := New(t.Context(), options(t, m), compactingRequest(), h, app{})
+			if err := s.Start(); err != nil {
+				t.Fatal(err)
+			}
+			eventually(t, func() bool { return len(m.sent()) == tt.steps })
+			heard := make(chan string, 1)
+			s.Compact(extensions.CompactOptions{CustomInstructions: "What was paid.",
+				OnComplete: func(c agent.Compaction) { heard <- c.Summary }, OnError: func(err error) { heard <- err.Error() }})
+			close(release)
+			if st := ended(t, s); st.End != Done {
+				t.Fatalf("status %+v", st)
+			}
+			if got := <-heard; got != tt.want {
+				t.Errorf("heard %q, want %q", got, tt.want)
+			}
+			if len(tt.turns) > 0 {
+				if prompt := texts(m.sent()[tt.steps].Messages)[0]; !strings.HasSuffix(prompt, "Additional focus: What was seen.\nWhat was paid.") {
+					t.Errorf("the summary's request ends %q", prompt[max(0, len(prompt)-80):])
+				}
+			}
+		})
 	}
 }

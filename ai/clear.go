@@ -17,10 +17,6 @@ const (
 	ClearedText = "[Removed to save space. Call the tool again if you need it.]"
 )
 
-// imageChars is what a picture counts as against KeepChars: about 1,500
-// tokens.
-const imageChars = 6000
-
 // The roles of the units of WireUnits.
 type Role int
 

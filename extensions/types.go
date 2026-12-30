@@ -92,7 +92,8 @@ type ContextUsage struct {
 	Percent *float64
 }
 
-// CompactOptions are the options of Context.Compact.
+// CompactOptions are the options of Context.Compact: what the summary is to
+// look at besides the app's own instructions, and who hears how it went.
 type CompactOptions struct {
 	CustomInstructions string
 	OnComplete         func(agent.Compaction)

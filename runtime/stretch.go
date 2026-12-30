@@ -9,7 +9,6 @@ import (
 
 	"github.com/zero-agentic/harness/agent"
 	"github.com/zero-agentic/harness/ai"
-	"github.com/zero-agentic/harness/compaction"
 	"github.com/zero-agentic/harness/extensions"
 	"github.com/zero-agentic/harness/models"
 	"github.com/zero-agentic/harness/session"
@@ -375,8 +374,8 @@ func (s *AgentSession[A]) on(e agent.Event) {
 		s.o.Usage.Add(now, e.Model, e.Message.Usage)
 		u := e.Message.Usage
 		s.Update(func(st *Status[A]) {
-			if cu, ok := compaction.ContextUsage(e.Message); ok {
-				st.Context.Tokens, st.Context.Estimated = compaction.ContextTokens(cu), false
+			if cu, ok := ai.ContextUsage(e.Message); ok {
+				st.Context.Tokens, st.Context.Estimated = ai.ContextTokens(cu), false
 			}
 			st.Tokens += tokensOf(u)
 			if cost, ok := ai.CalculateCost(e.Model, now, u); ok {

@@ -218,6 +218,11 @@ var (
 	ErrNotRunning     = errors.New("runtime: the conversation is not running")
 	ErrCannotContinue = errors.New("runtime: the conversation cannot be continued")
 	ErrBadLevel       = errors.New("runtime: no such thinking level")
+	// ErrNothingToCompact: the conversation is no longer than what a
+	// compaction keeps; ErrCompactCancelled: an extension cancelled it
+	// (Compact).
+	ErrNothingToCompact = errors.New("runtime: nothing to compact")
+	ErrCompactCancelled = errors.New("runtime: the compaction was cancelled")
 	// ErrTooLong: the conversation is too long for the model, which could
 	// not even read it to summarize it (SetModel).
 	ErrTooLong = errors.New("runtime: the conversation is too long for the model")

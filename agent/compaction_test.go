@@ -142,6 +142,41 @@ func TestCompactOnOverflow(t *testing.T) {
 	})
 }
 
+// An answer the end of the window cut off is asked for again once a summary
+// made room, and is kept as it is when nothing could be summarized.
+func TestCompactWhenTheWindowCutTheAnswer(t *testing.T) {
+	model := openAI
+	model.ContextWindow, model.MaxTokens = 32_000, 8_000
+	cut := func(context.Context, request) (*answered, error) {
+		m := reply("half an ans")
+		m.StopReason, m.Usage = ai.StopReasonLength, ai.Usage{Input: 28_000, Output: 2_000}
+		return &answered{Message: m}, nil
+	}
+	for _, tt := range []struct {
+		name    string
+		reasons map[CompactReason]bool
+		want    string
+	}{
+		{"room was made", map[CompactReason]bool{CompactOverflow: true}, "a whole answer"},
+		{"nothing to summarize", nil, "half an ans"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			c := &compactor{reasons: tt.reasons}
+			a := newAgent(newScript(cut, say("a whole answer")), Config{Model: model, System: "You help.", Tools: []AgentTool{tool("a", nil)}, Compact: c.compact})
+			if end := a.Run(context.Background(), task("go")); end.Reason != Idle {
+				t.Fatalf("end = %+v", end)
+			}
+			log := a.Messages()
+			if got := log[len(log)-1].Text(); got != tt.want {
+				t.Errorf("the answer kept is %q, want %q", got, tt.want)
+			}
+			if r := c.asked[len(c.asked)-1]; r.Reason != CompactOverflow || r.SystemPrompt != "You help." || len(r.Tools) != 1 {
+				t.Errorf("asked to compact %+v", r)
+			}
+		})
+	}
+}
+
 func TestCompactFails(t *testing.T) {
 	t.Run("the request still goes", func(t *testing.T) {
 		s := newScript(call(cl("c1", "a")), say("done"))

@@ -26,6 +26,7 @@ var overflowPatterns = regexp.MustCompile(`(?i)` + `prompt (?:is )?too long` +
 	`|too large for model with \d+ maximum context length` +
 	`|prompt has [\d,]+ tokens?, but the configured context size is [\d,]+ tokens?` +
 	`|model_context_window_exceeded` +
+	`|exceed context limit` +
 	`|prompt too long; exceeded (?:max )?context length` +
 	`|range of input length should be` +
 	`|context[_ ]length[_ ]exceeded` +
@@ -62,4 +63,14 @@ func IsContextOverflow(m AssistantMessage, window int) bool {
 		return m.Usage.Output == 0 && float64(input) >= float64(window)*0.99
 	}
 	return false
+}
+
+// CutByWindow reports whether m, an answer of a request to model, was cut
+// off by the end of the window rather than by the longest answer: it can go
+// on once the conversation is shorter. A quarter of the window may be left,
+// the most AnswerRoom keeps free.
+func CutByWindow(m AssistantMessage, model Model) bool {
+	window := int64(model.ContextWindow)
+	return m.StopReason == StopReasonLength && window > 0 &&
+		m.Usage.Output < int64(LongestAnswer(model)) && ContextTokens(m.Usage) >= window-window/4
 }

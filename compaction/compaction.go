@@ -17,20 +17,31 @@ import (
 	"github.com/zero-agentic/harness/ai"
 )
 
-// Settings say when to compact and how much to keep.
+// Settings say when to compact and how much to keep. They are the app's to
+// choose, for each model.
 type Settings struct {
+	// Enabled says to compact before a request and after an overflow; a
+	// compaction that was asked for (agent.CompactManual) runs all the same.
 	Enabled bool
 	// ReserveTokens is the room left in the window for the next answer: a
 	// context larger than the window less this is compacted.
 	ReserveTokens int64
 	// KeepRecentTokens is about how much of the newest context stays as it
-	// is; KeepResults newest results stay too, with their calls.
+	// is.
 	KeepRecentTokens int64
-	KeepResults      int
 }
 
-// DefaultSettings are the settings of a new conversation.
-var DefaultSettings = Settings{Enabled: true, ReserveTokens: 16384, KeepRecentTokens: 20000, KeepResults: ai.KeepResults}
+// DefaultSettings are the settings for a window of that many tokens, 0 when
+// it is unknown: a reserve of 16,384 and 20,000 kept, each at most a quarter
+// of the window, which leaves half of it to the system prompt, the summary
+// and the turns until the next one.
+func DefaultSettings(window int64) Settings {
+	s := Settings{Enabled: true, ReserveTokens: 16384, KeepRecentTokens: 20000}
+	if window > 0 {
+		s.ReserveTokens, s.KeepRecentTokens = min(s.ReserveTokens, window/4), min(s.KeepRecentTokens, window/4)
+	}
+	return s
+}
 
 // Hooks are the application's part of a compaction. Each nil hook is the
 // default.
@@ -59,84 +70,6 @@ var (
 	ErrRefused = errors.New("the model declined")
 )
 
-// imageChars is what a picture counts as: about 1,500 tokens.
-const imageChars = 6000
-
-// EstimateTokens is about how many tokens m takes in a request, at 4
-// characters a token.
-func EstimateTokens(m ai.Message) int64 {
-	chars := 0
-	switch m := m.(type) {
-	case ai.UserMessage:
-		chars = len(m.Text())
-		switch n := len(m.Images()); {
-		case m.Cleared && n > 0:
-			chars += len(ai.ClearedText)
-		default:
-			chars += imageChars * n
-		}
-	case ai.AssistantMessage:
-		for _, c := range m.Content {
-			switch c := c.(type) {
-			case ai.TextContent:
-				chars += len(c.Text)
-			case ai.ThinkingContent:
-				chars += len(c.Thinking)
-			case ai.ToolCall:
-				args, _ := ai.Marshal(c.Arguments)
-				chars += len(c.Name) + len(args)
-			case ai.OpaqueContent:
-				chars += len(c.JSON)
-			}
-		}
-	case ai.ToolResultMessage:
-		if m.Cleared {
-			chars = len(ai.ClearedText)
-		} else {
-			chars = len(m.Text()) + imageChars*len(m.Images())
-		}
-	}
-	return int64(chars+3) / 4
-}
-
-// ContextTokens is the context an answer's usage says the request had.
-func ContextTokens(u ai.Usage) int64 {
-	if u.TotalTokens > 0 {
-		return u.TotalTokens
-	}
-	return u.Input + u.Output + u.CacheRead + u.CacheWrite
-}
-
-// ContextUsage is m's usage, when it tells the context's size: not for a
-// failed or cut-off answer, nor one without usage.
-func ContextUsage(m ai.AssistantMessage) (ai.Usage, bool) {
-	ok := m.StopReason != ai.StopReasonError && m.StopReason != ai.StopReasonAborted && ContextTokens(m.Usage) > 0
-	return m.Usage, ok
-}
-
-// EstimateContextTokens is the size of msgs in tokens: the usage of the
-// last answer that tells the context's size, and an estimate of the
-// messages after that answer; with no such answer, an estimate of every
-// message. The turns a compaction kept have no usage
-// (agent.ApplyCompaction), so the usage is never one from before the
-// latest summary.
-func EstimateContextTokens(msgs []ai.Message) int64 {
-	var tokens int64
-	from := 0
-	for i, m := range slices.Backward(msgs) {
-		if a, ok := m.(ai.AssistantMessage); ok {
-			if u, ok := ContextUsage(a); ok {
-				tokens, from = ContextTokens(u), i+1
-				break
-			}
-		}
-	}
-	for _, m := range msgs[from:] {
-		tokens += EstimateTokens(m)
-	}
-	return tokens
-}
-
 // ShouldCompact says a context of tokens no longer leaves the reserve free
 // in a window of that many tokens. An unknown window (0) never does.
 func ShouldCompact(tokens, window int64, s Settings) bool {
@@ -147,9 +80,8 @@ func ShouldCompact(tokens, window int64, s Settings) bool {
 // summarizes msgs whole: the system prompt, msgs as Compact serializes
 // them, and the longer of the instructions.
 func SummaryInputTokens(msgs []ai.Message, h Hooks) int64 {
-	chars := len(systemPrompt) + len(Serialize(msgs)) + max(len(summaryPrompt), len(updatePrompt)+len("<previous-summary>\n\n</previous-summary>\n\n")) +
-		len(focus(h.CustomInstructions)) + len("<conversation>\n\n</conversation>\n\n")
-	return int64(chars+3) / 4
+	return ai.CharTokens(len(systemPrompt) + len(Serialize(msgs)) + max(len(summaryPrompt), len(updatePrompt)+len("<previous-summary>\n\n</previous-summary>\n\n")) +
+		len(focus(h.CustomInstructions)) + len("<conversation>\n\n</conversation>\n\n"))
 }
 
 // focus is what the summary requests add of custom instructions.
@@ -172,9 +104,8 @@ type Cut struct {
 
 // FindCutPoint finds where to cut wire[start:] so that about keepRecent
 // tokens stay. turnStart[i] says wire[i] starts a turn. The cut is never
-// at a result, so a result stays with its call, and never after the call
-// of the oldest of the keepResults newest results.
-func FindCutPoint(wire []ai.Message, turnStart []bool, start int, keepRecent int64, keepResults int) Cut {
+// at a result, so a result stays with its call.
+func FindCutPoint(wire []ai.Message, turnStart []bool, start int, keepRecent int64) Cut {
 	var points []int
 	for i := start; i < len(wire); i++ {
 		if _, ok := wire[i].(ai.ToolResultMessage); !ok {
@@ -187,7 +118,7 @@ func FindCutPoint(wire []ai.Message, turnStart []bool, start int, keepRecent int
 	cut := points[0]
 	var kept int64
 	for i := len(wire) - 1; i >= start; i-- {
-		t := EstimateTokens(wire[i])
+		t := ai.EstimateTokens(wire[i])
 		if t == 0 {
 			continue
 		}
@@ -196,13 +127,6 @@ func FindCutPoint(wire []ai.Message, turnStart []bool, start int, keepRecent int
 			cut = points[min(j, len(points)-1)]
 			break
 		}
-	}
-	if limit := newestResults(wire, start, keepResults); cut > limit {
-		j, found := slices.BinarySearch(points, limit)
-		if !found {
-			j--
-		}
-		cut = points[max(j, 0)]
 	}
 	if turnStart[cut] {
 		return Cut{FirstKept: cut, TurnStart: -1}
@@ -213,28 +137,6 @@ func FindCutPoint(wire []ai.Message, turnStart []bool, start int, keepRecent int
 		}
 	}
 	return Cut{FirstKept: cut, TurnStart: -1}
-}
-
-// newestResults is the index of the call of the oldest of the n newest
-// results in wire[start:] (the result's own index when its call is not
-// there), or len(wire) when there is none.
-func newestResults(wire []ai.Message, start, n int) int {
-	oldest := -1
-	for i := len(wire) - 1; i >= start && n > 0; i-- {
-		if _, ok := wire[i].(ai.ToolResultMessage); ok {
-			oldest, n = i, n-1
-		}
-	}
-	if oldest < 0 {
-		return len(wire)
-	}
-	id := wire[oldest].(ai.ToolResultMessage).ToolCallID
-	for j := oldest - 1; j >= start; j-- {
-		if a, ok := wire[j].(ai.AssistantMessage); ok && slices.ContainsFunc(a.ToolCalls(), func(c ai.ToolCall) bool { return c.ID == id }) {
-			return j
-		}
-	}
-	return oldest
 }
 
 // Preparation is what a compaction summarizes and what it keeps.
@@ -254,9 +156,27 @@ type Preparation struct {
 	Previous     *agent.Compaction
 }
 
-// Prepare finds what to summarize of r. It reports false when there is
-// nothing.
+// Prepare decides whether to compact r, and finds what to summarize and
+// what to keep of it. It reports false when there is nothing to summarize
+// and, before a request (agent.CompactThreshold), when the context leaves
+// the reserve free or would not after a summary either.
 func Prepare(r agent.CompactRequest, s Settings, h Hooks) (*Preparation, bool) {
+	window := int64(r.Model.ContextWindow)
+	before := ai.EstimateContext(ai.Context{SystemPrompt: r.SystemPrompt, Messages: r.Wire, Tools: r.Tools})
+	switch r.Reason {
+	case agent.CompactThreshold:
+		if !ShouldCompact(before, window, s) {
+			return nil, false
+		}
+	case agent.CompactOverflow:
+		if !s.Enabled {
+			return nil, false
+		}
+		// The window may be unknown or smaller than said: what stays is well
+		// below what did not fit.
+		s.KeepRecentTokens = min(s.KeepRecentTokens, before/2)
+	}
+	s.KeepRecentTokens = inEstimates(s.KeepRecentTokens, before, r)
 	start := 0
 	if r.Previous != nil {
 		start = min(1, len(r.Wire))
@@ -271,7 +191,7 @@ func Prepare(r agent.CompactRequest, s Settings, h Hooks) (*Preparation, bool) {
 		_, user := m.(ai.UserMessage)
 		turnStart[i] = user && slices.ContainsFunc(parts[i], isStart)
 	}
-	cut := FindCutPoint(r.Wire, turnStart, start, s.KeepRecentTokens, s.KeepResults)
+	cut := FindCutPoint(r.Wire, turnStart, start, s.KeepRecentTokens)
 	if cut.FirstKept == start {
 		return nil, false
 	}
@@ -285,13 +205,39 @@ func Prepare(r agent.CompactRequest, s Settings, h Hooks) (*Preparation, bool) {
 		History:      r.Wire[start:historyEnd],
 		Split:        cut.Split,
 		Summarized:   slices.Concat(parts[start:cut.FirstKept]...),
-		TokensBefore: EstimateContextTokens(r.Wire),
+		TokensBefore: before,
 		Previous:     r.Previous,
 	}
 	if cut.Split {
 		p.TurnPrefix = r.Wire[cut.TurnStart:cut.FirstKept]
 	}
+	if r.Reason == agent.CompactThreshold {
+		c := agent.Compaction{FirstKept: p.FirstKeptID}
+		if r.Previous != nil {
+			c.Summary = r.Previous.Summary
+		}
+		if after, err := TokensAfter(r, c); err != nil || ShouldCompact(after, window, s) {
+			return nil, false
+		}
+	}
 	return p, true
+}
+
+// inEstimates is tokens as the estimates of the messages of r count them,
+// the context of r being before by the usage of its last answer. The
+// messages may take more than their estimates: an app adds to them as they
+// are sent (agent.Config.TransformContext), and each model counts its own
+// way.
+func inEstimates(tokens, before int64, r agent.CompactRequest) int64 {
+	measured := before - ai.EstimateContext(ai.Context{SystemPrompt: r.SystemPrompt, Tools: r.Tools})
+	var estimated int64
+	for _, m := range r.Wire {
+		estimated += ai.EstimateTokens(m)
+	}
+	if measured <= estimated {
+		return tokens
+	}
+	return tokens * estimated / measured
 }
 
 // partsOf are the log messages of each message of r.Wire.
@@ -323,11 +269,22 @@ func idAt(ids []string, i int) string {
 	return ""
 }
 
+// TokensAfter is an estimate of the context of r once c is applied to it:
+// agent.ErrNoFirstKept when r does not have the message c keeps it from.
+func TokensAfter(r agent.CompactRequest, c agent.Compaction) (int64, error) {
+	wire, _, ok := agent.ApplyCompaction(r.Wire, r.IDs, "", c)
+	if !ok {
+		return 0, agent.ErrNoFirstKept
+	}
+	return ai.EstimateContext(ai.Context{SystemPrompt: r.SystemPrompt, Messages: wire, Tools: r.Tools}), nil
+}
+
 // Compact summarizes what p prepared with the model m. A split turn's
 // start is summarized apart and appended. On an error, the Compaction's
 // Usage is what the requests used.
 func Compact(ctx context.Context, p *Preparation, m ai.Model, stream StreamFunc, o ai.Options, h Hooks) (agent.Compaction, error) {
 	c := agent.Compaction{FirstKept: p.FirstKeptID, TokensBefore: p.TokensBefore, Model: m}
+	o.Uncached = true
 	var prev string
 	if p.Previous != nil {
 		prev, c.Details = p.Previous.Summary, p.Previous.Details

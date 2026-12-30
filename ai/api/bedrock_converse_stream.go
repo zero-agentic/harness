@@ -278,7 +278,9 @@ func bedrockRequest(r request) (req brRequest, pictures bool) {
 		}
 	}
 	if claude >= claudeCaches {
-		req.Inference = &brInference{MaxTokens: anMaxTokens(r.Model)}
+		req.Inference = &brInference{MaxTokens: ai.AnswerRoom(r.Model, r.Context)}
+	}
+	if claude >= claudeCaches && !r.Uncached {
 		if len(req.System) > 0 {
 			req.System = append(req.System, cachePoint)
 		}
@@ -372,7 +374,7 @@ func claudeThinking(r request, version int, level ai.ThinkingLevel) map[string]a
 		if level == ai.ThinkingOff || version < claudeCaches {
 			return nil
 		}
-		thinking["type"], thinking["budget_tokens"] = "enabled", min(claudeBudget(level), anMaxTokens(r.Model)-1024)
+		thinking["type"], thinking["budget_tokens"] = "enabled", min(claudeBudget(level), ai.AnswerRoom(r.Model, r.Context)-1024)
 		fields["anthropic_beta"] = []string{"interleaved-thinking-2025-05-14"}
 		return fields
 	case level == ai.ThinkingOff:

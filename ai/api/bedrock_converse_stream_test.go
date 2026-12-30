@@ -156,3 +156,7 @@ func TestBedrockCachePoints(t *testing.T) {
 		}
 	}
 }
+
+func TestBedrockUncached(t *testing.T) {
+	testUncached(t, ai.Model{Provider: "bedrock", API: ai.APIBedrockConverseStream, BaseURL: BedrockURL("us-east-1"), ID: "anthropic.claude-opus-5-6"}, "cachePoint")
+}

@@ -44,6 +44,10 @@ type Options struct {
 	// Compaction are the app's part of the conversations' summaries
 	// (compaction.Hooks).
 	Compaction compaction.Hooks
+	// CompactionSettings say when the conversations with a model are
+	// compacted and how much stays, asked each time they are needed; nil
+	// is compaction.DefaultSettings for its window.
+	CompactionSettings func(m ai.Model) compaction.Settings
 	// Streamed is called as the model's answer streams in (Streaming): as
 	// it begins and ends and, between, at most once every 50 ms, never
 	// under the conversation's lock; nil is not told.

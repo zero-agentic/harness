@@ -73,6 +73,9 @@ type Options struct {
 	// clamps to what its model offers (ClampThinkingLevel); empty is the
 	// model's default, and sends nothing of it.
 	Thinking ThinkingLevel
+	// Uncached says no later request begins as this one does, so a service
+	// that charges for keeping a prompt is not asked to.
+	Uncached bool
 }
 
 // Client is o's HTTP client.

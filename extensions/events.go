@@ -32,26 +32,24 @@ type SessionStartEvent struct {
 // cleared.
 type SessionInfoChangedEvent struct{ Name string }
 
-// CompactReason is what started a compaction.
-type CompactReason string
-
-const (
-	CompactManual    CompactReason = "manual"
-	CompactThreshold CompactReason = "threshold"
-	CompactOverflow  CompactReason = "overflow"
-)
-
 // SessionBeforeCompactEvent fires before a compaction, which a handler may
 // cancel or make itself.
 type SessionBeforeCompactEvent struct {
-	Preparation        agent.CompactRequest
+	// Request is the conversation: compaction.Prepare and Compact summarize
+	// it with another model or prompt.
+	Request agent.CompactRequest
+	// FirstKept is the id of the first message that would stay: the summary
+	// is of those before it. TokensBefore is the context's size.
+	FirstKept          string
+	TokensBefore       int64
 	CustomInstructions string
-	Reason             CompactReason
 	// WillRetry: the request goes again after the compaction (overflow).
 	WillRetry bool
 }
 
-// SessionBeforeCompactResult cancels the compaction or gives it.
+// SessionBeforeCompactResult cancels the compaction or gives it. Of
+// Compaction, an empty FirstKept is the event's, and an empty Model the
+// conversation's.
 type SessionBeforeCompactResult struct {
 	Cancel     bool
 	Compaction *agent.Compaction
@@ -61,14 +59,14 @@ type SessionBeforeCompactResult struct {
 type SessionCompactEvent struct {
 	Compaction    agent.Compaction
 	FromExtension bool
-	Reason        CompactReason
+	Reason        agent.CompactReason
 	WillRetry     bool
 }
 
 // SessionCompactFailedEvent fires after a compaction failed or was
 // stopped.
 type SessionCompactFailedEvent struct {
-	Reason        CompactReason
+	Reason        agent.CompactReason
 	ErrorMessage  string
 	Aborted       bool
 	WillRetry     bool

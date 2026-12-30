@@ -186,3 +186,23 @@ const respToolCall = `{"id":"resp_1","status":"completed","output":[` +
 	`"usage":{"input_tokens":1000,"input_tokens_details":{"cached_tokens":400},"output_tokens":50,"output_tokens_details":{"reasoning_tokens":30},"total_tokens":1050}}`
 
 func respondCall(map[string]any) (int, string) { return 200, respToolCall }
+
+// testUncached holds that a request to m asks for a cache, by the word mark
+// in its body, unless it is Uncached.
+func testUncached(t *testing.T, m ai.Model, mark string) {
+	t.Helper()
+	for _, uncached := range []bool{false, true} {
+		var body []byte
+		hc := &http.Client{Transport: roundTrip(func(r *http.Request) (*http.Response, error) {
+			body, _ = io.ReadAll(r.Body)
+			return apitest.Response(r, 400, `{}`), nil
+		})}
+		c := ai.Context{SystemPrompt: "You help.", Messages: []ai.Message{ai.UserText("hi")},
+			Tools: []ai.Tool{{Name: "tap", Parameters: map[string]any{"type": "object"}}}}
+		for range (byAPI{}).Stream(t.Context(), m, c, ai.Options{APIKey: "k", HTTPClient: hc, Uncached: uncached}) {
+		}
+		if len(body) == 0 || strings.Contains(string(body), mark) == uncached {
+			t.Errorf("uncached %v: %s", uncached, body)
+		}
+	}
+}

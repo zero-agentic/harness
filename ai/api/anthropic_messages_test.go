@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"strings"
 	"testing"
@@ -28,4 +29,31 @@ func TestFallbacksOnlyWhereSupported(t *testing.T) {
 			t.Errorf("%s: fallbacks %v, want %v", model, got, want)
 		}
 	}
+}
+
+// The service refuses a request whose input and longest answer are over
+// the window together.
+func TestLongestAnswerFitsTheWindow(t *testing.T) {
+	const window = 32_000
+	var asked struct {
+		MaxTokens int `json:"max_tokens"`
+	}
+	hc := &http.Client{Transport: roundTrip(func(r *http.Request) (*http.Response, error) {
+		if err := json.NewDecoder(r.Body).Decode(&asked); err != nil {
+			t.Error(err)
+		}
+		return apitest.Response(r, 200, `{"content":[{"type":"text","text":"ok"}],"stop_reason":"end_turn"}`), nil
+	})}
+	c := newTestConv(ai.Model{Provider: "p", API: ai.APIAnthropicMessages, BaseURL: "https://p.example", ID: "m", ContextWindow: window}, "k", hc, "", nil, nil)
+	const input = 24_000
+	if _, err := c.send(context.Background(), nil, strings.Repeat("word", input)); err != nil {
+		t.Fatal(err)
+	}
+	if asked.MaxTokens == 0 || input+asked.MaxTokens >= window {
+		t.Errorf("max_tokens %d after an input of %d in a window of %d", asked.MaxTokens, input, window)
+	}
+}
+
+func TestMessagesUncached(t *testing.T) {
+	testUncached(t, ai.Model{Provider: "anthropic", API: ai.APIAnthropicMessages, ID: "claude-opus-5-6"}, "cache_control")
 }

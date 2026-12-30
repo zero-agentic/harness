@@ -90,7 +90,8 @@ type Config struct {
 
 	// Compact may compact the conversation: before each request
 	// (CompactThreshold), and once after a request the model could not
-	// read for its length (CompactOverflow), which then goes again. It
+	// read for its length or had no room to answer whole
+	// (CompactOverflow), which then goes again. It
 	// returns the compaction to apply (ApplyCompaction), nil for none.
 	// Before a request an error is passed over, unless it is
 	// ai.ErrOverflow, which ends the Run Failed. Nil never compacts.

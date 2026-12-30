@@ -105,10 +105,7 @@ func (r *run) request(s sent, only []ai.Message) modelRequest {
 	a.mu.Lock()
 	q := modelRequest{model: a.model, options: a.options()}
 	cleared := a.marked(func() { ai.ClearOld(q.model, a.wire, a.cfg.Learned) })
-	q.context = ai.Context{SystemPrompt: a.system, Messages: slices.Clone(a.wire)}
-	for _, t := range a.tools {
-		q.context.Tools = append(q.context.Tools, t.Tool)
-	}
+	q.context = ai.Context{SystemPrompt: a.system, Messages: slices.Clone(a.wire), Tools: a.offered()}
 	a.mu.Unlock()
 	if only != nil {
 		q.context.Messages = slices.Clone(only)
@@ -129,7 +126,8 @@ func (r *run) transformed(messages []ai.Message) []ai.Message {
 }
 
 // ask makes the request. When the model could not read it for its length,
-// it goes once more after a compaction made room.
+// or the end of the window cut its answer off, it goes once more after a
+// compaction made room.
 func (r *run) ask(q modelRequest) outcome {
 	e := r.stream(q)
 	if !overflowed(e, q.model) || r.ctx.Err() != nil {
@@ -171,9 +169,10 @@ func (r *run) spent(m ai.Model, e *outcome) {
 }
 
 // overflowed reports whether the model could not read the conversation: an
-// error that says so, or an answer of nothing that its input filled.
+// error that says so, or an answer of nothing that its input filled; or had
+// no room left to answer it whole.
 func overflowed(e outcome, m ai.Model) bool {
-	return errors.Is(e.err, ai.ErrOverflow) ||
+	return errors.Is(e.err, ai.ErrOverflow) || e.err == nil && ai.CutByWindow(e.msg, m) ||
 		ai.IsContextOverflow(e.msg, m.ContextWindow) && (e.err != nil || len(e.msg.Content) == 0)
 }
 

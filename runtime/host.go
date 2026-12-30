@@ -142,6 +142,7 @@ func (h *stretchHost[A]) contextActions() extensions.ContextActions {
 			}
 			return u
 		},
+		Compact:      s.Compact,
 		SystemPrompt: func() string { return h.system },
 	}
 }

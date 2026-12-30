@@ -31,35 +31,20 @@ func result(id string, n int, cleared bool) ai.Message {
 }
 
 func TestFindCutPoint(t *testing.T) {
-	cleared := EstimateTokens(result("", 0, true))
+	cleared := ai.EstimateTokens(result("", 0, true))
 	tests := []struct {
-		name    string
-		wire    []ai.Message
-		turn    []bool
-		start   int
-		keep    int64
-		results int
-		want    Cut
+		name  string
+		wire  []ai.Message
+		turn  []bool
+		start int
+		keep  int64
+		want  Cut
 	}{{
 		name: "the budget ends at a result: the cut moves on to the next message",
 		wire: []ai.Message{user(100), call(50, "a"), result("a", 0, true), user(10), call(50, "b"), result("b", 0, true), user(10)},
 		turn: []bool{true, false, false, false, false, false, false},
 		keep: 10 + cleared,
 		want: Cut{FirstKept: 6, TurnStart: 0, Split: true},
-	}, {
-		name:    "the newest results stay with their calls, cleared or not",
-		wire:    []ai.Message{user(100), call(50, "a"), result("a", 10, false), user(10), call(50, "b"), result("b", 0, true), user(10)},
-		turn:    []bool{true, false, false, false, false, false, false},
-		keep:    10 + cleared,
-		results: 2,
-		want:    Cut{FirstKept: 1, TurnStart: 0, Split: true},
-	}, {
-		name:    "older results go",
-		wire:    []ai.Message{user(100), call(50, "a"), result("a", 10, false), user(10), call(50, "b"), result("b", 10, false), user(10)},
-		turn:    []bool{true, false, false, false, false, false, false},
-		keep:    10,
-		results: 1,
-		want:    Cut{FirstKept: 4, TurnStart: 0, Split: true},
 	}, {
 		name: "a cut at an assistant message splits its turn",
 		wire: []ai.Message{user(100), call(50, "a"), result("a", 0, true), user(10), call(50, "b"), result("b", 0, true), user(10)},
@@ -80,12 +65,17 @@ func TestFindCutPoint(t *testing.T) {
 		keep:  85,
 		want:  Cut{FirstKept: 3, TurnStart: -1},
 	}, {
-		name:    "one result larger than the budget keeps its call",
-		wire:    []ai.Message{user(10), call(10, "a"), result("a", 1000, false), user(10)},
-		turn:    []bool{true, false, false, false},
-		keep:    100,
-		results: 1,
-		want:    Cut{FirstKept: 1, TurnStart: 0, Split: true},
+		name: "one result larger than the budget keeps its call",
+		wire: []ai.Message{user(10), call(10, "a"), result("a", 1000, false)},
+		turn: []bool{true, false, false},
+		keep: 100,
+		want: Cut{FirstKept: 1, TurnStart: 0, Split: true},
+	}, {
+		name: "a result larger than the budget, already followed, is summarized",
+		wire: []ai.Message{user(10), call(10, "a"), result("a", 1000, false), user(10)},
+		turn: []bool{true, false, false, false},
+		keep: 100,
+		want: Cut{FirstKept: 3, TurnStart: 0, Split: true},
 	}, {
 		name: "a context within the budget is kept from its start",
 		wire: []ai.Message{user(10), call(10, "a"), result("a", 10, true), user(10)},
@@ -95,68 +85,15 @@ func TestFindCutPoint(t *testing.T) {
 	}}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := FindCutPoint(tt.wire, tt.turn, tt.start, tt.keep, tt.results); got != tt.want {
+			if got := FindCutPoint(tt.wire, tt.turn, tt.start, tt.keep); got != tt.want {
 				t.Fatalf("got %+v, want %+v", got, tt.want)
 			}
 		})
 	}
 }
 
-func TestEstimateTokens(t *testing.T) {
-	pic := ai.ImageContent{Data: []byte{1}, MimeType: "image/png"}
-	clearedUser := ai.UserText(text(10), ai.ImageContent{})
-	clearedUser.Cleared = true
-	clearedResult := ai.ToolResult("a", "t", text(500), false, ai.ImageContent{})
-	clearedResult.Cleared = true
-	tests := []struct {
-		name string
-		m    ai.Message
-		want int64
-	}{
-		{"a result with a screenshot", ai.ToolResult("a", "t", text(100), false, pic), 100 + 1500},
-		{"a cleared result is its placeholder", clearedResult, int64(len(ai.ClearedText)+3) / 4},
-		{"the person's pictures", ai.UserText(text(10), pic, pic), 10 + 3000},
-		{"a cleared message of the person's", clearedUser, 10 + int64(len(ai.ClearedText)+3)/4},
-		{"thinking counts, calls by name and arguments", ai.AssistantMessage{Content: []ai.Content{
-			ai.ThinkingContent{Thinking: text(20)}, ai.TextContent{Text: text(5)},
-			ai.ToolCall{Name: "tap", Arguments: map[string]any{"x": 1}}, // tap{"x":1}
-		}}, 20 + 5 + 3},
-	}
-	for _, tt := range tests {
-		if got := EstimateTokens(tt.m); got != tt.want {
-			t.Errorf("%s: %d, want %d", tt.name, got, tt.want)
-		}
-	}
-}
-
-func TestEstimateContextTokens(t *testing.T) {
-	wire := []ai.Message{user(100), call(50, "a"), result("a", 30, false), user(20)}
-	if got, want := EstimateContextTokens(wire), int64(100+51+30+20); got != want {
-		t.Errorf("without usage %d, want %d", got, want)
-	}
-	u := ai.Usage{Input: 900, Output: 100, CacheRead: 1000}
-	answered := call(50, "a").(ai.AssistantMessage)
-	answered.Usage, answered.StopReason = u, ai.StopReasonToolUse
-	wire[1] = answered
-	if got, want := EstimateContextTokens(wire), int64(2000+30+20); got != want {
-		t.Errorf("with usage %d, want %d", got, want)
-	}
-	// An answer without usage after it: its own size counts, from the
-	// answer whose usage is taken.
-	wire = append(wire, call(50, "b"), result("b", 30, false), user(20))
-	if got, want := EstimateContextTokens(wire), int64(2000+30+20+51+30+20); got != want {
-		t.Errorf("after an answer without usage %d, want %d", got, want)
-	}
-	if _, ok := ContextUsage(ai.AssistantMessage{StopReason: ai.StopReasonError, Usage: u}); ok {
-		t.Error("a failed answer's usage counts")
-	}
-	if _, ok := ContextUsage(ai.AssistantMessage{StopReason: ai.StopReasonStop}); ok {
-		t.Error("an answer without usage counts")
-	}
-}
-
 func TestShouldCompact(t *testing.T) {
-	s := DefaultSettings
+	s := DefaultSettings(200_000)
 	for _, tt := range []struct {
 		tokens, window int64
 		s              Settings
@@ -169,6 +106,19 @@ func TestShouldCompact(t *testing.T) {
 	} {
 		if got := ShouldCompact(tt.tokens, tt.window, tt.s); got != tt.want {
 			t.Errorf("ShouldCompact(%d, %d, enabled %v) = %v", tt.tokens, tt.window, tt.s.Enabled, got)
+		}
+	}
+}
+
+func TestDefaultSettings(t *testing.T) {
+	for _, tt := range []struct{ window, reserve, recent int64 }{
+		{0, 16384, 20000},
+		{8_000, 2_000, 2_000},
+		{64_000, 16_000, 16_000},
+		{200_000, 16384, 20000},
+	} {
+		if got := DefaultSettings(tt.window); got.ReserveTokens != tt.reserve || got.KeepRecentTokens != tt.recent {
+			t.Errorf("a window of %d: %+v", tt.window, got)
 		}
 	}
 }
@@ -285,6 +235,80 @@ func TestPrepareTurnStarts(t *testing.T) {
 	}
 }
 
+// Before a request there is a summary only when the context leaves no
+// reserve and one would free it; asked for, or after the model could not
+// read the conversation, there is one all the same.
+func TestPrepareDecides(t *testing.T) {
+	steps := func(sizes ...int) agent.CompactRequest {
+		var c conv
+		c.send(10, agent.KindSaid)
+		for _, n := range sizes {
+			c.step(n, false)
+		}
+		return c.r
+	}
+	long := steps(100, 100, 100, 100, 100, 100, 100, 100)
+	for _, tt := range []struct {
+		name   string
+		r      agent.CompactRequest
+		reason agent.CompactReason
+		window int
+		system int
+		off    bool
+		want   bool
+	}{
+		{"room is left", long, agent.CompactThreshold, 4_000, 0, false, false},
+		{"the reserve is taken", long, agent.CompactThreshold, 2_000, 0, false, true},
+		{"the system prompt takes the reserve", long, agent.CompactThreshold, 4_000, 1_500, false, true},
+		{"the system prompt fills the window", long, agent.CompactThreshold, 2_000, 1_500, false, false},
+		{"what stays is too much", steps(10, 1_900), agent.CompactThreshold, 2_000, 0, false, false},
+		{"asked for", long, agent.CompactManual, 4_000, 0, false, true},
+		{"too long for a window not known", long, agent.CompactOverflow, 0, 0, false, true},
+		{"too long for a window said to be larger", long, agent.CompactOverflow, 200_000, 0, false, true},
+		{"turned off", long, agent.CompactThreshold, 2_000, 0, true, false},
+		{"too long, turned off", long, agent.CompactOverflow, 2_000, 0, true, false},
+		{"asked for, turned off", long, agent.CompactManual, 2_000, 0, true, true},
+	} {
+		settings := DefaultSettings(int64(tt.window))
+		settings.Enabled = !tt.off
+		tt.r.Reason, tt.r.Model.ContextWindow, tt.r.SystemPrompt = tt.reason, tt.window, text(tt.system)
+		p, ok := Prepare(tt.r, settings, Hooks{})
+		if ok != tt.want {
+			t.Errorf("%s: %v, %+v", tt.name, ok, p)
+		}
+		if !ok {
+			continue
+		}
+		if after, err := TokensAfter(tt.r, agent.Compaction{FirstKept: p.FirstKeptID}); err != nil || after >= p.TokensBefore {
+			t.Errorf("%s: %d tokens before, %d after, %v", tt.name, p.TokensBefore, after, err)
+		}
+	}
+}
+
+// Messages that take more than their estimates, by the usage of the last
+// answer, stay as far as what they take.
+func TestPrepareKeepsWhatMessagesTake(t *testing.T) {
+	var c conv
+	c.send(10, agent.KindSaid)
+	for range 20 {
+		c.step(50, false)
+	}
+	kept := func(used int64) int {
+		last := len(c.r.Wire) - 2
+		a := c.r.Wire[last].(ai.AssistantMessage)
+		a.Usage = ai.Usage{Input: used}
+		c.r.Wire[last] = a
+		p, ok := Prepare(c.r, Settings{KeepRecentTokens: 1_000}, Hooks{})
+		if !ok {
+			t.Fatalf("nothing to summarize of %d tokens", used)
+		}
+		return len(c.r.Wire) - p.FirstKept
+	}
+	if as, more := kept(2_000), kept(8_000); as < 18 || more > as/3 {
+		t.Errorf("%d messages stay as estimated, %d when they take four times as much", as, more)
+	}
+}
+
 // fake answers each summary request with the next answer, and keeps the
 // requests.
 type fake struct {
@@ -293,7 +317,10 @@ type fake struct {
 	asked   []ai.Context
 }
 
-func (f *fake) stream(ctx context.Context, _ ai.Model, c ai.Context, _ ai.Options) iter.Seq[ai.AssistantMessageEvent] {
+func (f *fake) stream(ctx context.Context, _ ai.Model, c ai.Context, o ai.Options) iter.Seq[ai.AssistantMessageEvent] {
+	if !o.Uncached {
+		panic("a summary asks to be kept in the cache")
+	}
 	i := len(f.asked)
 	f.asked = append(f.asked, c)
 	var err error

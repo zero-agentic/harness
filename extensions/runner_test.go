@@ -384,14 +384,14 @@ func TestSessionBeforeCompact(t *testing.T) {
 		},
 		func(api *API) {
 			api.OnSessionBeforeCompact(func(_ Context, e SessionBeforeCompactEvent) (*SessionBeforeCompactResult, error) {
-				return &SessionBeforeCompactResult{Cancel: e.Reason == CompactThreshold}, nil
+				return &SessionBeforeCompactResult{Cancel: e.Request.Reason == agent.CompactThreshold}, nil
 			})
 		},
 	)
-	if res := r.EmitSessionBeforeCompact(SessionBeforeCompactEvent{Reason: CompactManual}); res == nil || res.Cancel {
+	if res := r.EmitSessionBeforeCompact(SessionBeforeCompactEvent{Request: agent.CompactRequest{Reason: agent.CompactManual}}); res == nil || res.Cancel {
 		t.Errorf("manual: %+v", res)
 	}
-	if res := r.EmitSessionBeforeCompact(SessionBeforeCompactEvent{Reason: CompactThreshold}); res == nil || !res.Cancel {
+	if res := r.EmitSessionBeforeCompact(SessionBeforeCompactEvent{Request: agent.CompactRequest{Reason: agent.CompactThreshold}}); res == nil || !res.Cancel {
 		t.Errorf("threshold: %+v", res)
 	}
 }
