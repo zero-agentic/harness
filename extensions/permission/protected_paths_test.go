@@ -37,7 +37,7 @@ func TestProtectedPaths(t *testing.T) {
 			t.Errorf("%q: %v", path, got)
 		}
 	}
-	if !NewProtectedPaths([]string{"/"}, nil).Holds(dir) {
+	if !NewProtectedPaths([]string{filepath.VolumeName(dir) + string(filepath.Separator)}, nil).Holds(dir) {
 		t.Error("the root holds everything")
 	}
 }
