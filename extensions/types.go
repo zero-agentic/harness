@@ -147,6 +147,17 @@ type ConstrainedSamplingConfig struct {
 	Variants map[string]string
 }
 
+// ToolExposure is how the model gets to know a tool.
+type ToolExposure string
+
+const (
+	// Direct tools are offered from the start; empty is Direct.
+	Direct ToolExposure = "direct"
+	// Deferred tools are not active until something makes them so, as
+	// toolsearch does for a tool the model searched for.
+	Deferred ToolExposure = "deferred"
+)
+
 // ToolLoadout is the session's tools as PrepareLoadout sees them.
 type ToolLoadout struct {
 	// Declared are the active tools, in order.
@@ -185,6 +196,7 @@ type ToolDefinition struct {
 	ConstrainedSampling *ConstrainedSamplingConfig
 	// DefaultActive false keeps registering from activating the tool.
 	DefaultActive *bool
+	Exposure      ToolExposure
 	// PrepareLoadout changes what the model sees while the tool is active.
 	PrepareLoadout func(ToolLoadout) *ToolLoadoutChanges
 	ExecutionMode  agent.ExecutionMode
@@ -208,6 +220,7 @@ type ToolInfo struct {
 	OutputSchema     map[string]any
 	PromptGuidelines []string
 	Annotations      ToolAnnotations
+	Exposure         ToolExposure
 	SourceInfo       SourceInfo
 }
 

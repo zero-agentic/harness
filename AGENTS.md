@@ -12,7 +12,11 @@ A Go library for AI agents, used by several apps. The design is in `docs/design.
 ## Layers
 
 ```text
-runtime   tools                       one conversation, file tools
+runtime                               one conversation
+extensions/permission                 the gate before a call
+extensions/toolsearch                 tools the model searches for
+tools                                 file tools, web search
+images   documents   websearch        pictures, documents, the web
 extensions                            events, tools and the API extensions get
 compaction   session   skills         summaries, files, skills
 agent                                 the loop
@@ -40,7 +44,9 @@ golden   ai/api/apitest               tests
 | A step of the loop | `agent/loop.go`, `request.go` or `tool_calls.go`; its hook in `config.go` |
 | An event for extensions | `extensions/events.go`, `api.go` and `runner.go`, sent from `runtime` |
 | An entry of the conversation file | `session/entries.go`, and every reader: `load.go`, `outline.go`, `read.go` |
-| A file tool | `tools/<tool>.go`, listed in `tools.go` |
+| A file tool | `tools/<tool>.go`, listed in `tools.go`, its file in `target.go` |
+| A kind of document `read` understands | `documents/<kind>.go`, told apart in `extractor.go` |
+| A search engine | `websearch/engines.go` |
 | Anything one app needs | the app |
 
 ## Packages and files

@@ -104,6 +104,7 @@ func TestParallelEditsOfOneFileBothStay(t *testing.T) {
 // funcWriteOperations write with a function.
 type funcWriteOperations func(path, content string) error
 
+func (funcWriteOperations) ReadFile(path string) ([]byte, error)   { return os.ReadFile(path) }
 func (f funcWriteOperations) WriteFile(path, content string) error { return f(path, content) }
 func (funcWriteOperations) Mkdir(string) error                     { return nil }
 

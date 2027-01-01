@@ -73,6 +73,9 @@ type GrepOperations interface {
 
 // GrepToolOptions are grep's options.
 type GrepToolOptions struct {
+	// Skip leaves out the files and folders of a searched folder it reports,
+	// told by real path; the local search alone asks it.
+	Skip func(path string) bool
 	// Operations default to a local search that walks the folder as
 	// ripgrep does.
 	Operations GrepOperations
@@ -80,10 +83,6 @@ type GrepToolOptions struct {
 
 // NewGrepToolDefinition is the grep tool.
 func NewGrepToolDefinition(cwd string, o GrepToolOptions) extensions.ToolDefinition {
-	ops := o.Operations
-	if ops == nil {
-		ops = localGrepOperations{}
-	}
 	return extensions.ToolDefinition{
 		Name:  "grep",
 		Label: "grep",
@@ -96,7 +95,10 @@ func NewGrepToolDefinition(cwd string, o GrepToolOptions) extensions.ToolDefinit
 			if ctx.Err() != nil {
 				return agent.AgentToolResult{}, errAborted
 			}
-			return grep(ctx, ops, params, cwdOf(ec, cwd))
+			if o.Operations != nil {
+				return grep(ctx, o.Operations, params, cwdOf(ec, cwd))
+			}
+			return grep(ctx, &localGrepOperations{skip: o.Skip}, params, cwdOf(ec, cwd))
 		},
 	}
 }
@@ -192,7 +194,14 @@ func grep(ctx context.Context, ops GrepOperations, params map[string]any, cwd st
 	if err != nil && !done {
 		return agent.AgentToolResult{}, err
 	}
+	skipped := ""
+	if local, ok := ops.(*localGrepOperations); ok {
+		skipped = skippedNotice(local.skipped)
+	}
 	if matchCount == 0 {
+		if skipped != "" {
+			return agent.TextResult("No matches found\n\n[" + skipped + "]"), nil
+		}
 		return agent.TextResult("No matches found"), nil
 	}
 	// Bytes only: the match limit caps the rows.
@@ -212,6 +221,9 @@ func grep(ctx context.Context, ops GrepOperations, params map[string]any, cwd st
 	if linesTruncated {
 		notices = append(notices, fmt.Sprintf("Some lines truncated to %d chars. Use read tool to see full lines", GrepMaxLineLength))
 		details.LinesTruncated = true
+	}
+	if skipped != "" {
+		notices = append(notices, skipped)
 	}
 	if len(notices) > 0 {
 		output += "\n\n[" + strings.Join(notices, ". ") + "]"
@@ -234,9 +246,13 @@ func isDirectory(path string) bool {
 // repository), symlinks not followed, files with a NUL in their first
 // 8 KB skipped, UTF-16 with a byte order mark decoded, a UTF-8 one
 // dropped, and the pattern an RE2 regular expression.
-type localGrepOperations struct{}
+type localGrepOperations struct {
+	// skip is GrepToolOptions.Skip, skipped how much it left out.
+	skip    func(path string) bool
+	skipped int
+}
 
-func (localGrepOperations) IsDirectory(path string) (bool, error) {
+func (*localGrepOperations) IsDirectory(path string) (bool, error) {
 	info, err := os.Stat(path)
 	if err != nil {
 		return false, err
@@ -244,7 +260,7 @@ func (localGrepOperations) IsDirectory(path string) (bool, error) {
 	return info.IsDir(), nil
 }
 
-func (localGrepOperations) Search(ctx context.Context, o SearchOptions, emit func(SearchLine) bool) error {
+func (l *localGrepOperations) Search(ctx context.Context, o SearchOptions, emit func(SearchLine) bool) error {
 	expr := o.Pattern
 	if o.Literal {
 		expr = regexp.QuoteMeta(expr)
@@ -273,7 +289,7 @@ func (localGrepOperations) Search(ctx context.Context, o SearchOptions, emit fun
 			}
 		}
 	}
-	w := &walker{ctx: ctx}
+	w := &walker{ctx: ctx, skip: l.skip}
 	w.visit = func(e walkEntry) bool {
 		if !e.typ.IsRegular() || filter != nil && !filter(e) {
 			return true
@@ -281,6 +297,7 @@ func (localGrepOperations) Search(ctx context.Context, o SearchOptions, emit fun
 		return s.file(e.path, e.rel)
 	}
 	w.walk(o.Path)
+	l.skipped = w.skipped
 	return errors.Join(append(w.errs, s.errs...)...)
 }
 

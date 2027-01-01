@@ -2,6 +2,7 @@ package runtime
 
 import (
 	"context"
+	"encoding/json"
 	"slices"
 	"strings"
 	"testing"
@@ -122,6 +123,37 @@ func TestToolsFilterAndOrder(t *testing.T) {
 	}
 }
 
+// TestDeferredTools: a deferred tool is known to the extensions, and the model
+// has it once one of them made it active.
+func TestDeferredTools(t *testing.T) {
+	m := newModel(call("c1", "note"), call("c2", "later"), call("c3", "finish"))
+	later := tool("later", func() agent.AgentToolResult { return agent.TextResult("used") })
+	later.Exposure = extensions.Deferred
+	f := &fake{ref: "r1", extra: []Extension{toolsExtension(later), {Path: "loader", Extension: func(api *extensions.API) {
+		api.OnToolResult(func(_ extensions.Context, e extensions.ToolResultEvent) (*extensions.ToolResultEventResult, error) {
+			for _, t := range api.GetAllTools() {
+				if t.Exposure == extensions.Deferred && e.ToolName == "note" {
+					api.SetActiveTools(append(api.GetActiveTools(), t.Name))
+				}
+			}
+			return nil, nil
+		})
+	}}}}
+	s := start(t, options(t, m), f)
+	ended(t, s)
+	for i, want := range [][]string{{"note", "finish"}, {"note", "finish", "later"}} {
+		if got := m.sent()[i].Tools; !slices.Equal(got, want) {
+			t.Errorf("request %d: tools %v, want %v", i, got, want)
+		}
+	}
+	if !slices.ContainsFunc(m.sent()[2].Messages, func(m ai.Message) bool {
+		r, ok := m.(ai.ToolResultMessage)
+		return ok && r.ToolName == "later" && r.Text() == "used"
+	}) {
+		t.Errorf("no result of the deferred tool in %+v", m.sent()[2].Messages)
+	}
+}
+
 func TestSendMessage(t *testing.T) {
 	m := newModel(call("c1", "send"), say("done"))
 	var api *extensions.API
@@ -237,5 +269,23 @@ func TestTurnEndOfAFailedRequest(t *testing.T) {
 	}
 	if e := turns[1]; e.Outcome != extensions.OutcomeError || e.MessageEntryID != "" || len(e.ToolResultEntryIDs) != 0 {
 		t.Errorf("failed turn = %+v", e)
+	}
+}
+
+// TestMessagesWithoutWords: a picture, or details the app tells the model of,
+// is a message without words.
+func TestMessagesWithoutWords(t *testing.T) {
+	m := newModel(say("one"), say("two"), say("three"))
+	s := start(t, options(t, m), &fake{ref: "r1"})
+	ended(t, s)
+	picture := ai.ImageContent{Data: []byte("png"), MimeType: "image/png"}
+	for _, in := range []Message{{Images: []ai.ImageContent{picture}}, {Details: json.RawMessage(`{"file":"a.pdf"}`)}} {
+		if err := s.Continue(in); err != nil {
+			t.Fatal(err)
+		}
+		ended(t, s)
+	}
+	if n := len(m.sent()); n != 3 {
+		t.Errorf("%d requests", n)
 	}
 }

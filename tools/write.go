@@ -26,6 +26,8 @@ const MaxWriteBytes = 20 * 1024 * 1024
 
 // WriteOperations are how write reaches files.
 type WriteOperations interface {
+	// ReadFile is what BeforeWrite is told the file holds.
+	ReadFile(path string) ([]byte, error)
 	WriteFile(path, content string) error
 	// Mkdir makes dir and its parents.
 	Mkdir(dir string) error
@@ -33,6 +35,7 @@ type WriteOperations interface {
 
 type localWriteOperations struct{}
 
+func (localWriteOperations) ReadFile(path string) ([]byte, error) { return os.ReadFile(path) }
 func (localWriteOperations) WriteFile(path, content string) error {
 	return writeFileAtomic(path, content)
 }
@@ -40,6 +43,9 @@ func (localWriteOperations) Mkdir(dir string) error { return os.MkdirAll(dir, 0o
 
 // WriteToolOptions are write's options.
 type WriteToolOptions struct {
+	// BeforeWrite hears each change before it is made; its error keeps the
+	// file as it is.
+	BeforeWrite func(FileChange) error
 	// Operations default to the local file system.
 	Operations WriteOperations
 }
@@ -59,7 +65,7 @@ func NewWriteToolDefinition(cwd string, o WriteToolOptions) extensions.ToolDefin
 		Annotations:         destructive(),
 		Parameters:          writeSchema,
 		ConstrainedSampling: preferJSONSchema,
-		Execute: func(ctx context.Context, _ string, params map[string]any, _ func(agent.AgentToolResult), ec extensions.Context) (agent.AgentToolResult, error) {
+		Execute: func(ctx context.Context, id string, params map[string]any, _ func(agent.AgentToolResult), ec extensions.Context) (agent.AgentToolResult, error) {
 			path, _ := stringParam(params, "path")
 			content, _ := stringParam(params, "content")
 			if len(content) > MaxWriteBytes {
@@ -74,6 +80,15 @@ func NewWriteToolDefinition(cwd string, o WriteToolOptions) extensions.ToolDefin
 				// queue stays locked while a step may still finish.
 				if ctx.Err() != nil {
 					return agent.AgentToolResult{}, errAborted
+				}
+				if o.BeforeWrite != nil {
+					change, err := readBefore(ops.ReadFile, id, absolutePath, []byte(content))
+					if err == nil {
+						err = o.BeforeWrite(change)
+					}
+					if err != nil {
+						return agent.AgentToolResult{}, err
+					}
 				}
 				if err := ops.Mkdir(filepath.Dir(absolutePath)); err != nil {
 					return agent.AgentToolResult{}, err

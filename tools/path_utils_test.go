@@ -87,3 +87,27 @@ func TestResolveReadPath(t *testing.T) {
 		t.Errorf("missing file: %q %v", got, err)
 	}
 }
+
+// TestRealPath: links are followed in every part of a path, also to what is
+// not there yet, and a loop of links ends.
+func TestRealPath(t *testing.T) {
+	dir := tempDir(t)
+	writeFiles(t, dir, map[string]string{"real/a.txt": ""})
+	for link, to := range map[string]string{"link": "real", "later": filepath.Join("link", "new.txt"), "loop": "loop"} {
+		if err := os.Symlink(to, filepath.Join(dir, link)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for path, want := range map[string]string{
+		"real/a.txt":      "real/a.txt",
+		"link/a.txt":      "real/a.txt",
+		"link/x/../a.txt": "real/a.txt",
+		"link/x/y.txt":    "real/x/y.txt",
+		"later":           "real/new.txt",
+	} {
+		if got := RealPath(filepath.Join(dir, filepath.FromSlash(path))); got != filepath.Join(dir, filepath.FromSlash(want)) {
+			t.Errorf("%s: %s", path, got)
+		}
+	}
+	RealPath(filepath.Join(dir, "loop"))
+}

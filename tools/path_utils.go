@@ -2,6 +2,7 @@ package tools
 
 import (
 	"errors"
+	"io/fs"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -161,4 +162,32 @@ func ResolveReadPath(path, cwd string) (string, error) {
 		}
 	}
 	return resolved, nil
+}
+
+// RealPath is path with every link resolved, through its deepest part that
+// exists, and a link to what is not there yet followed.
+func RealPath(path string) string {
+	path = filepath.Clean(path)
+	var rest []string
+	for range 64 {
+		if r, err := filepath.EvalSymlinks(path); err == nil {
+			return filepath.Join(append([]string{r}, rest...)...)
+		}
+		if info, err := os.Lstat(path); err == nil && info.Mode()&fs.ModeSymlink != 0 {
+			if to, err := os.Readlink(path); err == nil {
+				if !filepath.IsAbs(to) {
+					to = filepath.Join(filepath.Dir(path), to)
+				}
+				path = filepath.Clean(to)
+				continue
+			}
+		}
+		parent := filepath.Dir(path)
+		if parent == path {
+			break
+		}
+		rest = append([]string{filepath.Base(path)}, rest...)
+		path = parent
+	}
+	return filepath.Join(append([]string{path}, rest...)...)
 }

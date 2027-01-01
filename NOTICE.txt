@@ -2,7 +2,7 @@ This module holds code ported from, or copies of, the software below, under thes
 
 ================================================================================
 pi (https://github.com/earendil-works/pi): the agent harness, its
-extension runner, JSON Schema validation and file tools
+extension runner, JSON Schema validation, file tools and tool search
 ================================================================================
 
 MIT License

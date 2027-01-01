@@ -209,7 +209,7 @@ func (h *stretchHost[A]) allTools() []extensions.ToolInfo {
 	for _, t := range h.registered() {
 		d := t.Definition
 		out = append(out, extensions.ToolInfo{Name: d.Name, Description: d.Description, Parameters: d.Parameters, OutputSchema: d.OutputSchema,
-			PromptGuidelines: d.PromptGuidelines, Annotations: d.Annotations, SourceInfo: t.SourceInfo})
+			PromptGuidelines: d.PromptGuidelines, Annotations: d.Annotations, Exposure: d.Exposure, SourceInfo: t.SourceInfo})
 	}
 	return out
 }
@@ -231,7 +231,7 @@ func (h *stretchHost[A]) refreshTools() {
 			continue
 		}
 		h.known[d.Name] = true
-		if (d.DefaultActive == nil || *d.DefaultActive) && !slices.Contains(h.active, d.Name) {
+		if (d.DefaultActive == nil || *d.DefaultActive) && d.Exposure != extensions.Deferred && !slices.Contains(h.active, d.Name) {
 			h.active, added = append(h.active, d.Name), true
 		}
 	}

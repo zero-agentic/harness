@@ -46,6 +46,9 @@ type FindOperations interface {
 
 // FindToolOptions are find's options.
 type FindToolOptions struct {
+	// Skip leaves out the files and folders it reports, told by real path;
+	// the local search alone asks it.
+	Skip func(path string) bool
 	// Operations replace the local search, which walks the folder as fd
 	// does.
 	Operations FindOperations
@@ -95,7 +98,7 @@ func NewFindToolDefinition(cwd string, o FindToolOptions) extensions.ToolDefinit
 			if o.Operations != nil {
 				return globFind(ctx, o.Operations, pattern, searchPath, limit)
 			}
-			return localFind(ctx, pattern, searchPath, limit)
+			return localFind(ctx, pattern, searchPath, limit, o.Skip)
 		},
 	}
 }
@@ -125,12 +128,12 @@ func globFind(ctx context.Context, ops FindOperations, pattern, searchPath strin
 		rel = append(rel, RelativizeFindResultPath(r, searchPath))
 	}
 	t := TruncateHead(strings.Join(rel, "\n"), TruncationOptions{MaxLines: math.MaxInt})
-	return findResult(t, limit, limitReached, ""), nil
+	return findResult(t, limit, limitReached, "", ""), nil
 }
 
 // findResult is a search's result with its notices; more is what the
-// limit's notice suggests.
-func findResult(t TruncationResult, limit int, limitReached bool, more string) agent.AgentToolResult {
+// limit's notice suggests, skipped the notice of what was left out.
+func findResult(t TruncationResult, limit int, limitReached bool, more, skipped string) agent.AgentToolResult {
 	output := t.Content
 	var details FindToolDetails
 	var notices []string
@@ -141,6 +144,9 @@ func findResult(t TruncationResult, limit int, limitReached bool, more string) a
 	if t.Truncated {
 		notices = append(notices, FormatSize(DefaultMaxBytes)+" limit reached")
 		details.Truncation = &t
+	}
+	if skipped != "" {
+		notices = append(notices, skipped)
 	}
 	if len(notices) > 0 {
 		output += "\n\n[" + strings.Join(notices, ". ") + "]"
@@ -158,7 +164,7 @@ var leadingDotSlash = regexp.MustCompile(`^(?:\./)+`)
 // matches a name, or with a slash the path below searchPath (or the
 // absolute path for an absolute pattern); an all-lowercase pattern
 // ignores case; folders end with a slash; .gitignore rules apply.
-func localFind(ctx context.Context, pattern, searchPath string, limit int) (agent.AgentToolResult, error) {
+func localFind(ctx context.Context, pattern, searchPath string, limit int, skip func(path string) bool) (agent.AgentToolResult, error) {
 	if !isDirectory(searchPath) {
 		return agent.AgentToolResult{}, fmt.Errorf("Path not found: %s", searchPath)
 	}
@@ -189,7 +195,7 @@ func localFind(ctx context.Context, pattern, searchPath string, limit int) (agen
 	}
 	var stored []string
 	count, outputBytes, limitReached := 0, 0, false
-	w := &walker{ctx: ctx, allGit: !insideGitRepo(searchPath)}
+	w := &walker{ctx: ctx, allGit: !insideGitRepo(searchPath), skip: skip}
 	if isPathPattern {
 		w.descend = func(e walkEntry) bool { return m.leadsTo(subject(e)) }
 	}
@@ -221,11 +227,14 @@ func localFind(ctx context.Context, pattern, searchPath string, limit int) (agen
 		if len(w.errs) > 0 {
 			return agent.AgentToolResult{}, errors.Join(w.errs...)
 		}
+		if skipped := skippedNotice(w.skipped); skipped != "" {
+			return agent.TextResult("No files found matching pattern\n\n[" + skipped + "]"), nil
+		}
 		return agent.TextResult("No files found matching pattern"), nil
 	}
 	t := TruncateHead(strings.Join(stored, "\n"), TruncationOptions{MaxLines: math.MaxInt})
 	t.TotalLines, t.TotalBytes = count, outputBytes-1
-	return findResult(t, limit, limitReached, fmt.Sprintf(". Use limit=%d for more, or refine pattern", limit*2)), nil
+	return findResult(t, limit, limitReached, fmt.Sprintf(". Use limit=%d for more, or refine pattern", limit*2), skippedNotice(w.skipped)), nil
 }
 
 // insideGitRepo reports whether dir is in a git repository.

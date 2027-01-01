@@ -8,9 +8,9 @@ A Go library for building AI agents. It speaks to the models, runs the loop of a
 - **Conversations.** An append-only JSONL file that survives a crash. A conversation can stop, go on later, and change its model or thinking level on the way.
 - **Long tasks.** Old tool results are cleared and early turns are summarized before the model's window is full.
 - **Extensions.** Tools, events and system prompt sections are Go values, loaded for each run.
-- **Tools and skills.** File tools that read, write, edit and search, and skills in the [Agent Skills](https://agentskills.io) format.
+- **Tools and skills.** File tools that read, write, edit and search, also in pictures, PDF, Word and Excel files; a web search without an API key; a gate that asks the person first; and skills in the [Agent Skills](https://agentskills.io) format.
 
-It depends on the standard library, `golang.org/x/text` and `go.yaml.in/yaml/v3`. There is no vendor SDK and no cgo.
+The core depends on the standard library, `golang.org/x/text` and `go.yaml.in/yaml/v3`. `images`, `documents` and `websearch` bring their own; PDF, the largest, is only in an app that imports `documents`. There is no vendor SDK and no cgo.
 
 ## Install
 
@@ -76,7 +76,9 @@ Each layer knows only those above it in this table.
 | `compaction` | summaries of long conversations |
 | `skills` | the skills of an app, and the tool that reads them |
 | `extensions` | events, tools and the API extensions get |
-| `tools` | file tools |
+| `extensions/permission`, `extensions/toolsearch` | the gate before a call, and the search for tools not offered up front |
+| `images`, `documents`, `websearch` | pictures for a model, the text of documents, and of the web |
+| `tools` | file tools and web search |
 | `runtime` | one conversation, from its first message to its last |
 
 The design is in [docs/design.md](docs/design.md).

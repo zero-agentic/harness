@@ -2,6 +2,7 @@ package tools
 
 import (
 	"context"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -30,12 +31,20 @@ type walker struct {
 	// visit is told of each entry, in name order, a folder before what it
 	// holds; false stops the walk.
 	visit func(e walkEntry) bool
+	// skip, when set, leaves out what it says of the real path, and what a
+	// folder holds; skipped counts them, realRoot is the root's real path.
+	skip     func(path string) bool
+	skipped  int
+	realRoot string
 	// errs are the folders that could not be read.
 	errs []error
 }
 
 // walk walks what root holds; false when visit or the context stopped it.
 func (w *walker) walk(root string) bool {
+	if w.skip != nil {
+		w.realRoot = RealPath(root)
+	}
 	stack, inRepo := ancestorStack(root, w.allGit)
 	return w.dir(root, "", stack, inRepo)
 }
@@ -61,6 +70,10 @@ func (w *walker) dir(dir, rel string, stack ignoreStack, inRepo bool) bool {
 		if stack.ignored(e.path, e.isDir()) {
 			continue
 		}
+		if w.skip != nil && w.skip(filepath.Join(w.realRoot, filepath.FromSlash(e.rel))) {
+			w.skipped++
+			continue
+		}
 		if !w.visit(e) {
 			return false
 		}
@@ -79,4 +92,15 @@ func (w *walker) dir(dir, rel string, stack ignoreStack, inRepo bool) bool {
 		}
 	}
 	return true
+}
+
+// skippedNotice tells the model that a walk left places out; empty for none.
+func skippedNotice(n int) string {
+	switch n {
+	case 0:
+		return ""
+	case 1:
+		return "1 protected file or folder was left out"
+	}
+	return fmt.Sprintf("%d protected files or folders were left out", n)
 }

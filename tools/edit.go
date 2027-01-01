@@ -39,6 +39,9 @@ func (localEditOperations) Access(path string) error { return access(path, acces
 
 // EditToolOptions are edit's options.
 type EditToolOptions struct {
+	// BeforeWrite hears each change before it is made; its error keeps the
+	// file as it is.
+	BeforeWrite func(FileChange) error
 	// Operations default to the local file system.
 	Operations EditOperations
 }
@@ -125,7 +128,7 @@ func NewEditToolDefinition(cwd string, o EditToolOptions) extensions.ToolDefinit
 		Parameters:          editSchema,
 		ConstrainedSampling: preferJSONSchema,
 		PrepareArguments:    PrepareEditArguments,
-		Execute: func(ctx context.Context, _ string, params map[string]any, _ func(agent.AgentToolResult), ec extensions.Context) (agent.AgentToolResult, error) {
+		Execute: func(ctx context.Context, id string, params map[string]any, _ func(agent.AgentToolResult), ec extensions.Context) (agent.AgentToolResult, error) {
 			path, _ := stringParam(params, "path")
 			edits, err := editsParam(params)
 			if err != nil {
@@ -174,6 +177,11 @@ func NewEditToolDefinition(cwd string, o EditToolOptions) extensions.ToolDefinit
 				final := applied.NewContent
 				if content != normalized {
 					final = ApplyReplacementsToOriginal(content, applied.Replacements)
+				}
+				if o.BeforeWrite != nil {
+					if err := o.BeforeWrite(FileChange{ToolCallID: id, Path: absolutePath, Before: raw, Exists: true, After: []byte(bom + final)}); err != nil {
+						return agent.AgentToolResult{}, err
+					}
 				}
 				if err := ops.WriteFile(absolutePath, bom+final); err != nil {
 					return agent.AgentToolResult{}, err

@@ -1,7 +1,7 @@
 // Package tools holds file tools as tool definitions: read, write,
 // edit, ls, find and grep. Each works on files through its Operations, the
 // local file system by default, and resolves paths against the folder it
-// is made for (or the extension context's).
+// is made for (or the extension context's). Beside them stands web_search.
 package tools
 
 import (

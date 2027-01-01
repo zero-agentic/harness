@@ -6,10 +6,6 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
-	"image"
-	_ "image/gif"
-	_ "image/jpeg"
-	_ "image/png"
 	"io"
 	"io/fs"
 	"math"
@@ -43,22 +39,6 @@ func tinyBmp() []byte {
 	return b
 }
 
-// fakeImages converts any picture to a 1x1 PNG and resizes nothing.
-type fakeImages struct{}
-
-func (fakeImages) ConvertToPNG([]byte) ([]byte, bool) {
-	b, _ := base64.StdEncoding.DecodeString(png1x1)
-	return b, true
-}
-
-func (fakeImages) Resize(data []byte, mimeType string, o ImageResizeOptions) (ResizedImage, bool) {
-	c, _, err := image.DecodeConfig(bytes.NewReader(data))
-	if err != nil || o != DefaultImageResizeOptions {
-		return ResizedImage{}, false
-	}
-	return ResizedImage{Data: data, MimeType: mimeType, OriginalWidth: c.Width, OriginalHeight: c.Height, Width: c.Width, Height: c.Height}, true
-}
-
 func numberedLines(n int, f func(i int) string) string {
 	ls := make([]string, n)
 	for i := range ls {
@@ -69,7 +49,7 @@ func numberedLines(n int, f func(i int) string) string {
 
 func TestRead(t *testing.T) {
 	dir := tempDir(t)
-	read := NewReadToolDefinition(dir, ReadToolOptions{Images: fakeImages{}})
+	read := NewReadToolDefinition(dir, ReadToolOptions{})
 	run := func(name string, params map[string]any) agent.AgentToolResult {
 		t.Helper()
 		params["path"] = filepath.Join(dir, name)
@@ -138,7 +118,7 @@ func TestReadImages(t *testing.T) {
 	dir := tempDir(t)
 	png, _ := base64.StdEncoding.DecodeString(png1x1)
 	writeFiles(t, dir, map[string]string{"image.txt": string(png), "image.bmp": string(tinyBmp())})
-	read := NewReadToolDefinition(dir, ReadToolOptions{Images: fakeImages{}})
+	read := NewReadToolDefinition(dir, ReadToolOptions{})
 
 	// The type comes from the bytes, not the name.
 	res := mustExecute(t, read, map[string]any{"path": "image.txt"})
@@ -164,33 +144,15 @@ func TestReadImages(t *testing.T) {
 		t.Errorf("a BMP: %q", res.Text())
 	}
 
-	// Without a processor nothing is converted or resized.
-	plain := NewReadToolDefinition(dir, ReadToolOptions{})
-	for name, want := range map[string]string{
-		"image.txt": "Read image file [image/png]\n[Image omitted: could not be resized below the inline image size limit.]",
-		"image.bmp": "Read image file [image/bmp]\n[Image omitted: could not be converted to a supported inline image format.]",
-	} {
-		res := mustExecute(t, plain, map[string]any{"path": name})
-		if res.Text() != want || len(res.Content) != 1 || res.StructuredContent != want {
-			t.Errorf("%s without a processor: %q", name, res.Text())
-		}
-	}
 	res = mustExecute(t, NewReadToolDefinition(dir, ReadToolOptions{AutoResizeImages: new(false)}), map[string]any{"path": "image.txt"})
 	if res.Text() != "Read image file [image/png]" || len(res.Content) != 2 {
 		t.Errorf("a PNG not resized: %q", res.Text())
 	}
 }
 
-func TestFormatDimensionNote(t *testing.T) {
-	got := formatDimensionNote(ResizedImage{OriginalWidth: 4000, OriginalHeight: 3000, Width: 2000, Height: 1500, WasResized: true})
-	if got != "[Image: original 4000x3000, displayed at 2000x1500. Multiply coordinates by 2.00 to map to original image.]" {
-		t.Error(got)
-	}
-}
-
-// TestReadRefusesBinaryAndSpreadsheets: read refuses a file with a NUL in
-// its first 8 KB and a spreadsheet, and decodes UTF-16.
-func TestReadRefusesBinaryAndSpreadsheets(t *testing.T) {
+// TestReadRefusesBinary: read refuses a file with a NUL in its first 8 KB, and
+// decodes UTF-16.
+func TestReadRefusesBinary(t *testing.T) {
 	dir := tempDir(t)
 	utf16le := func(s string) string {
 		var b []byte
@@ -201,8 +163,6 @@ func TestReadRefusesBinaryAndSpreadsheets(t *testing.T) {
 	}
 	writeFiles(t, dir, map[string]string{
 		"data.bin":    "abc\x00def",
-		"book.xlsx":   "PK\x03\x04",
-		"Book.XLS":    "x",
 		"utf16.txt":   utf16le("before\nneedle 中文\nafter\n"),
 		"late-nul.md": strings.Repeat("a", binarySniffBytes) + "\x00",
 	})
@@ -210,13 +170,38 @@ func TestReadRefusesBinaryAndSpreadsheets(t *testing.T) {
 	for _, params := range []map[string]any{{"path": "data.bin"}, {"path": "data.bin", "offset": 1.5}} {
 		wantError(t, read, params, "Cannot read data.bin: it is a binary file.")
 	}
-	wantError(t, read, map[string]any{"path": "book.xlsx"}, "Cannot read book.xlsx: it is a spreadsheet. Use dataset_preview to see its rows.")
-	wantError(t, read, map[string]any{"path": "Book.XLS"}, "it is a spreadsheet")
 	if got := mustExecute(t, read, map[string]any{"path": "utf16.txt", "offset": 2}).Text(); got != "needle 中文\nafter\n" {
 		t.Errorf("UTF-16: %q", got)
 	}
 	if got := mustExecute(t, read, map[string]any{"path": "late-nul.md"}).Text(); len(got) != binarySniffBytes+1 {
 		t.Errorf("a NUL after 8 KB: %d bytes", len(got))
+	}
+}
+
+func TestReadExtractsText(t *testing.T) {
+	dir := tempDir(t)
+	writeFiles(t, dir, map[string]string{"book.doc": "abc\x00def", "locked.doc": "abc\x00def", "plain.txt": "plain"})
+	locked := errors.New("The document has a password.")
+	read := NewReadToolDefinition(dir, ReadToolOptions{ExtractedTypes: "DOC files", ExtractText: func(_ context.Context, path string) (string, bool, error) {
+		switch filepath.Base(path) {
+		case "book.doc":
+			return "one\ntwo\nthree", true, nil
+		case "locked.doc":
+			return "", true, locked
+		}
+		return "", false, nil
+	}})
+	if !strings.Contains(read.Description, "and the text of DOC files.") {
+		t.Errorf("description %q", read.Description)
+	}
+	if got := mustExecute(t, read, map[string]any{"path": "book.doc", "offset": 2, "limit": 1}).Text(); got != "two\n\n[1 more lines in file. Use offset=3 to continue.]" {
+		t.Errorf("a document: %q", got)
+	}
+	if _, err := execute(read, map[string]any{"path": "locked.doc"}, nil); err != locked {
+		t.Errorf("a locked document: %v", err)
+	}
+	if got := mustExecute(t, read, map[string]any{"path": "plain.txt"}).Text(); got != "plain" {
+		t.Errorf("another file: %q", got)
 	}
 }
 

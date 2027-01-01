@@ -203,12 +203,16 @@ type Message struct {
 	// Images are the pictures that go with its words.
 	Images []ai.ImageContent
 	// Details are the app's own data of the message (agent.Message.Details),
-	// kept with it in the file; the model never reads them.
+	// kept with it in the file; the model reads what Options.Compose makes
+	// of them.
 	Details json.RawMessage
 }
 
-// says reports whether m has words or quotes some.
-func (m Message) says() bool { return m.Text != "" || len(m.Quotes) > 0 }
+// says reports whether m has words, quotes some, or brings a picture or what
+// the app's Compose tells of its details.
+func (m Message) says() bool {
+	return m.Text != "" || len(m.Quotes) > 0 || len(m.Images) > 0 || len(m.Details) > 0
+}
 
 // Errors of a conversation.
 var (

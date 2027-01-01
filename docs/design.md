@@ -19,7 +19,12 @@ harness is a set of layers for AI agents. An app takes the layers it needs: `ai`
 | `compaction` | summaries of what a conversation outgrew | `ai`, `agent` |
 | `skills` | skills in the Agent Skills format, and the tool that reads them | `frontmatter`, `ai`, `go.yaml.in/yaml/v3` |
 | `extensions` | the extension runner: events, tools, the API extensions get | `ai`, `agent`, `session`, `models` |
-| `tools` | the file tools: read, write, edit, ls, find and grep | `ai`, `agent`, `extensions`, `schema`, `golang.org/x/text/unicode/norm` |
+| `extensions/permission` | the gate between a call and its tool, and the paths an app protects | `extensions`, `tools`, `golang.org/x/text` |
+| `extensions/toolsearch` | `tool_search`, which loads the tools not offered up front | `agent`, `extensions`, `session`, `golang.org/x/text/unicode/norm` |
+| `images` | pictures as the model APIs take them | `golang.org/x/image` |
+| `documents` | the text of PDF, Word and Excel files | `go-pdfium` on `wazero`, `excelize` |
+| `websearch` | the web's search engines, and the pages they find | `go-readability`, `golang.org/x/net/html` |
+| `tools` | the file tools: read, write, edit, ls, find and grep; and web_search | `ai`, `agent`, `extensions`, `images`, `schema`, `websearch`, `golang.org/x/text/unicode/norm` |
 | `runtime` | one conversation, its extension runner and its system prompt | `ai`, `agent`, `session`, `compaction`, `extensions`, `models`, `usage` |
 
 A program that also imports the standard library's `runtime` names this one `hrt`.
@@ -126,6 +131,20 @@ What the model read, in a JSONL file, one entry a line, in the order it happened
 - `Options` are what every conversation of an app shares; `Hooks` one conversation's; `StretchHooks` one stretch's, asked for as it begins.
 - Each stretch loads its extensions into a runner of its own: `session_start`, then the file is created once the first stretch got that far, the active tools and the system prompt, `before_agent_start`, the run with `tool_call`, `tool_result`, `turn_end`, `context` and the events of a compaction, then `agent_end`, `agent_before_settle` and `agent_settled`. An extension that aborts with `EndCause` ends the stretch with that end. `SetActiveTools` changes the tools from the next turn.
 - `Config.Limits` (`Steps`, `Time`, `Cost`; tokens at `usage.TokensPerDollar` for an unpriced model) are the app's to keep, in an extension.
+
+## Tools
+
+`tools` makes tool definitions; an app registers those it wants. The file tools find a file the same way, `TargetOf` tells which one a call is about, by its real path, and each works through its `Operations`, the local file system by default.
+
+- **Pictures**: `read` tells a picture by its bytes. `images.Process` turns what the APIs do not take into PNG, sets a photograph upright by its EXIF orientation, and fits it to 2000 by 2000 pixels and 4.5 MB of base64. A picture that claims more than 100 million pixels is not decoded.
+- **Documents**: `read` asks `ReadToolOptions.ExtractText` before it reads a file as text, so an app that wants no PDF does not carry PDFium. `documents.Extractor` is one: PDFium runs as WebAssembly with the file's bytes, no folder, 1 GB of memory and a minute of time, and a stop ends the call it is in. Word and Excel files are read as their XML, within a limit of what they unpack to. The text has a line for each page or sheet, and `offset` and `limit` work on it.
+- **Changes**: `write` and `edit` tell `BeforeWrite` what the file holds and will hold; its error keeps the file as it is. `Skip` of `grep` and `find` leaves places out, and the result says how many.
+- **Search**: `websearch.Client` asks DuckDuckGo, 360 for a query with Chinese characters, then Bing, until one finds something related to the query. It opens the first 5 results together and keeps up to 4,000 characters of each: of a long page, the paragraphs that share the most words with the query. It opens http and https pages with public names and addresses only, at every redirect, without cookies or a referrer. A name that leads into the person's network is for the dialer of the app's `http.Client` to refuse.
+
+## Extensions of its own
+
+- `permission.NewPermissionGate` hears every `tool_call`, tells the app's `Judge` the tool's annotations and the file a call is about, and lets it run, blocks it with a reason, or waits for the app's `Ask`. An error blocks the call. `ProtectedPaths` matches real paths as APFS and NTFS compare names. Which places are protected and what each mode allows is the app's.
+- `toolsearch`: a tool whose `Exposure` is `Deferred` is registered and not active. `tool_search` ranks those by BM25 over their names, descriptions and parameters, and makes the best ones active, so the model has them from its next request. Its result keeps their names, and a conversation that goes on starts with them.
 
 ## Compaction
 

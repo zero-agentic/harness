@@ -7,7 +7,6 @@ import (
 	"io"
 	"math"
 	"os"
-	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -15,6 +14,7 @@ import (
 	"github.com/zero-agentic/harness/agent"
 	"github.com/zero-agentic/harness/ai"
 	"github.com/zero-agentic/harness/extensions"
+	"github.com/zero-agentic/harness/images"
 	"github.com/zero-agentic/harness/schema"
 )
 
@@ -70,7 +70,7 @@ type localReadOperations struct{}
 func (localReadOperations) ReadFile(path string) ([]byte, error) { return os.ReadFile(path) }
 func (localReadOperations) Access(path string) error             { return access(path, accessRead) }
 func (localReadOperations) DetectImageMimeType(path string) (string, error) {
-	return detectSupportedImageMimeTypeFromFile(path)
+	return images.DetectFileMimeType(path)
 }
 
 // Open reads a regular file up to its size when opened, as fs.readFile
@@ -98,17 +98,16 @@ func (localReadOperations) Open(path string) (io.ReadCloser, error) {
 type ReadToolOptions struct {
 	// AutoResizeImages resizes pictures to ResizeOptions; nil is true.
 	AutoResizeImages *bool
-	ResizeOptions    ImageResizeOptions
-	// Images converts and resizes pictures; without it, pictures that
-	// need either are left out with a note.
-	Images ImageProcessor
+	ResizeOptions    images.ResizeOptions
+	// ExtractText is the text of a document that is not plain text, such
+	// as a PDF; false for a file it does not know. Nil knows none.
+	ExtractText func(ctx context.Context, path string) (text string, ok bool, err error)
+	// ExtractedTypes names what ExtractText knows, for the tool's
+	// description: "PDF and Word files".
+	ExtractedTypes string
 	// Operations default to the local file system.
 	Operations ReadOperations
 }
-
-// tableExtensions are the spreadsheet files read leaves to the dataset
-// tools.
-var tableExtensions = []string{".xlsx", ".xlsm", ".xlsb", ".xls", ".ods", ".numbers"}
 
 // NewReadToolDefinition is the read tool.
 func NewReadToolDefinition(cwd string, o ReadToolOptions) extensions.ToolDefinition {
@@ -116,11 +115,15 @@ func NewReadToolDefinition(cwd string, o ReadToolOptions) extensions.ToolDefinit
 	if ops == nil {
 		ops = localReadOperations{}
 	}
-	autoResize := o.AutoResizeImages == nil || *o.AutoResizeImages
+	picture := images.ProcessOptions{KeepSize: o.AutoResizeImages != nil && !*o.AutoResizeImages, Resize: o.ResizeOptions}
+	supports := "text files and images (jpg, png, gif, webp, bmp)"
+	if o.ExtractedTypes != "" {
+		supports = "text files, images (jpg, png, gif, webp, bmp), and the text of " + o.ExtractedTypes
+	}
 	return extensions.ToolDefinition{
 		Name:  "read",
 		Label: "read",
-		Description: fmt.Sprintf("Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. "+
+		Description: fmt.Sprintf("Read the contents of a file. Supports "+supports+". Images are sent as attachments. "+
 			"For text files, output is truncated to %d lines or %dKB (whichever is hit first). Use offset/limit for large files. "+
 			"When you need the full file, continue with offset until complete.", DefaultMaxLines, DefaultMaxBytes/1024),
 		PromptSnippet:       "Read file contents",
@@ -132,7 +135,7 @@ func NewReadToolDefinition(cwd string, o ReadToolOptions) extensions.ToolDefinit
 			path, _ := stringParam(params, "path")
 			offset, hasOffset := numberParam(params, "offset")
 			limit, hasLimit := numberParam(params, "limit")
-			r := reader{ops: ops, autoResize: autoResize, resize: o.ResizeOptions, images: o.Images}
+			r := reader{ops: ops, picture: picture, extract: o.ExtractText}
 			res, err := r.read(ctx, path, cwdOf(ec, cwd), offset, hasOffset, limit, hasLimit, ec)
 			if err == nil && ctx.Err() != nil {
 				err = errAborted
@@ -143,10 +146,9 @@ func NewReadToolDefinition(cwd string, o ReadToolOptions) extensions.ToolDefinit
 }
 
 type reader struct {
-	ops        ReadOperations
-	autoResize bool
-	resize     ImageResizeOptions
-	images     ImageProcessor
+	ops     ReadOperations
+	picture images.ProcessOptions
+	extract func(ctx context.Context, path string) (string, bool, error)
 }
 
 func (r reader) read(ctx context.Context, path, cwd string, offset float64, hasOffset bool, limit float64, hasLimit bool, ec extensions.Context) (agent.AgentToolResult, error) {
@@ -170,8 +172,11 @@ func (r reader) read(ctx context.Context, path, cwd string, offset float64, hasO
 	if mimeType != "" {
 		return r.image(absolutePath, mimeType, ec)
 	}
-	if slices.Contains(tableExtensions, strings.ToLower(filepath.Ext(absolutePath))) {
-		return agent.AgentToolResult{}, fmt.Errorf("Cannot read %s: it is a spreadsheet. Use dataset_preview to see its rows.", path)
+	document, extracted := "", false
+	if r.extract != nil {
+		if document, extracted, err = r.extract(ctx, absolutePath); err != nil {
+			return agent.AgentToolResult{}, err
+		}
 	}
 	// Convert offset from 1-indexed input to 0-indexed line access.
 	startLine := 0.0
@@ -180,7 +185,9 @@ func (r reader) read(ctx context.Context, path, cwd string, offset float64, hasO
 	}
 	startLineDisplay := startLine + 1
 	var sel selectedLines
-	if isStreamableRange(offset, hasOffset, limit, hasLimit) {
+	if extracted {
+		sel = selectFromText(document, startLine, limit, hasLimit)
+	} else if isStreamableRange(offset, hasOffset, limit, hasLimit) {
 		sel, err = r.selectFromStream(ctx, absolutePath, path, clampLine(startLine), limit, hasLimit)
 	} else {
 		sel, err = r.selectFromBuffer(absolutePath, path, startLine, limit, hasLimit)
@@ -228,19 +235,19 @@ func (r reader) image(absolutePath, mimeType string, ec extensions.Context) (age
 	if err != nil {
 		return agent.AgentToolResult{}, err
 	}
-	p := processImage(r.images, data, mimeType, r.autoResize, r.resize)
-	if !p.ok {
-		note := "Read image file [" + mimeType + "]\n" + p.message
+	p, err := images.Process(data, mimeType, r.picture)
+	if err != nil {
+		note := "Read image file [" + mimeType + "]\n" + err.Error()
 		res := agent.TextResult(note)
 		res.StructuredContent = note
 		return res, nil
 	}
-	note := "Read image file [" + p.mimeType + "]"
-	if len(p.hints) > 0 {
-		note += "\n" + strings.Join(p.hints, "\n")
+	note := "Read image file [" + p.MimeType + "]"
+	if len(p.Hints) > 0 {
+		note += "\n" + strings.Join(p.Hints, "\n")
 	}
-	res := agent.TextResult(note, ai.ImageContent{Data: p.data, MimeType: p.mimeType})
-	res.StructuredContent = ReadImageOutput{Type: "image", Data: base64.StdEncoding.EncodeToString(p.data), MimeType: p.mimeType, Note: note}
+	res := agent.TextResult(note, ai.ImageContent{Data: p.Data, MimeType: p.MimeType})
+	res.StructuredContent = ReadImageOutput{Type: "image", Data: base64.StdEncoding.EncodeToString(p.Data), MimeType: p.MimeType, Note: note}
 	if ec != nil {
 		if m := ec.Model(); m != nil && !slices.Contains(m.Input, ai.InputImage) {
 			res.Details = &ReadToolDetails{ImageUnsupportedByModel: m.ID}
@@ -294,6 +301,11 @@ func (r reader) selectFromBuffer(absolutePath, path string, startLine, limit flo
 	if err != nil {
 		return selectedLines{}, err
 	}
+	return selectFromText(text, startLine, limit, hasLimit), nil
+}
+
+// selectFromText selects lines from text.
+func selectFromText(text string, startLine, limit float64, hasLimit bool) selectedLines {
 	all := strings.Split(text, "\n")
 	end := float64(len(all))
 	if hasLimit {
@@ -304,7 +316,7 @@ func (r reader) selectFromBuffer(absolutePath, path string, startLine, limit flo
 	if t.FirstLineExceedsLimit {
 		firstLineBytes = len(all[int(startLine)])
 	}
-	return selectedLines{len(all), t, firstLineBytes}, nil
+	return selectedLines{len(all), t, firstLineBytes}
 }
 
 // jsSlice is JavaScript's a.slice(start, end).
